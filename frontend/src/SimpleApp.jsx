@@ -20753,7 +20753,23 @@ Please review and approve this request.
                         )}
 
                         {navonaOpen && (
+                            <>
+                            <style>{`.navona-full-body { display: block; } @media (max-width: 700px) { .navona-full-body { display: none; } }`}</style>
+                            {/* Full-body Navona standing beside the chat box, overlapping its right edge (decorative, click-through) */}
+                            <img
+                                src="/navona-full.png"
+                                alt=""
+                                aria-hidden="true"
+                                className="navona-full-body"
+                                onError={(e) => { e.target.style.display = 'none'; }}
+                                style={{
+                                    position: 'absolute', bottom: 0, left: 'calc(min(94vw, 380px) - 45px)',
+                                    height: 'min(85vh, 600px)', width: 'auto', zIndex: 2, pointerEvents: 'none',
+                                    filter: 'drop-shadow(0 10px 20px rgba(15,23,42,0.35))'
+                                }}
+                            />
                             <div style={{
+                                position: 'relative', zIndex: 1,
                                 width: 'min(94vw, 380px)', height: 'min(80vh, 560px)', display: 'flex', flexDirection: 'column',
                                 background: '#FFFFFF', borderRadius: '16px', overflow: 'hidden',
                                 boxShadow: '0 12px 40px rgba(15,23,42,0.35)', border: '1px solid #CBD5E1'
@@ -20870,6 +20886,7 @@ Please review and approve this request.
                                     </div>
                                 </div>
                             </div>
+                            </>
                         )}
                     </div>
                 );
