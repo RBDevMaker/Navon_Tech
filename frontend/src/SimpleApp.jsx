@@ -78,6 +78,7 @@ function SimpleApp({ authenticatedUser, authenticatedUserRole, onSignOut }) {
     const [isAuthenticating, setIsAuthenticating] = useState(false);
     const [requiresNewPassword, setRequiresNewPassword] = useState(false);
     const [existingSessionEmail, setExistingSessionEmail] = useState(''); // set if a valid session exists on the login page
+    const [careersMenuOpen, setCareersMenuOpen] = useState(false); // Careers dropdown in the top menu
     // Forgot-password (emailed verification code) flow
     const [forgotStep, setForgotStep] = useState(''); // '' | 'request' | 'confirm'
     const [forgotEmail, setForgotEmail] = useState('');
@@ -3055,9 +3056,35 @@ function SimpleApp({ authenticatedUser, authenticatedUserRole, onSignOut }) {
                     <a href="#aws" onClick={() => setCurrentPage('aws')} style={{ color: 'white', margin: '0 1.5rem', textDecoration: 'none', fontWeight: '500', transition: 'all 0.3s ease', display: 'inline-block' }}
                        onMouseOver={(e) => { e.target.style.color = '#d4af37'; e.target.style.transform = 'translateY(-3px) scale(1.1)'; }}
                        onMouseOut={(e) => { e.target.style.color = 'white'; e.target.style.transform = 'translateY(0) scale(1)'; }}>Cloud Services</a>
-                    <a href="#careers" onClick={() => setCurrentPage('careers')} style={{ color: 'white', margin: '0 1.5rem', textDecoration: 'none', fontWeight: '500', transition: 'all 0.3s ease', display: 'inline-block' }}
-                       onMouseOver={(e) => { e.target.style.color = '#d4af37'; e.target.style.transform = 'translateY(-3px) scale(1.1)'; }}
-                       onMouseOut={(e) => { e.target.style.color = 'white'; e.target.style.transform = 'translateY(0) scale(1)'; }}>Careers</a>
+                    <div style={{ position: 'relative', display: 'inline-block', margin: '0 1.5rem' }}
+                       onMouseEnter={() => setCareersMenuOpen(true)}
+                       onMouseLeave={() => setCareersMenuOpen(false)}
+                       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setCareersMenuOpen(false); }}>
+                        <a href="#careers" aria-haspopup="true" aria-expanded={careersMenuOpen}
+                           onClick={() => { setCurrentPage('careers'); setCareersMenuOpen(false); }}
+                           onFocus={() => setCareersMenuOpen(true)}
+                           style={{ color: (careersMenuOpen || currentPage === 'careers' || currentPage === 'benefits') ? '#d4af37' : 'white', textDecoration: 'none', fontWeight: '500', transition: 'color 0.3s ease', display: 'inline-block' }}>
+                            Careers <span style={{ fontSize: '0.7em' }}>▾</span>
+                        </a>
+                        {careersMenuOpen && (
+                            <div role="menu" style={{ position: 'absolute', top: '100%', left: '50%', transform: 'translateX(-50%)', paddingTop: '0.75rem', zIndex: 1100 }}>
+                                <div style={{ background: '#0f172a', border: '1px solid #d4af37', borderRadius: '8px', minWidth: '150px', boxShadow: '0 8px 24px rgba(0,0,0,0.4)', overflow: 'hidden' }}>
+                                    {[
+                                        { page: 'careers', label: 'Open Jobs' },
+                                        { page: 'benefits', label: 'Benefits' }
+                                    ].map(item => (
+                                        <a key={item.page} href={`#${item.page}`} role="menuitem"
+                                           onClick={() => { setCurrentPage(item.page); setCareersMenuOpen(false); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                                           style={{ display: 'block', padding: '0.7rem 1.1rem', color: currentPage === item.page ? '#d4af37' : 'white', textDecoration: 'none', fontWeight: '500', fontSize: '0.95rem', whiteSpace: 'nowrap', transition: 'background 0.2s ease, color 0.2s ease' }}
+                                           onMouseOver={(e) => { e.currentTarget.style.background = 'rgba(212,175,55,0.15)'; e.currentTarget.style.color = '#d4af37'; }}
+                                           onMouseOut={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = currentPage === item.page ? '#d4af37' : 'white'; }}>
+                                            {item.label}
+                                        </a>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+                    </div>
                     <a href="#contact" onClick={() => setCurrentPage('contact')} style={{ color: 'white', margin: '0 1.5rem', textDecoration: 'none', fontWeight: '500', transition: 'all 0.3s ease', display: 'inline-block' }}
                        onMouseOver={(e) => { e.target.style.color = '#d4af37'; e.target.style.transform = 'translateY(-3px) scale(1.1)'; }}
                        onMouseOut={(e) => { e.target.style.color = 'white'; e.target.style.transform = 'translateY(0) scale(1)'; }}>Contact</a>
@@ -5987,11 +6014,43 @@ loadBalancer.distribute(traffic);`}
                             @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
                         `}</style>
 
+                        <div style={{ textAlign: 'center', marginTop: '3rem' }}>
+                            <button
+                                onClick={() => { setCurrentPage('benefits'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                                style={{ background: 'linear-gradient(135deg, #d4af37 0%, #b8941f 100%)', color: 'white', border: 'none', padding: '1rem 2rem', borderRadius: '8px', cursor: 'pointer', fontWeight: '700', fontSize: '1.1rem', boxShadow: '0 4px 15px rgba(212, 175, 55, 0.3)' }}>
+                                View Our Benefits →
+                            </button>
+                        </div>
+                    </div>
+                </section>
+            )}
+            {/* BENEFITS PAGE */}
+            {currentPage === 'benefits' && (
+                <section style={{
+                    padding: '4rem 2rem',
+                    background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.35) 0%, rgba(30, 41, 59, 0.30) 50%, rgba(51, 65, 85, 0.35) 100%), url("https://images.unsplash.com/photo-1497366216548-37526070297c?w=800&q=70") center/cover',
+                    position: 'relative',
+                    overflow: 'hidden',
+                    minHeight: '80vh'
+                }}>
+                    <div style={{
+                        position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
+                        background: `repeating-linear-gradient(45deg, transparent, transparent 80px, rgba(212, 175, 55, 0.15) 80px, rgba(212, 175, 55, 0.15) 82px)`,
+                        pointerEvents: 'none', zIndex: 0
+                    }}></div>
+                    <div style={{ maxWidth: '1200px', margin: '0 auto', position: 'relative', zIndex: 1 }}>
+                        <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
+                            <button
+                                onClick={() => { setCurrentPage('careers'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                                style={{ background: '#d4af37', color: '#0f172a', border: 'none', padding: '0.75rem 1.75rem', borderRadius: '8px', cursor: 'pointer', fontWeight: '700', fontSize: '1rem' }}>
+                                ← View Open Jobs
+                            </button>
+                        </div>
                         <div style={{
                             background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)',
                             padding: '4rem 2rem',
                             borderRadius: '20px',
-                            marginTop: '4rem',
+                            marginTop: '0',
                             border: '3px solid #d4af37',
                             boxShadow: '0 20px 60px rgba(212, 175, 55, 0.3)'
                         }}>
@@ -18358,6 +18417,33 @@ loadBalancer.distribute(traffic);`}
                 </section>
             )}
 
+            {/* Footer menu - white strip above the footer */}
+            <div style={{ background: '#ffffff', borderTop: '1px solid #e2e8f0', padding: '1rem 2rem' }}>
+                <nav aria-label="Footer" style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '0.5rem 1.75rem' }}>
+                    {[
+                        { page: 'home', label: 'Home' },
+                        { page: 'about', label: 'About' },
+                        { page: 'capabilities', label: 'Services' },
+                        { page: 'aws', label: 'Cloud Services' },
+                        { page: 'careers', label: 'Open Jobs' },
+                        { page: 'benefits', label: 'Benefits' },
+                        { page: 'contact', label: 'Contact' }
+                    ].map(item => (
+                        <a key={item.page} href={`#${item.page}`}
+                            onClick={(e) => {
+                                e.preventDefault();
+                                setCurrentPage(item.page);
+                                window.scrollTo({ top: 0, behavior: 'smooth' });
+                            }}
+                            style={{ color: currentPage === item.page ? '#b8941f' : '#1e293b', fontWeight: currentPage === item.page ? '700' : '500', fontSize: '0.9rem', textDecoration: 'none', transition: 'color 0.3s ease', cursor: 'pointer' }}
+                            onMouseOver={(e) => e.target.style.color = '#b8941f'}
+                            onMouseOut={(e) => e.target.style.color = currentPage === item.page ? '#b8941f' : '#1e293b'}>
+                            {item.label}
+                        </a>
+                    ))}
+                </nav>
+            </div>
+
             {/* Footer */}
             <footer style={{
                 padding: '3rem 2rem 1.5rem 2rem',
@@ -18518,28 +18604,6 @@ loadBalancer.distribute(traffic);`}
                         textAlign: 'center', 
                         paddingTop: '1rem'
                     }}>
-                        {/* Small footer menu */}
-                        <nav aria-label="Footer" style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '0.25rem 1.25rem', marginBottom: '0.75rem' }}>
-                            {[
-                                { page: 'home', label: 'Home' },
-                                { page: 'about', label: 'About' },
-                                { page: 'capabilities', label: 'Capabilities' },
-                                { page: 'careers', label: 'Careers' },
-                                { page: 'contact', label: 'Contact' }
-                            ].map(item => (
-                                <a key={item.page} href={`#${item.page}`}
-                                    onClick={(e) => {
-                                        e.preventDefault();
-                                        setCurrentPage(item.page);
-                                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                                    }}
-                                    style={{ color: currentPage === item.page ? '#d4af37' : '#cbd5e1', fontSize: '0.85rem', textDecoration: 'none', transition: 'color 0.3s ease', cursor: 'pointer' }}
-                                    onMouseOver={(e) => e.target.style.color = '#d4af37'}
-                                    onMouseOut={(e) => e.target.style.color = currentPage === item.page ? '#d4af37' : '#cbd5e1'}>
-                                    {item.label}
-                                </a>
-                            ))}
-                        </nav>
                         <p style={{ 
                             margin: '0 0 0.5rem 0', 
                             fontSize: '0.85rem', 
