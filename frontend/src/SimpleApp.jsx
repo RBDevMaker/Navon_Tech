@@ -18573,7 +18573,7 @@ loadBalancer.distribute(traffic);`}
                         </div>
                     </div>
                     {/* Footer menu - white bar below the Contact Us row */}
-                    <div style={{ background: '#ffffff', borderRadius: '8px', padding: '0.9rem 1.5rem', marginBottom: '1.5rem' }}>
+                    <div style={{ background: '#ffffff', width: '100vw', maxWidth: '100vw', marginLeft: 'calc(50% - 50vw)', padding: '0.9rem 1.5rem', marginBottom: '1.5rem', boxSizing: 'border-box' }}>
                         <nav aria-label="Footer" style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '0.5rem 1.75rem' }}>
                             {[
                                 { page: 'home', label: 'Home' },
