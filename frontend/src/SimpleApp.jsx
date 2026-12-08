@@ -20724,7 +20724,7 @@ Please review and approve this request.
                 );
 
                 return (
-                    <div style={{ position: 'fixed', bottom: '1.5rem', left: '1.5rem', zIndex: 10000, fontFamily: '"Inter", "Segoe UI", sans-serif' }}>
+                    <div style={{ position: 'fixed', bottom: loginEmail ? '5.5rem' : '1.5rem', right: '1.5rem', zIndex: 10000, fontFamily: '"Inter", "Segoe UI", sans-serif' }}>
                         {!navonaOpen && (
                             <button
                                 onClick={() => {
@@ -20758,7 +20758,7 @@ Please review and approve this request.
                         {navonaOpen && (
                             <>
                             <style>{`.navona-full-body { display: block; } @media (max-width: 700px) { .navona-full-body { display: none; } }`}</style>
-                            {/* Full-body Navona standing beside the chat box, overlapping its right edge (decorative, click-through) */}
+                            {/* Full-body Navona standing to the left of the chat box, overlapping its left edge (decorative, click-through) */}
                             <img
                                 src="/navona-full.png"
                                 alt=""
@@ -20766,7 +20766,7 @@ Please review and approve this request.
                                 className="navona-full-body"
                                 onError={(e) => { e.target.style.display = 'none'; }}
                                 style={{
-                                    position: 'absolute', bottom: 0, left: 'calc(min(94vw, 380px) - 45px)',
+                                    position: 'absolute', bottom: 0, right: 'calc(min(94vw, 380px) - 45px)',
                                     height: 'min(85vh, 600px)', width: 'auto', zIndex: 2, pointerEvents: 'none',
                                     filter: 'drop-shadow(0 10px 20px rgba(15,23,42,0.35))'
                                 }}
