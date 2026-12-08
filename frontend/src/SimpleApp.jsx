@@ -6258,8 +6258,8 @@ loadBalancer.distribute(traffic);`}
                                 border: '8px solid transparent',
                                 borderImage: 'linear-gradient(45deg, #d4af37 0%, #f4e5a1 25%, #d4af37 50%, #b8941f 75%, #d4af37 100%) 1',
                                 boxShadow: '0 20px 60px rgba(212, 175, 55, 0.3), inset 0 0 0 2px #d4af37, inset 0 0 0 4px #f5f5dc',
-                                animation: 'rollIn 1s ease-out forwards',
-                                transform: 'translateX(-100%) rotate(-360deg)',
+                                animation: 'glideIn 2.4s cubic-bezier(0.22, 0.61, 0.36, 1) forwards',
+                                transform: 'translateX(-120px)',
                                 opacity: 0,
                                 position: 'relative',
                                 boxSizing: 'border-box'
@@ -6331,13 +6331,13 @@ loadBalancer.distribute(traffic);`}
                         </div>
                         
                         <style>{`
-                            @keyframes rollIn {
+                            @keyframes glideIn {
                                 0% {
-                                    transform: translateX(-100%) rotate(-360deg);
+                                    transform: translateX(-120px);
                                     opacity: 0;
                                 }
                                 100% {
-                                    transform: translateX(0) rotate(0deg);
+                                    transform: translateX(0);
                                     opacity: 1;
                                 }
                             }
@@ -18477,7 +18477,7 @@ loadBalancer.distribute(traffic);`}
                                 <img
                                     src={`${s3BaseUrl}/public/images/Navon_logo_plain.png`}
                                     alt="Navon Technologies logo"
-                                    style={{ height: '55px', width: 'auto', display: 'block', margin: '0 auto 0.6rem auto' }}
+                                    style={{ height: '38px', width: 'auto', display: 'block', margin: '0 auto 0.5rem auto' }}
                                     onError={(e) => { e.target.style.display = 'none'; }}
                                 />
                                 <p style={{ margin: 0, color: '#1e3a8a', fontSize: '0.8rem', fontWeight: '700', letterSpacing: '0.2px' }}>
@@ -18508,7 +18508,7 @@ loadBalancer.distribute(traffic);`}
                             </nav>
                         <div style={{ textAlign: 'right' }}>
                             <h4 style={{ 
-                                margin: '0 0 0.75rem 0', 
+                                margin: '0 0 0.15rem 0', 
                                 fontSize: '0.95rem', 
                                 color: '#1e3a8a',
                                 fontWeight: '700',
@@ -18554,7 +18554,7 @@ loadBalancer.distribute(traffic);`}
                                 </a>
                                 Compliance & Trust
                             </h4>
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', alignItems: 'flex-end' }}>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.2rem', alignItems: 'flex-end' }}>
                                 <a href="#accessibility" 
                                 onClick={(e) => {
                                     e.preventDefault();
