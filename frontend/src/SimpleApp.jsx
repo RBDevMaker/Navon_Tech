@@ -3625,7 +3625,7 @@ function SimpleApp({ authenticatedUser, authenticatedUserRole, onSignOut }) {
                                     { file: 'versa-networks-logo.svg', name: 'Versa' }
                                 ].map((partner, index) => (
                                     <div key={index} className="hover-lift animate-scale-in" style={{
-                                        background: 'linear-gradient(135deg, #1e293b 0%, #334155 100%)',
+                                        background: '#ffffff',
                                         padding: '2.5rem',
                                         borderRadius: '20px',
                                         textAlign: 'center',
@@ -3669,7 +3669,7 @@ function SimpleApp({ authenticatedUser, authenticatedUserRole, onSignOut }) {
                                         />
                                         <div style={{
                                             display: 'none',
-                                            color: '#d4af37',
+                                            color: '#1e3a8a',
                                             fontWeight: '700',
                                             fontSize: '1.1rem'
                                         }}>
