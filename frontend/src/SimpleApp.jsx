@@ -5577,6 +5577,8 @@ loadBalancer.distribute(traffic);`}
                                 }
                             ].map((job, index) => (
                                 <div key={index} className="hover-lift animate-slide-in-left" style={{
+                                    display: 'flex',
+                                    flexDirection: 'column',
                                     background: 'white',
                                     padding: '2rem',
                                     borderRadius: '12px',
@@ -5627,7 +5629,7 @@ loadBalancer.distribute(traffic);`}
                                     </div>
                                     <button
                                         onClick={() => { setSelectedJob(job.title); setApplicationConfirmation(null); setCurrentPage('apply'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                                        style={{ background: 'linear-gradient(135deg, #d4af37 0%, #b8941f 100%)', color: 'white', border: 'none', padding: '0.75rem 1.5rem', borderRadius: '8px', cursor: 'pointer', fontWeight: '700', fontSize: '1rem', boxShadow: '0 4px 15px rgba(212, 175, 55, 0.3)', width: '100%' }}>
+                                        style={{ background: 'linear-gradient(135deg, #d4af37 0%, #b8941f 100%)', color: 'white', border: 'none', padding: '0.75rem 1.5rem', borderRadius: '8px', cursor: 'pointer', fontWeight: '700', fontSize: '1rem', boxShadow: '0 4px 15px rgba(212, 175, 55, 0.3)', width: '100%', marginTop: 'auto' }}>
                                         Apply Now
                                     </button>
                                 </div>
