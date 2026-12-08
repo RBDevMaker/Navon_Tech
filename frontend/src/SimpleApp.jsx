@@ -5474,6 +5474,54 @@ loadBalancer.distribute(traffic);`}
 
                 {/* CAREERS PAGE */}
             {currentPage === 'careers' && (
+                <div>
+                    {/* Hero banner - same look as Benefits / Core Capabilities */}
+                    <section style={{
+                        background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.92) 0%, rgba(30, 41, 59, 0.88) 50%, rgba(51, 65, 85, 0.92) 100%), url("https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=1920&q=80") center/cover',
+                        backgroundAttachment: 'fixed',
+                        backgroundPosition: `center ${scrollY * 0.3}px`,
+                        padding: '5rem 2rem 3.5rem 2rem',
+                        textAlign: 'center',
+                        position: 'relative',
+                        overflow: 'hidden',
+                        transition: 'background-position 0.1s ease-out'
+                    }}>
+                        <div className="animate-pulse" style={{
+                            position: 'absolute', top: '20%', left: '10%', width: '300px', height: '300px',
+                            background: 'radial-gradient(circle, rgba(212, 175, 55, 0.15) 0%, transparent 70%)',
+                            borderRadius: '50%'
+                        }}></div>
+                        <div style={{ maxWidth: '1200px', margin: '0 auto', position: 'relative', zIndex: 1 }}>
+                            <h2 className="animate-fade-in-up" style={{
+                                fontSize: '3.5rem',
+                                marginBottom: '1.5rem',
+                                color: 'white',
+                                fontWeight: '800',
+                                letterSpacing: '-0.02em'
+                            }}>
+                                Open <span className="gradient-text">Jobs</span>
+                            </h2>
+                            <p className="animate-fade-in-up" style={{
+                                fontSize: '1.15rem',
+                                color: '#cbd5e1',
+                                maxWidth: '850px',
+                                margin: '0 auto',
+                                lineHeight: '1.8',
+                                animationDelay: '0.2s',
+                                opacity: 0,
+                                animation: 'fadeInUp 0.8s ease-out 0.2s forwards'
+                            }}>
+                                Join our mission-critical team. Explore our open positions and apply below.
+                            </p>
+                        </div>
+                    </section>
+                    {/* Gold Divider */}
+                    <div className="animate-pulse" style={{
+                        height: '3px',
+                        background: 'linear-gradient(90deg, transparent 0%, #d4af37 50%, transparent 100%)',
+                        boxShadow: '0 0 20px rgba(212, 175, 55, 0.5)',
+                        margin: '0'
+                    }}></div>
                 <section style={{ 
                     padding: '4rem 2rem', 
                     background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.35) 0%, rgba(30, 41, 59, 0.30) 50%, rgba(51, 65, 85, 0.35) 100%), url("https://images.unsplash.com/photo-1497366216548-37526070297c?w=800&q=70") center/cover',
@@ -5499,20 +5547,6 @@ loadBalancer.distribute(traffic);`}
                     }}></div>
 
                     <div style={{ maxWidth: '1200px', margin: '0 auto', position: 'relative', zIndex: 1 }}>
-                        <h2 className="animate-fade-in-up" style={{
-                            fontSize: '2.5rem',
-                            marginBottom: '3rem',
-                            textAlign: 'center',
-                            fontWeight: '800',
-                            color: '#0f172a',
-                            textShadow: '0 2px 4px rgba(255, 255, 255, 0.3)',
-                            background: 'linear-gradient(135deg, #d4af37 0%, #f4e5a1 50%, #d4af37 100%)',
-                            padding: '1rem 2rem',
-                            borderRadius: '8px',
-                            boxShadow: '0 0 30px rgba(212, 175, 55, 0.6)'
-                        }}>
-                            Join Our Mission-Critical Team
-                        </h2>
                         <div style={{
                             display: 'grid',
                             gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))',
@@ -6023,9 +6057,58 @@ loadBalancer.distribute(traffic);`}
                         </div>
                     </div>
                 </section>
+                </div>
             )}
             {/* BENEFITS PAGE */}
             {currentPage === 'benefits' && (
+                <div>
+                    {/* Hero banner - same look as Core Capabilities */}
+                    <section style={{
+                        background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.92) 0%, rgba(30, 41, 59, 0.88) 50%, rgba(51, 65, 85, 0.92) 100%), url("https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=1920&q=80") center/cover',
+                        backgroundAttachment: 'fixed',
+                        backgroundPosition: `center ${scrollY * 0.3}px`,
+                        padding: '5rem 2rem 3.5rem 2rem',
+                        textAlign: 'center',
+                        position: 'relative',
+                        overflow: 'hidden',
+                        transition: 'background-position 0.1s ease-out'
+                    }}>
+                        <div className="animate-pulse" style={{
+                            position: 'absolute', top: '20%', left: '10%', width: '300px', height: '300px',
+                            background: 'radial-gradient(circle, rgba(212, 175, 55, 0.15) 0%, transparent 70%)',
+                            borderRadius: '50%'
+                        }}></div>
+                        <div style={{ maxWidth: '1200px', margin: '0 auto', position: 'relative', zIndex: 1 }}>
+                            <h2 className="animate-fade-in-up" style={{
+                                fontSize: '3.5rem',
+                                marginBottom: '1.5rem',
+                                color: 'white',
+                                fontWeight: '800',
+                                letterSpacing: '-0.02em'
+                            }}>
+                                Our <span className="gradient-text">Benefits</span>
+                            </h2>
+                            <p className="animate-fade-in-up" style={{
+                                fontSize: '1.15rem',
+                                color: '#cbd5e1',
+                                maxWidth: '850px',
+                                margin: '0 auto',
+                                lineHeight: '1.8',
+                                animationDelay: '0.2s',
+                                opacity: 0,
+                                animation: 'fadeInUp 0.8s ease-out 0.2s forwards'
+                            }}>
+                                At NAVON Technologies, we offer a comprehensive and competitive benefits package. New hire benefits begin on date of hire. Full-time employees working at least 30 hours per week are eligible. Open enrollment is in October every year.
+                            </p>
+                        </div>
+                    </section>
+                    {/* Gold Divider */}
+                    <div className="animate-pulse" style={{
+                        height: '3px',
+                        background: 'linear-gradient(90deg, transparent 0%, #d4af37 50%, transparent 100%)',
+                        boxShadow: '0 0 20px rgba(212, 175, 55, 0.5)',
+                        margin: '0'
+                    }}></div>
                 <section style={{
                     padding: '4rem 2rem',
                     background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.35) 0%, rgba(30, 41, 59, 0.30) 50%, rgba(51, 65, 85, 0.35) 100%), url("https://images.unsplash.com/photo-1497366216548-37526070297c?w=800&q=70") center/cover',
@@ -6039,48 +6122,17 @@ loadBalancer.distribute(traffic);`}
                         pointerEvents: 'none', zIndex: 0
                     }}></div>
                     <div style={{ maxWidth: '1200px', margin: '0 auto', position: 'relative', zIndex: 1 }}>
-                        <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-                            <button
-                                onClick={() => { setCurrentPage('careers'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                                style={{ background: '#d4af37', color: '#0f172a', border: 'none', padding: '0.75rem 1.75rem', borderRadius: '8px', cursor: 'pointer', fontWeight: '700', fontSize: '1rem' }}>
-                                ← View Open Jobs
-                            </button>
-                        </div>
                         <div style={{
-                            background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)',
+                            background: '#ffffff',
                             padding: '4rem 2rem',
                             borderRadius: '20px',
                             marginTop: '0',
                             border: '3px solid #d4af37',
                             boxShadow: '0 20px 60px rgba(212, 175, 55, 0.3)'
                         }}>
-                            <h3 style={{ 
-                                color: '#d4af37', 
-                                marginBottom: '2rem', 
-                                fontSize: '2rem', 
-                                fontWeight: '800',
-                                textAlign: 'center',
-                                textShadow: '0 0 20px rgba(212, 175, 55, 0.4)'
-                            }}>
-                                OUR BENEFITS
-                            </h3>
-                            <p style={{
-                                color: '#e2e8f0',
-                                fontSize: '1.1rem',
-                                textAlign: 'center',
-                                marginBottom: '3rem',
-                                maxWidth: '800px',
-                                margin: '0 auto 3rem auto',
-                                lineHeight: '1.7'
-                            }}>
-                                At NAVON Technologies, we offer a comprehensive and competitive benefits package. New hire benefits begin on date of hire. Full-time employees working at least 30 hours per week are eligible. Open enrollment is in October every year.
-                            </p>
                             
-                            <div style={{
-                                display: 'grid',
-                                gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-                                gap: '2rem'
-                            }}>
+                            <style>{`.benefits-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; } @media (max-width: 900px) { .benefits-grid { grid-template-columns: 1fr; } }`}</style>
+                            <div className="benefits-grid">
                                 {[
                                     { icon: '🏖️', title: 'Generous PTO', desc: 'Competitive paid time off with flexible scheduling' },
                                     { icon: '🎉', title: 'Paid Holidays', desc: '11 holidays: New Year\'s Day, MLK Day, President\'s Day, Memorial Day, Juneteenth, Independence Day, Labor Day, Columbus Day, Veteran\'s Day, Thanksgiving, Christmas' },
@@ -6093,27 +6145,26 @@ loadBalancer.distribute(traffic);`}
                                     { icon: '🛡️', title: 'Long-Term Disability - 100% Company Paid', desc: '60% of monthly earnings up to $12,000/month. Benefits begin on 91st day and continue through disability' },
                                     { icon: '📚', title: 'Training & Development', desc: 'Annual training budget, tuition assistance, and online learning resources' },
                                     { icon: '💪', title: 'Health & Wellness', desc: 'Health and wellness allowance for gym memberships or fitness reimbursement' },
-                                    { icon: '🎁', title: 'Bonuses', desc: 'Bonuses awarded for personal milestones, referrals and professional excellence' },
-                                    { icon: '🚀', title: 'Beyond the Horizon Bonus', desc: 'Performance-based bonus rewarding employees who go above and beyond. See HR for details' }
+                                    { icon: '🎁', title: 'Bonuses', desc: 'Bonuses awarded for personal milestones, referrals and professional excellence. Includes the Beyond the Horizon Bonus, a performance-based bonus rewarding employees who go above and beyond. See HR for details' }
                                 ].map((benefit, index) => (
                                     <div key={index} className="hover-lift" style={{
-                                        background: 'rgba(255, 255, 255, 0.05)',
+                                        background: '#f8fafc',
                                         padding: '2rem',
                                         borderRadius: '12px',
-                                        border: '2px solid rgba(212, 175, 55, 0.3)',
+                                        border: '2px solid rgba(212, 175, 55, 0.6)',
                                         textAlign: 'center',
                                         transition: 'all 0.3s ease'
                                     }}>
                                         <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>{benefit.icon}</div>
                                         <h4 style={{ 
-                                            color: '#d4af37', 
+                                            color: '#1e3a8a', 
                                             marginBottom: '0.5rem', 
                                             fontSize: '1.2rem',
                                             fontWeight: '700'
                                         }}>
                                             {benefit.title}
                                         </h4>
-                                        <p style={{ color: '#cbd5e1', fontSize: '0.95rem', margin: 0 }}>
+                                        <p style={{ color: '#475569', fontSize: '0.95rem', margin: 0 }}>
                                             {benefit.desc}
                                         </p>
                                     </div>
@@ -6123,12 +6174,12 @@ loadBalancer.distribute(traffic);`}
                             <div style={{
                                 marginTop: '3rem',
                                 padding: '2rem',
-                                background: 'rgba(212, 175, 55, 0.1)',
+                                background: '#fffbeb',
                                 borderRadius: '12px',
                                 border: '2px solid #d4af37'
                             }}>
                                 <h4 style={{ 
-                                    color: '#d4af37', 
+                                    color: '#1e3a8a', 
                                     fontSize: '1.3rem', 
                                     marginBottom: '1.5rem',
                                     fontWeight: '800',
@@ -6137,7 +6188,7 @@ loadBalancer.distribute(traffic);`}
                                     Additional Benefit Perks
                                 </h4>
                                 <p style={{ 
-                                    color: '#cbd5e1', 
+                                    color: '#475569', 
                                     fontSize: '0.9rem', 
                                     marginBottom: '1.5rem',
                                     textAlign: 'center',
@@ -6146,7 +6197,7 @@ loadBalancer.distribute(traffic);`}
                                     Subject to change without notice
                                 </p>
                                 <div style={{
-                                    color: '#f1f5f9',
+                                    color: '#1e293b',
                                     fontSize: '1rem',
                                     lineHeight: '1.8',
                                     maxWidth: '900px',
@@ -6154,20 +6205,20 @@ loadBalancer.distribute(traffic);`}
                                 }}>
                                     <ul style={{ listStyle: 'none', padding: 0, marginBottom: '2rem' }}>
                                         <li style={{ marginBottom: '0.8rem', paddingLeft: '1.5rem', position: 'relative' }}>
-                                            <span style={{ position: 'absolute', left: 0, color: '#d4af37' }}>•</span>
-                                            <strong style={{ color: '#d4af37' }}>FSA (Flexible Spending Account):</strong> Pre-tax savings for healthcare and dependent care expenses
+                                            <span style={{ position: 'absolute', left: 0, color: '#1e3a8a' }}>•</span>
+                                            <strong style={{ color: '#1e3a8a' }}>FSA (Flexible Spending Account):</strong> Pre-tax savings for healthcare and dependent care expenses
                                         </li>
                                         <li style={{ marginBottom: '0.8rem', paddingLeft: '1.5rem', position: 'relative' }}>
-                                            <span style={{ position: 'absolute', left: 0, color: '#d4af37' }}>•</span>
-                                            <strong style={{ color: '#d4af37' }}>HSA (Health Savings Account):</strong> Tax-advantaged savings for qualified medical expenses
+                                            <span style={{ position: 'absolute', left: 0, color: '#1e3a8a' }}>•</span>
+                                            <strong style={{ color: '#1e3a8a' }}>HSA (Health Savings Account):</strong> Tax-advantaged savings for qualified medical expenses
                                         </li>
                                         <li style={{ marginBottom: '0.8rem', paddingLeft: '1.5rem', position: 'relative' }}>
-                                            <span style={{ position: 'absolute', left: 0, color: '#d4af37' }}>•</span>
-                                            <strong style={{ color: '#d4af37' }}>Term Life Insurance:</strong> Additional life insurance coverage options available
+                                            <span style={{ position: 'absolute', left: 0, color: '#1e3a8a' }}>•</span>
+                                            <strong style={{ color: '#1e3a8a' }}>Term Life Insurance:</strong> Additional life insurance coverage options available
                                         </li>
                                         <li style={{ marginBottom: '0.8rem', paddingLeft: '1.5rem', position: 'relative' }}>
-                                            <span style={{ position: 'absolute', left: 0, color: '#d4af37' }}>•</span>
-                                            <strong style={{ color: '#d4af37' }}>Employee Paid Health Insurance Premiums:</strong> Flexible options for additional coverage
+                                            <span style={{ position: 'absolute', left: 0, color: '#1e3a8a' }}>•</span>
+                                            <strong style={{ color: '#1e3a8a' }}>Employee Paid Health Insurance Premiums:</strong> Flexible options for additional coverage
                                         </li>
                                     </ul>
                                 </div>
@@ -6176,13 +6227,13 @@ loadBalancer.distribute(traffic);`}
                             <div style={{
                                 marginTop: '3rem',
                                 padding: '2rem',
-                                background: 'rgba(212, 175, 55, 0.1)',
+                                background: '#fffbeb',
                                 borderRadius: '12px',
                                 border: '2px solid #d4af37',
                                 textAlign: 'center'
                             }}>
                                 <h4 style={{ 
-                                    color: '#d4af37', 
+                                    color: '#1e3a8a', 
                                     fontSize: '1.5rem', 
                                     marginBottom: '1rem',
                                     fontWeight: '800'
@@ -6190,7 +6241,7 @@ loadBalancer.distribute(traffic);`}
                                     🚀 Be a Leader
                                 </h4>
                                 <p style={{ 
-                                    color: '#f1f5f9', 
+                                    color: '#1e293b', 
                                     fontSize: '1.1rem', 
                                     lineHeight: '1.7',
                                     maxWidth: '700px',
@@ -6200,8 +6251,17 @@ loadBalancer.distribute(traffic);`}
                                 </p>
                             </div>
                         </div>
+
+                        <div style={{ textAlign: 'center', marginTop: '2.5rem' }}>
+                            <button
+                                onClick={() => { setCurrentPage('careers'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                                style={{ background: '#d4af37', color: '#0f172a', border: 'none', padding: '0.75rem 1.75rem', borderRadius: '8px', cursor: 'pointer', fontWeight: '700', fontSize: '1rem' }}>
+                                ← View Open Jobs
+                            </button>
+                        </div>
                     </div>
                 </section>
+                </div>
             )}
             {/* CONTACT PAGE */}
             {currentPage === 'contact' && (
@@ -18480,7 +18540,7 @@ loadBalancer.distribute(traffic);`}
                                     style={{ height: '38px', width: 'auto', display: 'block', margin: '0 auto 0.5rem auto' }}
                                     onError={(e) => { e.target.style.display = 'none'; }}
                                 />
-                                <p style={{ margin: 0, color: '#1e3a8a', fontSize: '0.8rem', fontWeight: '700', letterSpacing: '0.2px' }}>
+                                <p style={{ margin: 0, color: '#1e3a8a', fontSize: '0.7rem', fontWeight: '700', letterSpacing: '0.2px' }}>
                                     Where Smart Meets Solutions
                                 </p>
                             </div>
@@ -18506,16 +18566,17 @@ loadBalancer.distribute(traffic);`}
                                     </a>
                                 ))}
                             </nav>
-                        <div style={{ textAlign: 'right' }}>
+                        <div style={{ textAlign: 'left' }}>
                             <h4 style={{ 
-                                margin: '0 0 0.15rem 0', 
+                                margin: '0 0 0.1rem 0', 
+                                lineHeight: '1.2', 
                                 fontSize: '0.95rem', 
                                 color: '#1e3a8a',
                                 fontWeight: '700',
                                 display: 'flex',
                                 alignItems: 'center',
-                                justifyContent: 'flex-end',
-                                gap: '0.75rem'
+                                justifyContent: 'flex-start',
+                                gap: '0.45rem'
                             }}>
                                 <a 
                                     href="#portal"
@@ -18531,7 +18592,10 @@ loadBalancer.distribute(traffic);`}
                                         setShowSecureModal(true);
                                     }}
                                     style={{
-                                        fontSize: '1.8rem',
+                                        fontSize: '0.95rem',
+                                        width: '14px',
+                                        textAlign: 'center',
+                                        overflow: 'visible',
                                         color: '#d4af37',
                                         textDecoration: 'none',
                                         display: 'inline-block',
@@ -18554,7 +18618,7 @@ loadBalancer.distribute(traffic);`}
                                 </a>
                                 Compliance & Trust
                             </h4>
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.2rem', alignItems: 'flex-end' }}>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.2rem', alignItems: 'flex-start' }}>
                                 <a href="#accessibility" 
                                 onClick={(e) => {
                                     e.preventDefault();
@@ -18563,6 +18627,8 @@ loadBalancer.distribute(traffic);`}
                                 }}
                                 style={{
                                     color: '#1e293b',
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
                                     fontSize: '0.8rem',
                                     textDecoration: 'none',
                                     transition: 'all 0.3s ease',
@@ -18570,6 +18636,7 @@ loadBalancer.distribute(traffic);`}
                                 }}
                                 onMouseOver={(e) => e.target.style.color = '#b8941f'}
                                 onMouseOut={(e) => e.target.style.color = '#1e293b'}>
+                                    <span aria-hidden="true" style={{ display: 'inline-block', width: '10px', height: '10px', border: '2px solid #1e3a8a', borderRadius: '2px', marginRight: '0.45rem', flexShrink: 0 }} />
                                     Accessibility Statement
                                 </a>
                                 <a href="#security"
@@ -18580,6 +18647,8 @@ loadBalancer.distribute(traffic);`}
                                 }}
                                 style={{
                                     color: '#1e293b',
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
                                     fontSize: '0.8rem',
                                     textDecoration: 'none',
                                     transition: 'all 0.3s ease',
@@ -18587,6 +18656,7 @@ loadBalancer.distribute(traffic);`}
                                 }}
                                 onMouseOver={(e) => e.target.style.color = '#b8941f'}
                                 onMouseOut={(e) => e.target.style.color = '#1e293b'}>
+                                    <span aria-hidden="true" style={{ display: 'inline-block', width: '10px', height: '10px', border: '2px solid #1e3a8a', borderRadius: '2px', marginRight: '0.45rem', flexShrink: 0 }} />
                                     Security & Compliance
                                 </a>
                             </div>
