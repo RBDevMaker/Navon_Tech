@@ -18610,7 +18610,7 @@ loadBalancer.distribute(traffic);`}
                                 <img
                                     src={`${s3BaseUrl}/public/images/Navon_logo_plain_clean.png`}
                                     alt="Navon Technologies logo"
-                                    style={{ height: '38px', width: 'auto', display: 'block', margin: '0 auto 0.5rem auto' }}
+                                    style={{ height: '48px', width: 'auto', display: 'block', margin: '0 auto 0.5rem auto' }}
                                     onError={(e) => { e.target.style.display = 'none'; }}
                                 />
                                 <p style={{ margin: 0, color: '#1e3a8a', fontSize: '0.7rem', fontWeight: '700', letterSpacing: '0.2px' }}>
@@ -18644,7 +18644,7 @@ loadBalancer.distribute(traffic);`}
                             <h4 style={{ 
                                 margin: '0 0 0.1rem 0', 
                                 lineHeight: '1.2', 
-                                fontSize: '0.95rem', 
+                                fontSize: '0.8rem', 
                                 color: '#1e3a8a',
                                 fontWeight: '700',
                                 display: 'flex',
@@ -18667,8 +18667,8 @@ loadBalancer.distribute(traffic);`}
                                         setShowSecureModal(true);
                                     }}
                                     style={{
-                                        fontSize: '0.95rem',
-                                        width: '14px',
+                                        fontSize: '0.8rem',
+                                        width: '12px',
                                         textAlign: 'center',
                                         overflow: 'visible',
                                         color: '#d4af37',
@@ -18703,14 +18703,14 @@ loadBalancer.distribute(traffic);`}
                                     color: '#1e293b',
                                     display: 'inline-flex',
                                     alignItems: 'center',
-                                    fontSize: '0.8rem',
+                                    fontSize: '0.7rem',
                                     textDecoration: 'none',
                                     transition: 'all 0.3s ease',
                                     cursor: 'pointer'
                                 }}
                                 onMouseOver={(e) => e.target.style.color = '#b8941f'}
                                 onMouseOut={(e) => e.target.style.color = '#1e293b'}>
-                                    <span aria-hidden="true" style={{ display: 'inline-block', width: '10px', height: '10px', background: '#d4af37', border: '2px solid #d4af37', borderRadius: '2px', marginRight: '0.45rem', flexShrink: 0 }} />
+                                    <span aria-hidden="true" style={{ display: 'inline-block', width: '8px', height: '8px', background: '#d4af37', border: '2px solid #d4af37', borderRadius: '2px', marginRight: '0.45rem', flexShrink: 0 }} />
                                     Accessibility Statement
                                 </a>
                                 <a href="#security"
@@ -18723,14 +18723,14 @@ loadBalancer.distribute(traffic);`}
                                     color: '#1e293b',
                                     display: 'inline-flex',
                                     alignItems: 'center',
-                                    fontSize: '0.8rem',
+                                    fontSize: '0.7rem',
                                     textDecoration: 'none',
                                     transition: 'all 0.3s ease',
                                     cursor: 'pointer'
                                 }}
                                 onMouseOver={(e) => e.target.style.color = '#b8941f'}
                                 onMouseOut={(e) => e.target.style.color = '#1e293b'}>
-                                    <span aria-hidden="true" style={{ display: 'inline-block', width: '10px', height: '10px', background: '#d4af37', border: '2px solid #d4af37', borderRadius: '2px', marginRight: '0.45rem', flexShrink: 0 }} />
+                                    <span aria-hidden="true" style={{ display: 'inline-block', width: '8px', height: '8px', background: '#d4af37', border: '2px solid #d4af37', borderRadius: '2px', marginRight: '0.45rem', flexShrink: 0 }} />
                                     Security & Compliance
                                 </a>
                             </div>
