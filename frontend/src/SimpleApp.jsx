@@ -20766,7 +20766,7 @@ Please review and approve this request.
                                 className="navona-full-body"
                                 onError={(e) => { e.target.style.display = 'none'; }}
                                 style={{
-                                    position: 'absolute', bottom: '-1.25rem', right: 'calc(min(94vw, 380px) - 90px)',
+                                    position: 'absolute', bottom: '2rem', right: 'calc(min(94vw, 380px) - 90px)',
                                     height: 'min(62vh, 430px)', width: 'auto', zIndex: 2, pointerEvents: 'none',
                                     filter: 'drop-shadow(0 10px 20px rgba(15,23,42,0.35))'
                                 }}
