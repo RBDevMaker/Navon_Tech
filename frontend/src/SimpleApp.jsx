@@ -18563,8 +18563,7 @@ loadBalancer.distribute(traffic);`}
                         gridTemplateColumns: '1fr',
                         gap: '1rem',
                         marginBottom: '0.9rem',
-                        paddingBottom: '1.1rem',
-                        borderBottom: '1px solid rgba(245, 158, 11, 0.2)'
+                        paddingBottom: '1.1rem'
                     }}>
                         
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1.25rem', flexWrap: 'wrap' }}>
