@@ -79,6 +79,7 @@ function SimpleApp({ authenticatedUser, authenticatedUserRole, onSignOut }) {
     const [requiresNewPassword, setRequiresNewPassword] = useState(false);
     const [existingSessionEmail, setExistingSessionEmail] = useState(''); // set if a valid session exists on the login page
     const [careersMenuOpen, setCareersMenuOpen] = useState(false); // Careers dropdown in the top menu
+    const [applicationConfirmation, setApplicationConfirmation] = useState(null); // { name, job } after a successful application
     // Forgot-password (emailed verification code) flow
     const [forgotStep, setForgotStep] = useState(''); // '' | 'request' | 'confirm'
     const [forgotEmail, setForgotEmail] = useState('');
@@ -5653,7 +5654,7 @@ loadBalancer.distribute(traffic);`}
                                         </ul>
                                     </div>
                                     <button
-                                        onClick={() => { setSelectedJob(job.title); setCurrentPage('apply'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                                        onClick={() => { setSelectedJob(job.title); setApplicationConfirmation(null); setCurrentPage('apply'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
                                         style={{ background: 'linear-gradient(135deg, #d4af37 0%, #b8941f 100%)', color: 'white', border: 'none', padding: '0.75rem 1.5rem', borderRadius: '8px', cursor: 'pointer', fontWeight: '700', fontSize: '1rem', boxShadow: '0 4px 15px rgba(212, 175, 55, 0.3)', width: '100%' }}>
                                         Apply Now
                                     </button>
@@ -5672,7 +5673,7 @@ loadBalancer.distribute(traffic);`}
                 </section>
                 </div>
             )}
-                        {/* APPLY PAGE - application form */}
+                        {/* APPLY PAGE - application form (or thank-you message after submitting) */}
             {currentPage === 'apply' && (
                 <div>
                     <section style={{
@@ -5703,6 +5704,31 @@ loadBalancer.distribute(traffic);`}
                 }}>
                     <div style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, background: `repeating-linear-gradient(45deg, transparent, transparent 80px, rgba(212, 175, 55, 0.15) 80px, rgba(212, 175, 55, 0.15) 82px)`, pointerEvents: 'none', zIndex: 0 }}></div>
                     <div style={{ maxWidth: '1000px', margin: '0 auto', position: 'relative', zIndex: 1 }}>
+                        {applicationConfirmation && (
+                            <div style={{ background: 'white', padding: '3rem', borderRadius: '12px', border: '2px solid #d4af37', boxShadow: '0 4px 15px rgba(212, 175, 55, 0.15)', color: '#1e293b', lineHeight: '1.75', fontSize: '1.05rem' }}>
+                                <p style={{ margin: '0 0 1.25rem', fontSize: '1.3rem', fontWeight: '700', color: '#0f172a' }}>Hi {applicationConfirmation.name || 'there'},</p>
+                                <p style={{ margin: '0 0 1.25rem' }}>
+                                    Thank you for your interest in joining Navon Technologies! We have successfully received your application{applicationConfirmation.job ? <> for the <strong>{applicationConfirmation.job}</strong> position</> : null}.
+                                </p>
+                                <h4 style={{ margin: '0 0 0.5rem', color: '#1e3a8a', fontSize: '1.15rem', fontWeight: '800' }}>What happens next?</h4>
+                                <p style={{ margin: '0 0 1.25rem' }}>
+                                    Our team is currently reviewing applications to identify candidates whose skills and experience closely match the role. If your background aligns with what we're looking for, a member of our recruiting team will reach out to schedule an initial interview.
+                                </p>
+                                <p style={{ margin: '0 0 1.25rem' }}>
+                                    In the meantime, feel free to learn more about our team, culture, and current projects by visiting our website at <a href="https://navontech.com" target="_blank" rel="noopener noreferrer" style={{ color: '#1e3a8a', fontWeight: '600' }}>NavonTech.com</a> or following us on <a href="https://www.linkedin.com/in/navon-technologies-162173260" target="_blank" rel="noopener noreferrer" style={{ color: '#1e3a8a', fontWeight: '600' }}>LinkedIn</a>.
+                                </p>
+                                <p style={{ margin: '0 0 1.25rem' }}>We appreciate the time and effort you put into applying to Navon Technologies.</p>
+                                <p style={{ margin: 0 }}>Best regards,<br /><strong>The Navon Talent Acquisition Team</strong></p>
+                                <div style={{ textAlign: 'center', marginTop: '2rem' }}>
+                                    <button onClick={() => { setApplicationConfirmation(null); setSelectedJob(''); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                                        style={{ background: 'transparent', color: '#1e3a8a', border: '2px solid #1e3a8a', padding: '0.6rem 1.5rem', borderRadius: '8px', cursor: 'pointer', fontWeight: '700', fontSize: '0.95rem' }}>
+                                        Submit another application
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+                        {!applicationConfirmation && (
+                        <>
                         {/* Application Form Card */}
                         <div id="application-form" style={{
                             background: 'white',
@@ -5808,8 +5834,9 @@ loadBalancer.distribute(traffic);`}
                                     const result = await response.json();
 
                                     if (response.ok) {
-                                        alert('✅ Application submitted successfully! We will review your application and get back to you soon.');
+                                        setApplicationConfirmation({ name: (name || '').trim(), job: (position || '').trim() });
                                         e.target.reset();
+                                        window.scrollTo({ top: 0, behavior: 'smooth' });
                                         // Reset file upload display
                                         const fileLabel = document.getElementById('file-label');
                                         if (fileLabel) {
@@ -6052,7 +6079,8 @@ loadBalancer.distribute(traffic);`}
                                 </div>
                             </form>
                         </div>
-                        
+                        </>
+                        )}
                         {/* Clearance Denied Modal */}
                         {showClearanceDenied && (
                             <div style={{
@@ -17091,7 +17119,7 @@ loadBalancer.distribute(traffic);`}
                                 <button 
                                     onClick={() => {
                                         setSelectedJob('Data Scientist');
-                                        setCurrentPage('apply');
+                                        setApplicationConfirmation(null); setCurrentPage('apply');
                                         setTimeout(() => {
                                             document.getElementById('application-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                                         }, 100);
@@ -17182,7 +17210,7 @@ loadBalancer.distribute(traffic);`}
                                 <button 
                                     onClick={() => {
                                         setSelectedJob('Systems Engineer');
-                                        setCurrentPage('apply');
+                                        setApplicationConfirmation(null); setCurrentPage('apply');
                                         setTimeout(() => {
                                             document.getElementById('application-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                                         }, 100);
@@ -17272,7 +17300,7 @@ loadBalancer.distribute(traffic);`}
                                 <button 
                                     onClick={() => {
                                         setSelectedJob('Senior Cloud Architect');
-                                        setCurrentPage('apply');
+                                        setApplicationConfirmation(null); setCurrentPage('apply');
                                         setTimeout(() => {
                                             document.getElementById('application-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                                         }, 100);
@@ -17363,7 +17391,7 @@ loadBalancer.distribute(traffic);`}
                                 <button 
                                     onClick={() => {
                                         setSelectedJob('Project Manager');
-                                        setCurrentPage('apply');
+                                        setApplicationConfirmation(null); setCurrentPage('apply');
                                         setTimeout(() => {
                                             document.getElementById('application-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                                         }, 100);
@@ -17454,7 +17482,7 @@ loadBalancer.distribute(traffic);`}
                                 <button 
                                     onClick={() => {
                                         setSelectedJob('Security Analyst');
-                                        setCurrentPage('apply');
+                                        setApplicationConfirmation(null); setCurrentPage('apply');
                                         setTimeout(() => {
                                             document.getElementById('application-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                                         }, 100);
@@ -17545,7 +17573,7 @@ loadBalancer.distribute(traffic);`}
                                 <button 
                                     onClick={() => {
                                         setSelectedJob('DevOps Engineer');
-                                        setCurrentPage('apply');
+                                        setApplicationConfirmation(null); setCurrentPage('apply');
                                         setTimeout(() => {
                                             document.getElementById('application-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                                         }, 100);
@@ -17636,7 +17664,7 @@ loadBalancer.distribute(traffic);`}
                                 <button 
                                     onClick={() => {
                                         setSelectedJob('Network Engineer');
-                                        setCurrentPage('apply');
+                                        setApplicationConfirmation(null); setCurrentPage('apply');
                                         setTimeout(() => {
                                             document.getElementById('application-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                                         }, 100);
@@ -18580,7 +18608,7 @@ loadBalancer.distribute(traffic);`}
                         <div style={{ maxWidth: '1400px', margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1.5rem 2rem' }}>
                             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
                                 <img
-                                    src={`${s3BaseUrl}/public/images/Navon_logo_plain.png`}
+                                    src={`${s3BaseUrl}/public/images/Navon_logo_plain_clean.png`}
                                     alt="Navon Technologies logo"
                                     style={{ height: '38px', width: 'auto', display: 'block', margin: '0 auto 0.5rem auto' }}
                                     onError={(e) => { e.target.style.display = 'none'; }}
@@ -18589,7 +18617,7 @@ loadBalancer.distribute(traffic);`}
                                     Where Smart Meets Solutions
                                 </p>
                             </div>
-                            <nav aria-label="Footer" style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '0.5rem 1.75rem', flex: '1 1 320px' }}>
+                            <nav aria-label="Footer" style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '0.5rem 1rem', alignItems: 'center', flex: '1 1 320px' }}>
                                 {[
                                     { page: 'home', label: 'Home' },
                                     { page: 'about', label: 'About' },
@@ -18597,7 +18625,8 @@ loadBalancer.distribute(traffic);`}
                                     { page: 'aws', label: 'Cloud Services' },
                                     { page: 'careers', label: 'Open Jobs' },
                                     { page: 'benefits', label: 'Benefits' }
-                                ].map(item => (
+                                ].flatMap((item, i) => [
+                                    i > 0 ? <span key={`sep-${item.page}`} aria-hidden="true" style={{ color: '#cbd5e1', fontSize: '0.8rem' }}>|</span> : null,
                                     <a key={item.page} href={`#${item.page}`}
                                         onClick={(e) => {
                                             e.preventDefault();
@@ -18609,7 +18638,7 @@ loadBalancer.distribute(traffic);`}
                                         onMouseOut={(e) => e.target.style.color = currentPage === item.page ? '#b8941f' : '#1e293b'}>
                                         {item.label}
                                     </a>
-                                ))}
+                                ])}
                             </nav>
                         <div style={{ textAlign: 'left' }}>
                             <h4 style={{ 
@@ -18623,6 +18652,7 @@ loadBalancer.distribute(traffic);`}
                                 justifyContent: 'flex-start',
                                 gap: '0.45rem'
                             }}>
+                                <span>Compliance & Trust</span>
                                 <a 
                                     href="#portal"
                                     onClick={(e) => {
@@ -18661,7 +18691,6 @@ loadBalancer.distribute(traffic);`}
                                 >
                                     🛡️
                                 </a>
-                                Compliance & Trust
                             </h4>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.2rem', alignItems: 'flex-start' }}>
                                 <a href="#accessibility" 
@@ -18681,7 +18710,7 @@ loadBalancer.distribute(traffic);`}
                                 }}
                                 onMouseOver={(e) => e.target.style.color = '#b8941f'}
                                 onMouseOut={(e) => e.target.style.color = '#1e293b'}>
-                                    <span aria-hidden="true" style={{ display: 'inline-block', width: '10px', height: '10px', border: '2px solid #1e3a8a', borderRadius: '2px', marginRight: '0.45rem', flexShrink: 0 }} />
+                                    <span aria-hidden="true" style={{ display: 'inline-block', width: '10px', height: '10px', background: '#d4af37', border: '2px solid #d4af37', borderRadius: '2px', marginRight: '0.45rem', flexShrink: 0 }} />
                                     Accessibility Statement
                                 </a>
                                 <a href="#security"
@@ -18701,7 +18730,7 @@ loadBalancer.distribute(traffic);`}
                                 }}
                                 onMouseOver={(e) => e.target.style.color = '#b8941f'}
                                 onMouseOut={(e) => e.target.style.color = '#1e293b'}>
-                                    <span aria-hidden="true" style={{ display: 'inline-block', width: '10px', height: '10px', border: '2px solid #1e3a8a', borderRadius: '2px', marginRight: '0.45rem', flexShrink: 0 }} />
+                                    <span aria-hidden="true" style={{ display: 'inline-block', width: '10px', height: '10px', background: '#d4af37', border: '2px solid #d4af37', borderRadius: '2px', marginRight: '0.45rem', flexShrink: 0 }} />
                                     Security & Compliance
                                 </a>
                             </div>
