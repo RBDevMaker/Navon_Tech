@@ -18417,33 +18417,6 @@ loadBalancer.distribute(traffic);`}
                 </section>
             )}
 
-            {/* Footer menu - white strip above the footer */}
-            <div style={{ background: '#ffffff', borderTop: '1px solid #e2e8f0', padding: '1rem 2rem' }}>
-                <nav aria-label="Footer" style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '0.5rem 1.75rem' }}>
-                    {[
-                        { page: 'home', label: 'Home' },
-                        { page: 'about', label: 'About' },
-                        { page: 'capabilities', label: 'Services' },
-                        { page: 'aws', label: 'Cloud Services' },
-                        { page: 'careers', label: 'Open Jobs' },
-                        { page: 'benefits', label: 'Benefits' },
-                        { page: 'contact', label: 'Contact' }
-                    ].map(item => (
-                        <a key={item.page} href={`#${item.page}`}
-                            onClick={(e) => {
-                                e.preventDefault();
-                                setCurrentPage(item.page);
-                                window.scrollTo({ top: 0, behavior: 'smooth' });
-                            }}
-                            style={{ color: currentPage === item.page ? '#b8941f' : '#1e293b', fontWeight: currentPage === item.page ? '700' : '500', fontSize: '0.9rem', textDecoration: 'none', transition: 'color 0.3s ease', cursor: 'pointer' }}
-                            onMouseOver={(e) => e.target.style.color = '#b8941f'}
-                            onMouseOut={(e) => e.target.style.color = currentPage === item.page ? '#b8941f' : '#1e293b'}>
-                            {item.label}
-                        </a>
-                    ))}
-                </nav>
-            </div>
-
             {/* Footer */}
             <footer style={{
                 padding: '3rem 2rem 1.5rem 2rem',
@@ -18599,6 +18572,33 @@ loadBalancer.distribute(traffic);`}
                             </div>
                         </div>
                     </div>
+                    {/* Footer menu - white bar below the Contact Us row */}
+                    <div style={{ background: '#ffffff', borderRadius: '8px', padding: '0.9rem 1.5rem', marginBottom: '1.5rem' }}>
+                        <nav aria-label="Footer" style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '0.5rem 1.75rem' }}>
+                            {[
+                                { page: 'home', label: 'Home' },
+                                { page: 'about', label: 'About' },
+                                { page: 'capabilities', label: 'Services' },
+                                { page: 'aws', label: 'Cloud Services' },
+                                { page: 'careers', label: 'Open Jobs' },
+                                { page: 'benefits', label: 'Benefits' },
+                                { page: 'contact', label: 'Contact' }
+                            ].map(item => (
+                                <a key={item.page} href={`#${item.page}`}
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        setCurrentPage(item.page);
+                                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                                    }}
+                                    style={{ color: currentPage === item.page ? '#b8941f' : '#1e293b', fontWeight: currentPage === item.page ? '700' : '500', fontSize: '0.9rem', textDecoration: 'none', transition: 'color 0.3s ease', cursor: 'pointer' }}
+                                    onMouseOver={(e) => e.target.style.color = '#b8941f'}
+                                    onMouseOut={(e) => e.target.style.color = currentPage === item.page ? '#b8941f' : '#1e293b'}>
+                                    {item.label}
+                                </a>
+                            ))}
+                        </nav>
+                    </div>
+
                     
                     <div style={{ 
                         textAlign: 'center', 
