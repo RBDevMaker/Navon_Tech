@@ -6338,6 +6338,34 @@ loadBalancer.distribute(traffic);`}
             )}
             {/* CONTACT PAGE */}
             {currentPage === 'contact' && (
+                <div>
+                    {/* Hero banner - same look as the other pages */}
+                    <section style={{
+                        background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.92) 0%, rgba(30, 41, 59, 0.88) 50%, rgba(51, 65, 85, 0.92) 100%), url("https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=1920&q=80") center/cover',
+                        backgroundAttachment: 'fixed',
+                        backgroundPosition: `center ${scrollY * 0.3}px`,
+                        padding: '5rem 2rem 3.5rem 2rem',
+                        textAlign: 'center',
+                        position: 'relative',
+                        overflow: 'hidden',
+                        transition: 'background-position 0.1s ease-out'
+                    }}>
+                        <div className="animate-pulse" style={{
+                            position: 'absolute', top: '20%', left: '10%', width: '300px', height: '300px',
+                            background: 'radial-gradient(circle, rgba(212, 175, 55, 0.15) 0%, transparent 70%)',
+                            borderRadius: '50%'
+                        }}></div>
+                        <div style={{ maxWidth: '1200px', margin: '0 auto', position: 'relative', zIndex: 1 }}>
+                            <h2 className="animate-fade-in-up" style={{ fontSize: '3.5rem', marginBottom: '1.5rem', color: 'white', fontWeight: '800', letterSpacing: '-0.02em' }}>
+                                Contact <span className="gradient-text">Us</span>
+                            </h2>
+                            <p className="animate-fade-in-up" style={{ fontSize: '1.15rem', color: '#cbd5e1', maxWidth: '850px', margin: '0 auto', lineHeight: '1.8', opacity: 0, animation: 'fadeInUp 0.8s ease-out 0.2s forwards' }}>
+                                Whether you're exploring a new project or have questions about our capabilities, our team is ready to assist.
+                            </p>
+                        </div>
+                    </section>
+                    {/* Gold Divider */}
+                    <div className="animate-pulse" style={{ height: '3px', background: 'linear-gradient(90deg, transparent 0%, #d4af37 50%, transparent 100%)', boxShadow: '0 0 20px rgba(212, 175, 55, 0.5)', margin: '0' }}></div>
                 <section style={{
                     padding: '4rem 2rem',
                     background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.85) 0%, rgba(30, 41, 59, 0.80) 50%, rgba(51, 65, 85, 0.85) 100%), url("https://images.unsplash.com/photo-1542744173-8e7e53415bb0?w=1920&q=80") center/cover',
@@ -6363,24 +6391,10 @@ loadBalancer.distribute(traffic);`}
                     }}></div>
 
                     <div style={{ maxWidth: '1000px', margin: '0 auto', position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                        <h2 className="animate-fade-in-up" style={{
-                            fontSize: '2.5rem',
-                            marginBottom: '2rem',
-                            textAlign: 'center',
-                            fontWeight: '800',
-                            color: '#0f172a',
-                            textShadow: '0 2px 4px rgba(255, 255, 255, 0.3)',
-                            background: 'linear-gradient(135deg, #d4af37 0%, #f4e5a1 50%, #d4af37 100%)',
-                            padding: '1rem 2rem',
-                            borderRadius: '8px',
-                            boxShadow: '0 0 30px rgba(212, 175, 55, 0.6)'
-                        }}>
-                            Contact Us
-                        </h2>
                         <div style={{
                             display: 'flex',
                             justifyContent: 'center',
-                            marginTop: '3rem'
+                            marginTop: '0'
                         }}>
                             <div className="hover-lift" style={{ 
                                 textAlign: 'center', 
@@ -6638,6 +6652,7 @@ loadBalancer.distribute(traffic);`}
                         </div>
                     </div>
                 </section>
+                </div>
             )}
             {/* PORTAL PAGE - EXACTLY AS YOU LOVE IT */}
             {currentPage === 'portal' && (
