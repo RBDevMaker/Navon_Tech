@@ -18419,7 +18419,7 @@ loadBalancer.distribute(traffic);`}
 
             {/* Footer */}
             <footer style={{
-                padding: '3rem 2rem 1.5rem 2rem',
+                padding: '1.25rem 2rem 1rem 2rem',
                 background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)',
                 color: 'white',
                 position: 'relative',
@@ -18440,9 +18440,9 @@ loadBalancer.distribute(traffic);`}
                     <div style={{
                         display: 'grid',
                         gridTemplateColumns: 'repeat(3, 1fr)',
-                        gap: '2rem',
-                        marginBottom: '2rem',
-                        paddingBottom: '2rem',
+                        gap: '1.5rem',
+                        marginBottom: '1rem',
+                        paddingBottom: '1rem',
                         borderBottom: '1px solid rgba(245, 158, 11, 0.2)'
                     }}>
                         <div>
@@ -18467,9 +18467,16 @@ loadBalancer.distribute(traffic);`}
                             </div>
                         </div>
                         
-                        <div style={{ textAlign: 'center' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1.25rem', flexWrap: 'wrap' }}>
+                            <img
+                                src={`${s3BaseUrl}/public/images/logo_double_framed.jpeg`}
+                                alt="Navon Technologies logo"
+                                style={{ height: '80px', width: 'auto', borderRadius: '6px' }}
+                                onError={(e) => { e.target.style.display = 'none'; }}
+                            />
+                            <div style={{ textAlign: 'center' }}>
                             <h4 style={{ 
-                                margin: '0 0 0.75rem 0', 
+                                margin: '0 0 0.5rem 0', 
                                 fontSize: '1.1rem', 
                                 color: '#d4af37',
                                 fontWeight: '600',
@@ -18483,6 +18490,7 @@ loadBalancer.distribute(traffic);`}
                             <p style={{ margin: '0.5rem 0', fontSize: '0.9rem', color: '#cbd5e1' }}>
                                 Phone: 571-477-2727 | Fax: 571-477-2727
                             </p>
+                            </div>
                         </div>
                         
                         <div style={{ textAlign: 'right' }}>
@@ -18573,7 +18581,7 @@ loadBalancer.distribute(traffic);`}
                         </div>
                     </div>
                     {/* Footer menu - white bar below the Contact Us row */}
-                    <div style={{ background: '#ffffff', width: '100vw', maxWidth: '100vw', marginLeft: 'calc(50% - 50vw)', padding: '0.9rem 1.5rem', marginBottom: '1.5rem', boxSizing: 'border-box' }}>
+                    <div style={{ background: '#ffffff', width: '100vw', maxWidth: '100vw', marginLeft: 'calc(50% - 50vw)', padding: '1.75rem 1.5rem', marginBottom: '1.25rem', boxSizing: 'border-box' }}>
                         <nav aria-label="Footer" style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '0.5rem 1.75rem' }}>
                             {[
                                 { page: 'home', label: 'Home' },
