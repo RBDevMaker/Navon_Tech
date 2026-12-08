@@ -18445,17 +18445,7 @@ loadBalancer.distribute(traffic);`}
                         paddingBottom: '1rem',
                         borderBottom: '1px solid rgba(245, 158, 11, 0.2)'
                     }}>
-                        <div>
-                            <h4 style={{ 
-                                margin: '0 0 0.75rem 0', 
-                                fontSize: '1.3rem', 
-                                color: '#d4af37',
-                                fontWeight: '700',
-                                textShadow: '0 0 10px rgba(212, 175, 55, 0.4)'
-                            }}>
-                                Navon Technologies
-                            </h4>
-                        </div>
+                        <div></div>
                         
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1.25rem', flexWrap: 'wrap' }}>
                             <img
@@ -18572,6 +18562,9 @@ loadBalancer.distribute(traffic);`}
                     </div>
                     {/* Footer menu - white bar below the Contact Us row */}
                     <div style={{ background: '#ffffff', width: '100vw', maxWidth: '100vw', marginLeft: 'calc(50% - 50vw)', padding: '1.75rem 1.5rem', marginBottom: '1.25rem', boxSizing: 'border-box' }}>
+                        <p style={{ margin: '0 0 1rem 0', textAlign: 'center', color: '#1e3a8a', fontSize: '1.3rem', fontWeight: '700', letterSpacing: '0.3px' }}>
+                            Where Smart Meets Solutions
+                        </p>
                         <nav aria-label="Footer" style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '0.5rem 1.75rem' }}>
                             {[
                                 { page: 'home', label: 'Home' },
