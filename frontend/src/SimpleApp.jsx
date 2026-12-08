@@ -18475,9 +18475,9 @@ loadBalancer.distribute(traffic);`}
                         <div style={{ maxWidth: '1400px', margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1.5rem 2rem' }}>
                             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
                                 <img
-                                    src={`${s3BaseUrl}/public/images/logo_double_framed.jpeg`}
+                                    src={`${s3BaseUrl}/public/images/Navon_logo_plain.png`}
                                     alt="Navon Technologies logo"
-                                    style={{ height: '70px', width: 'auto', display: 'block', margin: '0 auto 0.6rem auto' }}
+                                    style={{ height: '55px', width: 'auto', display: 'block', margin: '0 auto 0.6rem auto' }}
                                     onError={(e) => { e.target.style.display = 'none'; }}
                                 />
                                 <p style={{ margin: 0, color: '#1e3a8a', fontSize: '0.8rem', fontWeight: '700', letterSpacing: '0.2px' }}>
