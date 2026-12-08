@@ -18330,6 +18330,7 @@ loadBalancer.distribute(traffic);`}
                             <ul style={{ marginLeft: '2rem' }}>
                                 <li><strong>Encrypted connections:</strong> All traffic between your browser and the portal uses HTTPS.</li>
                                 <li><strong>Encrypted storage:</strong> Records and files are stored on Amazon Web Services (AWS) with encryption at rest.</li>
+                                <li><strong>Web application firewall:</strong> The portal website runs behind AWS WAF, which blocks traffic from known malicious sources and common web attacks.</li>
                             </ul>
 
                             <h2 style={{ color: '#d4af37', marginTop: '1.5rem' }}>Data Privacy</h2>
