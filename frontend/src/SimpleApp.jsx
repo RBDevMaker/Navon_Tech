@@ -18570,6 +18570,7 @@ loadBalancer.distribute(traffic);`}
                 }}></div>
                 
                 <div style={{ maxWidth: '1400px', margin: '0 auto', position: 'relative', zIndex: 1 }}>
+                    {currentPage !== 'contact' && (
                     <div style={{
                         display: 'grid',
                         gridTemplateColumns: '1fr',
@@ -18594,7 +18595,8 @@ loadBalancer.distribute(traffic);`}
                                 Whether you're exploring a new project or have questions about our capabilities, our team is ready to assist.<br />
                                 Get in touch to discuss how we can support your organization's technology needs.
                             </p>
-                            <a href="mailto:info@navontech.com?subject=Schedule%20a%20Consultation"
+                            <a href="#contact"
+                                onClick={(e) => { e.preventDefault(); setCurrentPage('contact'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
                                 style={{ display: 'inline-block', marginTop: '1rem', background: '#d4af37', color: '#0f172a', padding: '0.7rem 1.75rem', borderRadius: '8px', fontWeight: '700', fontSize: '0.95rem', textDecoration: 'none', boxShadow: '0 4px 14px rgba(212, 175, 55, 0.35)', transition: 'transform 0.2s ease, box-shadow 0.2s ease' }}
                                 onMouseOver={(e) => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 6px 18px rgba(212, 175, 55, 0.5)'; }}
                                 onMouseOut={(e) => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = '0 4px 14px rgba(212, 175, 55, 0.35)'; }}>
@@ -18603,6 +18605,7 @@ loadBalancer.distribute(traffic);`}
                             </div>
                         </div>
                     </div>
+                    )}
                     {/* Footer menu - white bar: logo + tagline (left), menu (center), Compliance & Trust (right) */}
                     <div style={{ background: '#ffffff', width: '100vw', maxWidth: '100vw', marginLeft: 'calc(50% - 50vw)', padding: '1.75rem 2rem', marginBottom: '1.25rem', boxSizing: 'border-box' }}>
                         <div style={{ maxWidth: '1400px', margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1.5rem 2rem' }}>
