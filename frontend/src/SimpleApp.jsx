@@ -18439,21 +18439,14 @@ loadBalancer.distribute(traffic);`}
                 <div style={{ maxWidth: '1400px', margin: '0 auto', position: 'relative', zIndex: 1 }}>
                     <div style={{
                         display: 'grid',
-                        gridTemplateColumns: 'repeat(3, 1fr)',
+                        gridTemplateColumns: '1fr',
                         gap: '1.5rem',
                         marginBottom: '1rem',
                         paddingBottom: '1rem',
                         borderBottom: '1px solid rgba(245, 158, 11, 0.2)'
                     }}>
-                        <div></div>
                         
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1.25rem', flexWrap: 'wrap' }}>
-                            <img
-                                src={`${s3BaseUrl}/public/images/logo_double_framed.jpeg`}
-                                alt="Navon Technologies logo"
-                                style={{ height: '80px', width: 'auto', borderRadius: '6px' }}
-                                onError={(e) => { e.target.style.display = 'none'; }}
-                            />
                             <div style={{ textAlign: 'center' }}>
                             <h4 style={{ 
                                 margin: '0 0 0.5rem 0', 
@@ -18464,22 +18457,61 @@ loadBalancer.distribute(traffic);`}
                             }}>
                                 Contact Us
                             </h4>
-                            <p style={{ margin: '0.5rem 0', fontSize: '0.9rem', color: '#cbd5e1', lineHeight: '1.5' }}>
-                                161 Fort Evans Rd NE Suite 210, Leesburg, VA 20176
+                            <p style={{ margin: '0.5rem auto 0', fontSize: '0.9rem', color: '#cbd5e1', lineHeight: '1.6' }}>
+                                Whether you're exploring a new project or have questions about our capabilities, our team is ready to assist.<br />
+                                Get in touch to discuss how we can support your organization's technology needs.
                             </p>
-                            <p style={{ margin: '0.5rem 0', fontSize: '0.9rem', color: '#cbd5e1' }}>
-                                Phone: 571-477-2727 | Fax: 571-477-2727
-                            </p>
+                            <a href="mailto:info@navontech.com?subject=Schedule%20a%20Consultation"
+                                style={{ display: 'inline-block', marginTop: '1rem', background: '#d4af37', color: '#0f172a', padding: '0.7rem 1.75rem', borderRadius: '8px', fontWeight: '700', fontSize: '0.95rem', textDecoration: 'none', boxShadow: '0 4px 14px rgba(212, 175, 55, 0.35)', transition: 'transform 0.2s ease, box-shadow 0.2s ease' }}
+                                onMouseOver={(e) => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 6px 18px rgba(212, 175, 55, 0.5)'; }}
+                                onMouseOut={(e) => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = '0 4px 14px rgba(212, 175, 55, 0.35)'; }}>
+                                Schedule a Consultation
+                            </a>
                             </div>
                         </div>
-                        
+                    </div>
+                    {/* Footer menu - white bar: logo + tagline (left), menu (center), Compliance & Trust (right) */}
+                    <div style={{ background: '#ffffff', width: '100vw', maxWidth: '100vw', marginLeft: 'calc(50% - 50vw)', padding: '1.75rem 2rem', marginBottom: '1.25rem', boxSizing: 'border-box' }}>
+                        <div style={{ maxWidth: '1400px', margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1.5rem 2rem' }}>
+                            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
+                                <img
+                                    src={`${s3BaseUrl}/public/images/logo_double_framed.jpeg`}
+                                    alt="Navon Technologies logo"
+                                    style={{ height: '70px', width: 'auto', display: 'block', margin: '0 auto 0.6rem auto' }}
+                                    onError={(e) => { e.target.style.display = 'none'; }}
+                                />
+                                <p style={{ margin: 0, color: '#1e3a8a', fontSize: '0.9rem', fontWeight: '700', letterSpacing: '0.2px' }}>
+                                    Where Smart Meets Solutions
+                                </p>
+                            </div>
+                            <nav aria-label="Footer" style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '0.5rem 1.75rem', flex: '1 1 320px' }}>
+                                {[
+                                    { page: 'home', label: 'Home' },
+                                    { page: 'about', label: 'About' },
+                                    { page: 'capabilities', label: 'Services' },
+                                    { page: 'aws', label: 'Cloud Services' },
+                                    { page: 'careers', label: 'Open Jobs' },
+                                    { page: 'benefits', label: 'Benefits' }
+                                ].map(item => (
+                                    <a key={item.page} href={`#${item.page}`}
+                                        onClick={(e) => {
+                                            e.preventDefault();
+                                            setCurrentPage(item.page);
+                                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                                        }}
+                                        style={{ color: currentPage === item.page ? '#b8941f' : '#1e293b', fontWeight: currentPage === item.page ? '700' : '500', fontSize: '0.9rem', textDecoration: 'none', transition: 'color 0.3s ease', cursor: 'pointer' }}
+                                        onMouseOver={(e) => e.target.style.color = '#b8941f'}
+                                        onMouseOut={(e) => e.target.style.color = currentPage === item.page ? '#b8941f' : '#1e293b'}>
+                                        {item.label}
+                                    </a>
+                                ))}
+                            </nav>
                         <div style={{ textAlign: 'right' }}>
                             <h4 style={{ 
                                 margin: '0 0 0.75rem 0', 
                                 fontSize: '1.1rem', 
-                                color: '#d4af37',
-                                fontWeight: '600',
-                                textShadow: '0 0 8px rgba(212, 175, 55, 0.3)',
+                                color: '#1e3a8a',
+                                fontWeight: '700',
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'flex-end',
@@ -18530,14 +18562,14 @@ loadBalancer.distribute(traffic);`}
                                     window.scrollTo({ top: 0, behavior: 'smooth' });
                                 }}
                                 style={{
-                                    color: '#cbd5e1',
+                                    color: '#1e293b',
                                     fontSize: '0.9rem',
                                     textDecoration: 'none',
                                     transition: 'all 0.3s ease',
                                     cursor: 'pointer'
                                 }}
-                                onMouseOver={(e) => e.target.style.color = '#d4af37'}
-                                onMouseOut={(e) => e.target.style.color = '#cbd5e1'}>
+                                onMouseOver={(e) => e.target.style.color = '#b8941f'}
+                                onMouseOut={(e) => e.target.style.color = '#1e293b'}>
                                     Accessibility Statement
                                 </a>
                                 <a href="#security"
@@ -18547,50 +18579,21 @@ loadBalancer.distribute(traffic);`}
                                     window.scrollTo({ top: 0, behavior: 'smooth' });
                                 }}
                                 style={{
-                                    color: '#cbd5e1',
+                                    color: '#1e293b',
                                     fontSize: '0.9rem',
                                     textDecoration: 'none',
                                     transition: 'all 0.3s ease',
                                     cursor: 'pointer'
                                 }}
-                                onMouseOver={(e) => e.target.style.color = '#d4af37'}
-                                onMouseOut={(e) => e.target.style.color = '#cbd5e1'}>
+                                onMouseOver={(e) => e.target.style.color = '#b8941f'}
+                                onMouseOut={(e) => e.target.style.color = '#1e293b'}>
                                     Security & Compliance
                                 </a>
                             </div>
                         </div>
-                    </div>
-                    {/* Footer menu - white bar below the Contact Us row */}
-                    <div style={{ background: '#ffffff', width: '100vw', maxWidth: '100vw', marginLeft: 'calc(50% - 50vw)', padding: '1.75rem 1.5rem', marginBottom: '1.25rem', boxSizing: 'border-box' }}>
-                        <p style={{ margin: '0 0 1rem 0', textAlign: 'center', color: '#1e3a8a', fontSize: '1.3rem', fontWeight: '700', letterSpacing: '0.3px' }}>
-                            Where Smart Meets Solutions
-                        </p>
-                        <nav aria-label="Footer" style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '0.5rem 1.75rem' }}>
-                            {[
-                                { page: 'home', label: 'Home' },
-                                { page: 'about', label: 'About' },
-                                { page: 'capabilities', label: 'Services' },
-                                { page: 'aws', label: 'Cloud Services' },
-                                { page: 'careers', label: 'Open Jobs' },
-                                { page: 'benefits', label: 'Benefits' },
-                                { page: 'contact', label: 'Contact' }
-                            ].map(item => (
-                                <a key={item.page} href={`#${item.page}`}
-                                    onClick={(e) => {
-                                        e.preventDefault();
-                                        setCurrentPage(item.page);
-                                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                                    }}
-                                    style={{ color: currentPage === item.page ? '#b8941f' : '#1e293b', fontWeight: currentPage === item.page ? '700' : '500', fontSize: '0.9rem', textDecoration: 'none', transition: 'color 0.3s ease', cursor: 'pointer' }}
-                                    onMouseOver={(e) => e.target.style.color = '#b8941f'}
-                                    onMouseOut={(e) => e.target.style.color = currentPage === item.page ? '#b8941f' : '#1e293b'}>
-                                    {item.label}
-                                </a>
-                            ))}
-                        </nav>
+                        </div>
                     </div>
 
-                    
                     <div style={{ 
                         textAlign: 'center', 
                         paddingTop: '1rem'
