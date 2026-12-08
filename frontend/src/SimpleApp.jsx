@@ -18539,7 +18539,7 @@ loadBalancer.distribute(traffic);`}
 
             {/* Footer */}
             <footer style={{
-                padding: '0.75rem 2rem 0.4rem 2rem',
+                padding: '1.25rem 2rem 0.4rem 2rem',
                 background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)',
                 color: 'white',
                 position: 'relative',
@@ -18562,8 +18562,8 @@ loadBalancer.distribute(traffic);`}
                         display: 'grid',
                         gridTemplateColumns: '1fr',
                         gap: '1rem',
-                        marginBottom: '0.6rem',
-                        paddingBottom: '0.6rem',
+                        marginBottom: '0.9rem',
+                        paddingBottom: '1.1rem',
                         borderBottom: '1px solid rgba(245, 158, 11, 0.2)'
                     }}>
                         
