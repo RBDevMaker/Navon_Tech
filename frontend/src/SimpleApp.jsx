@@ -18518,12 +18518,34 @@ loadBalancer.distribute(traffic);`}
                         textAlign: 'center', 
                         paddingTop: '1rem'
                     }}>
+                        {/* Small footer menu */}
+                        <nav aria-label="Footer" style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '0.25rem 1.25rem', marginBottom: '0.75rem' }}>
+                            {[
+                                { page: 'home', label: 'Home' },
+                                { page: 'about', label: 'About' },
+                                { page: 'capabilities', label: 'Capabilities' },
+                                { page: 'careers', label: 'Careers' },
+                                { page: 'contact', label: 'Contact' }
+                            ].map(item => (
+                                <a key={item.page} href={`#${item.page}`}
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        setCurrentPage(item.page);
+                                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                                    }}
+                                    style={{ color: currentPage === item.page ? '#d4af37' : '#cbd5e1', fontSize: '0.85rem', textDecoration: 'none', transition: 'color 0.3s ease', cursor: 'pointer' }}
+                                    onMouseOver={(e) => e.target.style.color = '#d4af37'}
+                                    onMouseOut={(e) => e.target.style.color = currentPage === item.page ? '#d4af37' : '#cbd5e1'}>
+                                    {item.label}
+                                </a>
+                            ))}
+                        </nav>
                         <p style={{ 
                             margin: '0 0 0.5rem 0', 
                             fontSize: '0.85rem', 
                             color: '#94a3b8'
                         }}>
-                            Copyright © {new Date().getFullYear()} Navon Technologies - All Rights Reserved | <span style={{ color: '#d4af37' }}>Secure by Design</span> | Built with AWS
+                            Copyright © {new Date().getFullYear()} Navon Technologies - All Rights Reserved
                         </p>
                         <p style={{ 
                             margin: 0, 
