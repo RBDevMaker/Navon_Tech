@@ -18480,7 +18480,7 @@ loadBalancer.distribute(traffic);`}
                                     style={{ height: '70px', width: 'auto', display: 'block', margin: '0 auto 0.6rem auto' }}
                                     onError={(e) => { e.target.style.display = 'none'; }}
                                 />
-                                <p style={{ margin: 0, color: '#1e3a8a', fontSize: '0.9rem', fontWeight: '700', letterSpacing: '0.2px' }}>
+                                <p style={{ margin: 0, color: '#1e3a8a', fontSize: '0.8rem', fontWeight: '700', letterSpacing: '0.2px' }}>
                                     Where Smart Meets Solutions
                                 </p>
                             </div>
@@ -18499,7 +18499,7 @@ loadBalancer.distribute(traffic);`}
                                             setCurrentPage(item.page);
                                             window.scrollTo({ top: 0, behavior: 'smooth' });
                                         }}
-                                        style={{ color: currentPage === item.page ? '#b8941f' : '#1e293b', fontWeight: currentPage === item.page ? '700' : '500', fontSize: '0.9rem', textDecoration: 'none', transition: 'color 0.3s ease', cursor: 'pointer' }}
+                                        style={{ color: currentPage === item.page ? '#b8941f' : '#1e293b', fontWeight: currentPage === item.page ? '700' : '500', fontSize: '0.8rem', textDecoration: 'none', transition: 'color 0.3s ease', cursor: 'pointer' }}
                                         onMouseOver={(e) => e.target.style.color = '#b8941f'}
                                         onMouseOut={(e) => e.target.style.color = currentPage === item.page ? '#b8941f' : '#1e293b'}>
                                         {item.label}
@@ -18509,7 +18509,7 @@ loadBalancer.distribute(traffic);`}
                         <div style={{ textAlign: 'right' }}>
                             <h4 style={{ 
                                 margin: '0 0 0.75rem 0', 
-                                fontSize: '1.1rem', 
+                                fontSize: '0.95rem', 
                                 color: '#1e3a8a',
                                 fontWeight: '700',
                                 display: 'flex',
@@ -18563,7 +18563,7 @@ loadBalancer.distribute(traffic);`}
                                 }}
                                 style={{
                                     color: '#1e293b',
-                                    fontSize: '0.9rem',
+                                    fontSize: '0.8rem',
                                     textDecoration: 'none',
                                     transition: 'all 0.3s ease',
                                     cursor: 'pointer'
@@ -18580,7 +18580,7 @@ loadBalancer.distribute(traffic);`}
                                 }}
                                 style={{
                                     color: '#1e293b',
-                                    fontSize: '0.9rem',
+                                    fontSize: '0.8rem',
                                     textDecoration: 'none',
                                     transition: 'all 0.3s ease',
                                     cursor: 'pointer'
