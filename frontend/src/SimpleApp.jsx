@@ -18455,16 +18455,6 @@ loadBalancer.distribute(traffic);`}
                             }}>
                                 Navon Technologies
                             </h4>
-                            <div style={{ 
-                                margin: '0 0 1rem 0', 
-                                fontSize: '0.95rem', 
-                                fontStyle: 'italic', 
-                                color: '#cbd5e1',
-                                lineHeight: '1.5'
-                            }}>
-                                <div>Wiser technology solutions,</div>
-                                <div>we take technology higher!</div>
-                            </div>
                         </div>
                         
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1.25rem', flexWrap: 'wrap' }}>
