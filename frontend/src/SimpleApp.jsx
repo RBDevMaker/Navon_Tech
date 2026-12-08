@@ -18539,7 +18539,7 @@ loadBalancer.distribute(traffic);`}
 
             {/* Footer */}
             <footer style={{
-                padding: '1.25rem 2rem 1rem 2rem',
+                padding: '0.75rem 2rem 0.4rem 2rem',
                 background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)',
                 color: 'white',
                 position: 'relative',
@@ -18561,9 +18561,9 @@ loadBalancer.distribute(traffic);`}
                     <div style={{
                         display: 'grid',
                         gridTemplateColumns: '1fr',
-                        gap: '1.5rem',
-                        marginBottom: '1rem',
-                        paddingBottom: '1rem',
+                        gap: '1rem',
+                        marginBottom: '0.6rem',
+                        paddingBottom: '0.6rem',
                         borderBottom: '1px solid rgba(245, 158, 11, 0.2)'
                     }}>
                         
@@ -18584,7 +18584,7 @@ loadBalancer.distribute(traffic);`}
                             </p>
                             <a href="#contact"
                                 onClick={(e) => { e.preventDefault(); setCurrentPage('contact'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                                style={{ display: 'inline-block', marginTop: '1rem', background: '#d4af37', color: '#0f172a', padding: '0.7rem 1.75rem', borderRadius: '8px', fontWeight: '700', fontSize: '0.95rem', textDecoration: 'none', boxShadow: '0 4px 14px rgba(212, 175, 55, 0.35)', transition: 'transform 0.2s ease, box-shadow 0.2s ease' }}
+                                style={{ display: 'inline-block', marginTop: '0.6rem', background: '#d4af37', color: '#0f172a', padding: '0.7rem 1.75rem', borderRadius: '8px', fontWeight: '700', fontSize: '0.95rem', textDecoration: 'none', boxShadow: '0 4px 14px rgba(212, 175, 55, 0.35)', transition: 'transform 0.2s ease, box-shadow 0.2s ease' }}
                                 onMouseOver={(e) => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 6px 18px rgba(212, 175, 55, 0.5)'; }}
                                 onMouseOut={(e) => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = '0 4px 14px rgba(212, 175, 55, 0.35)'; }}>
                                 Schedule a Consultation
@@ -18594,7 +18594,7 @@ loadBalancer.distribute(traffic);`}
                     </div>
                     )}
                     {/* Footer menu - white bar: logo + tagline (left), menu (center), Compliance & Trust (right) */}
-                    <div style={{ background: '#ffffff', width: '100vw', maxWidth: '100vw', marginLeft: 'calc(50% - 50vw)', padding: '1.75rem 2rem', marginBottom: '1.25rem', boxSizing: 'border-box' }}>
+                    <div style={{ background: '#ffffff', width: '100vw', maxWidth: '100vw', marginLeft: 'calc(50% - 50vw)', padding: '1.75rem 2rem', marginBottom: '0.6rem', boxSizing: 'border-box' }}>
                         <div style={{ maxWidth: '1400px', margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1.5rem 2rem' }}>
                             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
                                 <img
@@ -18729,11 +18729,10 @@ loadBalancer.distribute(traffic);`}
                     </div>
 
                     <div style={{ 
-                        textAlign: 'center', 
-                        paddingTop: '1rem'
+                        textAlign: 'center', paddingTop: '0.25rem'
                     }}>
                         <p style={{ 
-                            margin: '0 0 0.5rem 0', 
+                            margin: '0 0 0.2rem 0', 
                             fontSize: '0.85rem', 
                             color: '#94a3b8'
                         }}>
