@@ -3687,34 +3687,6 @@ function SimpleApp({ authenticatedUser, authenticatedUserRole, onSignOut }) {
                         `}</style>
                     </section>
                     
-                    {/* Gold Divider */}
-                    <div style={{
-                        height: '2px',
-                        background: 'linear-gradient(90deg, transparent 0%, #d4af37 50%, transparent 100%)',
-                        boxShadow: '0 0 20px rgba(212, 175, 55, 0.4)',
-                        margin: '0'
-                    }}></div>
-                    
-                    {/* Computer Screen Strip - Right Above Footer */}
-                    <div style={{
-                        width: '100%',
-                        height: '120px',
-                        backgroundImage: 'url("https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1920&q=80")',
-                        backgroundSize: 'cover',
-                        backgroundPosition: 'center 65%',
-                        position: 'relative',
-                        overflow: 'hidden'
-                    }}>
-                        {/* Overlay for better contrast */}
-                        <div style={{
-                            position: 'absolute',
-                            top: 0,
-                            left: 0,
-                            right: 0,
-                            bottom: 0,
-                            background: 'linear-gradient(90deg, rgba(15, 23, 42, 0.3) 0%, rgba(212, 175, 55, 0.2) 50%, rgba(15, 23, 42, 0.3) 100%)'
-                        }}></div>
-                    </div>
                 </div>
             )}
 
