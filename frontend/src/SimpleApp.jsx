@@ -5511,7 +5511,7 @@ loadBalancer.distribute(traffic);`}
                                 opacity: 0,
                                 animation: 'fadeInUp 0.8s ease-out 0.2s forwards'
                             }}>
-                                Join our mission-critical team. Explore our open positions and apply below.
+                                Explore our open positions and click Apply Now to start your application.
                             </p>
                         </div>
                     </section>
@@ -5652,17 +5652,64 @@ loadBalancer.distribute(traffic);`}
                                             ))}
                                         </ul>
                                     </div>
+                                    <button
+                                        onClick={() => { setSelectedJob(job.title); setCurrentPage('apply'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                                        style={{ background: 'linear-gradient(135deg, #d4af37 0%, #b8941f 100%)', color: 'white', border: 'none', padding: '0.75rem 1.5rem', borderRadius: '8px', cursor: 'pointer', fontWeight: '700', fontSize: '1rem', boxShadow: '0 4px 15px rgba(212, 175, 55, 0.3)', width: '100%' }}>
+                                        Apply Now
+                                    </button>
                                 </div>
                             ))}
                         </div>
                         
+                        <div style={{ textAlign: 'center', marginTop: '3rem' }}>
+                            <button
+                                onClick={() => { setCurrentPage('benefits'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                                style={{ background: 'linear-gradient(135deg, #d4af37 0%, #b8941f 100%)', color: 'white', border: 'none', padding: '1rem 2rem', borderRadius: '8px', cursor: 'pointer', fontWeight: '700', fontSize: '1.1rem', boxShadow: '0 4px 15px rgba(212, 175, 55, 0.3)' }}>
+                                View Our Benefits →
+                            </button>
+                        </div>
+                    </div>
+                </section>
+                </div>
+            )}
+                        {/* APPLY PAGE - application form */}
+            {currentPage === 'apply' && (
+                <div>
+                    <section style={{
+                        background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.92) 0%, rgba(30, 41, 59, 0.88) 50%, rgba(51, 65, 85, 0.92) 100%), url("https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=1920&q=80") center/cover',
+                        backgroundAttachment: 'fixed',
+                        backgroundPosition: `center ${scrollY * 0.3}px`,
+                        padding: '5rem 2rem 3.5rem 2rem',
+                        textAlign: 'center',
+                        position: 'relative',
+                        overflow: 'hidden',
+                        transition: 'background-position 0.1s ease-out'
+                    }}>
+                        <div style={{ maxWidth: '1200px', margin: '0 auto', position: 'relative', zIndex: 1 }}>
+                            <h2 className="animate-fade-in-up" style={{ fontSize: '3.5rem', marginBottom: '1.5rem', color: 'white', fontWeight: '800', letterSpacing: '-0.02em' }}>
+                                Join Our <span className="gradient-text">Mission-Critical Team</span>
+                            </h2>
+                            <p className="animate-fade-in-up" style={{ fontSize: '1.15rem', color: '#cbd5e1', maxWidth: '850px', margin: '0 auto', lineHeight: '1.8', opacity: 0, animation: 'fadeInUp 0.8s ease-out 0.2s forwards' }}>
+                                Fill out the application below and our recruiting team will be in touch.
+                            </p>
+                        </div>
+                    </section>
+                    <div className="animate-pulse" style={{ height: '3px', background: 'linear-gradient(90deg, transparent 0%, #d4af37 50%, transparent 100%)', boxShadow: '0 0 20px rgba(212, 175, 55, 0.5)', margin: '0' }}></div>
+                <section style={{
+                    padding: '4rem 2rem',
+                    background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.35) 0%, rgba(30, 41, 59, 0.30) 50%, rgba(51, 65, 85, 0.35) 100%), url("https://images.unsplash.com/photo-1497366216548-37526070297c?w=800&q=70") center/cover',
+                    position: 'relative',
+                    overflow: 'hidden'
+                }}>
+                    <div style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, background: `repeating-linear-gradient(45deg, transparent, transparent 80px, rgba(212, 175, 55, 0.15) 80px, rgba(212, 175, 55, 0.15) 82px)`, pointerEvents: 'none', zIndex: 0 }}></div>
+                    <div style={{ maxWidth: '1000px', margin: '0 auto', position: 'relative', zIndex: 1 }}>
                         {/* Application Form Card */}
                         <div id="application-form" style={{
                             background: 'white',
                             padding: '3rem',
                             borderRadius: '12px',
                             border: '2px solid #d4af37',
-                            marginTop: '4rem',
+                            marginTop: '0',
                             boxShadow: '0 4px 15px rgba(212, 175, 55, 0.15)'
                         }}>
                             <h3 style={{ 
@@ -6006,8 +6053,6 @@ loadBalancer.distribute(traffic);`}
                             </form>
                         </div>
                         
-                        {/* Our Benefits Section - Inspired by Vanjure */}
-
                         {/* Clearance Denied Modal */}
                         {showClearanceDenied && (
                             <div style={{
@@ -6048,18 +6093,18 @@ loadBalancer.distribute(traffic);`}
                             @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
                         `}</style>
 
-                        <div style={{ textAlign: 'center', marginTop: '3rem' }}>
+                        <div style={{ textAlign: 'center', marginTop: '2.5rem' }}>
                             <button
-                                onClick={() => { setCurrentPage('benefits'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                                style={{ background: 'linear-gradient(135deg, #d4af37 0%, #b8941f 100%)', color: 'white', border: 'none', padding: '1rem 2rem', borderRadius: '8px', cursor: 'pointer', fontWeight: '700', fontSize: '1.1rem', boxShadow: '0 4px 15px rgba(212, 175, 55, 0.3)' }}>
-                                View Our Benefits →
+                                onClick={() => { setCurrentPage('careers'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                                style={{ background: '#d4af37', color: '#0f172a', border: 'none', padding: '0.75rem 1.75rem', borderRadius: '8px', cursor: 'pointer', fontWeight: '700', fontSize: '1rem' }}>
+                                ← View Open Jobs
                             </button>
                         </div>
                     </div>
                 </section>
                 </div>
             )}
-            {/* BENEFITS PAGE */}
+{/* BENEFITS PAGE */}
             {currentPage === 'benefits' && (
                 <div>
                     {/* Hero banner - same look as Core Capabilities */}
@@ -17046,7 +17091,7 @@ loadBalancer.distribute(traffic);`}
                                 <button 
                                     onClick={() => {
                                         setSelectedJob('Data Scientist');
-                                        setCurrentPage('careers');
+                                        setCurrentPage('apply');
                                         setTimeout(() => {
                                             document.getElementById('application-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                                         }, 100);
@@ -17137,7 +17182,7 @@ loadBalancer.distribute(traffic);`}
                                 <button 
                                     onClick={() => {
                                         setSelectedJob('Systems Engineer');
-                                        setCurrentPage('careers');
+                                        setCurrentPage('apply');
                                         setTimeout(() => {
                                             document.getElementById('application-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                                         }, 100);
@@ -17227,7 +17272,7 @@ loadBalancer.distribute(traffic);`}
                                 <button 
                                     onClick={() => {
                                         setSelectedJob('Senior Cloud Architect');
-                                        setCurrentPage('careers');
+                                        setCurrentPage('apply');
                                         setTimeout(() => {
                                             document.getElementById('application-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                                         }, 100);
@@ -17318,7 +17363,7 @@ loadBalancer.distribute(traffic);`}
                                 <button 
                                     onClick={() => {
                                         setSelectedJob('Project Manager');
-                                        setCurrentPage('careers');
+                                        setCurrentPage('apply');
                                         setTimeout(() => {
                                             document.getElementById('application-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                                         }, 100);
@@ -17409,7 +17454,7 @@ loadBalancer.distribute(traffic);`}
                                 <button 
                                     onClick={() => {
                                         setSelectedJob('Security Analyst');
-                                        setCurrentPage('careers');
+                                        setCurrentPage('apply');
                                         setTimeout(() => {
                                             document.getElementById('application-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                                         }, 100);
@@ -17500,7 +17545,7 @@ loadBalancer.distribute(traffic);`}
                                 <button 
                                     onClick={() => {
                                         setSelectedJob('DevOps Engineer');
-                                        setCurrentPage('careers');
+                                        setCurrentPage('apply');
                                         setTimeout(() => {
                                             document.getElementById('application-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                                         }, 100);
@@ -17591,7 +17636,7 @@ loadBalancer.distribute(traffic);`}
                                 <button 
                                     onClick={() => {
                                         setSelectedJob('Network Engineer');
-                                        setCurrentPage('careers');
+                                        setCurrentPage('apply');
                                         setTimeout(() => {
                                             document.getElementById('application-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                                         }, 100);
