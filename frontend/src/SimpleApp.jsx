@@ -3,6 +3,7 @@ import { uploadProfilePicture, uploadDocument, canUpload, deleteFromS3, uploadTo
 import { Amplify } from 'aws-amplify';
 import { signIn, signOut, getCurrentUser, fetchAuthSession, confirmSignIn, resetPassword, confirmResetPassword } from 'aws-amplify/auth';
 import awsConfig from './aws-config';
+import './services/authFetch'; // sends the signed-in user's token with API requests
 import * as XLSX from 'xlsx';
 import { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType, BorderStyle, Table, TableRow, TableCell, WidthType, CheckBox } from 'docx';
 import { saveAs } from 'file-saver';
@@ -739,7 +740,8 @@ function SimpleApp({ authenticatedUser, authenticatedUserRole, onSignOut }) {
     
     // Check for 90-day and 180-day bonus eligibility and send HR reminders
     useEffect(() => {
-        if (currentPage === 'referraltracking' || currentPage === 'myreferralstatus') {
+        // Staff only: regular employees can't update candidate records. The daily scheduled job also sends these reminders.
+        if (currentPage === 'referraltracking' && (userRole === 'hr' || userRole === 'security' || userRole === 'superadmin' || userGroups.includes('security'))) {
             const referrals = getReferralsFromATS();
             referrals.forEach(async (ref) => {
                 if (ref.resumeId && ref.resumeId !== 'demo-1') {

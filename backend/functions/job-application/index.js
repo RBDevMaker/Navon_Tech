@@ -2,6 +2,28 @@ const { SESClient, SendEmailCommand } = require('@aws-sdk/client-ses');
 const { S3Client, PutObjectCommand } = require('@aws-sdk/client-s3');
 const { DynamoDBClient, PutItemCommand, QueryCommand } = require('@aws-sdk/client-dynamodb');
 const { DynamoDBDocumentClient, PutCommand } = require('@aws-sdk/lib-dynamodb');
+const { CognitoJwtVerifier } = require('aws-jwt-verify');
+
+// Internal notification emails (everything with a "type") need a signed-in Navon account and may only
+// go to company addresses. The public job application (no "type") stays open.
+const INTERNAL_TYPES = ['login-notification', 'favorite-resume-review', 'new-hire-onboarding-form', 'candidate-summary-notification',
+    'referral-confirmation', 'stage-change-notification', 'referral-stage-notification', 'referral-bonus-notification'];
+const COMPANY_EMAIL = /^[^\s@]+@navontech\.com$/i;
+const idTokenVerifier = (process.env.USER_POOL_ID && process.env.USER_POOL_CLIENT_ID)
+    ? CognitoJwtVerifier.create({ userPoolId: process.env.USER_POOL_ID, tokenUse: 'id', clientId: process.env.USER_POOL_CLIENT_ID })
+    : null;
+
+async function signedInUser(event) {
+    const h = event.headers || {};
+    const raw = String(h.Authorization || h.authorization || '').replace(/^Bearer\s+/i, '').trim();
+    if (!raw || !idTokenVerifier) return null;
+    try {
+        const p = await idTokenVerifier.verify(raw);
+        return { email: String(p.email || '').toLowerCase() };
+    } catch (e) {
+        return null;
+    }
+}
 
 // Extract plain text from an offer letter (base64-encoded DOCX or PDF)
 async function extractOfferLetterText(base64Content, fileName) {
@@ -208,6 +230,23 @@ exports.handler = async (event) => {
     try {
         // Parse the multipart form data
         const body = JSON.parse(event.body);
+
+        if (body.type) {
+            if (!INTERNAL_TYPES.includes(body.type)) {
+                return { statusCode: 400, headers: CORS_HEADERS, body: JSON.stringify({ error: 'Unknown request type' }) };
+            }
+            const user = await signedInUser(event);
+            if (!user) {
+                return { statusCode: 401, headers: CORS_HEADERS, body: JSON.stringify({ error: 'Please sign in.' }) };
+            }
+            // Referral confirmations go to the person who is signed in.
+            if (body.type === 'referral-confirmation') body.referrerEmail = user.email;
+            for (const k of ['notifyEmail', 'testEmail', 'referrerEmail']) {
+                if (body[k] && !COMPANY_EMAIL.test(String(body[k]).trim())) {
+                    return { statusCode: 400, headers: CORS_HEADERS, body: JSON.stringify({ error: 'Notifications can only be sent to navontech.com addresses.' }) };
+                }
+            }
+        }
 
         // Handle login notification for monitored users
         if (body.type === 'login-notification') {

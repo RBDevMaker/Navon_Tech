@@ -17,8 +17,57 @@ const headers = {
     'Content-Type': 'application/json'
 };
 
+// ---------- permissions ----------
+// The ATS (resumes, candidates) is for HR, Security and SuperAdmin.
+// Regular employees can submit a referral and see the status of their own referrals only.
+const ATS_GROUPS = ['hr', 'security', 'superadmin'];
+const DIRECTORY_TABLE = process.env.DIRECTORY_TABLE;
+const REFERRAL_FIELDS = ['resumeId', 'candidateName', 'position', 'stage', 'receivedDate', 'hiredDate', 'notes'];
+
+function callerFrom(event) {
+    const claims = event.requestContext?.authorizer?.claims;
+    if (!claims) return null;
+    let groups = claims['cognito:groups'] || [];
+    if (typeof groups === 'string') groups = groups.replace(/[[\]]/g, '').split(/[,\s]+/);
+    groups = groups.map(g => String(g).trim().toLowerCase()).filter(Boolean);
+    return { email: String(claims.email || '').trim().toLowerCase(), staff: groups.some(g => ATS_GROUPS.includes(g)) };
+}
+
+const deny = (msg) => ({ statusCode: 403, headers, body: JSON.stringify({ error: msg || 'You do not have permission to do that.' }) });
+
+// Names the caller goes by (from their directory profile), used to match "Employee Referral from <name>".
+async function callerNames(caller) {
+    const names = new Set();
+    if (!DIRECTORY_TABLE || !caller.email) return names;
+    try {
+        const r = await docClient.send(new GetCommand({ TableName: DIRECTORY_TABLE, Key: { PK: `EMPLOYEE#${caller.email}`, SK: 'PROFILE' } }));
+        [r.Item?.name, r.Item?.preferredName].forEach(n => { if (n && String(n).trim()) names.add(String(n).trim().toLowerCase()); });
+    } catch (e) { console.error('profile lookup failed', e.name); }
+    return names;
+}
+
+function referredByCaller(item, caller, names) {
+    const notes = String(item?.notes || '');
+    if (!notes.includes('Employee Referral')) return false;
+    if (caller.email && notes.toLowerCase().includes(caller.email)) return true;
+    const m = notes.match(/Employee Referral from ([^(.]+)/);
+    return !!m && names.has(m[1].trim().toLowerCase());
+}
+
+const referralView = (item) => Object.fromEntries(REFERRAL_FIELDS.filter(f => item[f] !== undefined).map(f => [f, item[f]]));
+
+async function scanAll() {
+    const items = [];
+    let ExclusiveStartKey;
+    do {
+        const r = await docClient.send(new ScanCommand({ TableName: TABLE_NAME, ExclusiveStartKey }));
+        items.push(...(r.Items || []));
+        ExclusiveStartKey = r.LastEvaluatedKey;
+    } while (ExclusiveStartKey);
+    return items;
+}
+
 exports.handler = async (event) => {
-    console.log('Event:', JSON.stringify(event, null, 2));
 
     // Handle OPTIONS request for CORS
     if (event.httpMethod === 'OPTIONS') {
@@ -33,6 +82,36 @@ exports.handler = async (event) => {
         const path = event.path;
         const method = event.httpMethod;
         const body = event.body ? JSON.parse(event.body) : {};
+
+        const caller = callerFrom(event);
+        if (!caller) return { statusCode: 401, headers, body: JSON.stringify({ error: 'Please sign in.' }) };
+
+        // Regular employees: their own referrals only
+        if (!caller.staff) {
+            if (method === 'GET' && path.includes('/resumes')) {
+                const names = await callerNames(caller);
+                const mine = (await scanAll()).filter(i => referredByCaller(i, caller, names)).map(referralView);
+                return { statusCode: 200, headers, body: JSON.stringify({ resumes: mine, count: mine.length }) };
+            }
+            if (method === 'GET' && path.includes('/resume/')) {
+                const resumeId = decodeURIComponent(path.split('/').pop());
+                const r = await docClient.send(new QueryCommand({ TableName: TABLE_NAME, KeyConditionExpression: 'resumeId = :id', ExpressionAttributeValues: { ':id': resumeId } }));
+                const item = r.Items?.[0];
+                if (!item || !referredByCaller(item, caller, await callerNames(caller))) return deny();
+                return { statusCode: 200, headers, body: JSON.stringify(referralView(item)) }; // same shape as the staff response
+            }
+            if (method === 'POST' && path.includes('/resume')) {
+                // Submitting a referral: always starts as a new candidate.
+                const s3Key = String(body.s3Key || '');
+                return await createResume({
+                    candidateName: body.candidateName, email: body.email, phone: body.phone,
+                    position: body.position, department: body.department, notes: body.notes, experience: body.experience,
+                    stage: 'New', isFavorite: false, favoriteNotified: '',
+                    s3Key: /^Resumes\/[^/]+$/.test(s3Key) ? s3Key : ''
+                });
+            }
+            return deny('Only HR, Security or SuperAdmin can change candidates.');
+        }
 
         // Route requests
         if (method === 'GET' && path.includes('/resumes')) {
