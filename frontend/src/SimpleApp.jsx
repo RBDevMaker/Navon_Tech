@@ -6,6 +6,7 @@ import awsConfig from './aws-config';
 import * as XLSX from 'xlsx';
 import { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType, BorderStyle, Table, TableRow, TableCell, WidthType, CheckBox } from 'docx';
 import { saveAs } from 'file-saver';
+import { MerchOrderPage, MerchAdminPage } from './MerchOrder';
 
 // Configure Amplify
 Amplify.configure(awsConfig);
@@ -6310,6 +6311,14 @@ loadBalancer.distribute(traffic);`}
                 </section>
                 </div>
             )}
+            {/* TEAM GEAR ORDER FORM - public link, no sign-in */}
+            {currentPage === 'merch' && <MerchOrderPage />}
+
+            {/* TEAM GEAR ADMIN - staff only */}
+            {currentPage === 'merchadmin' && loginEmail && (userRole === 'hr' || userRole === 'admin' || userRole === 'security' || userRole === 'superadmin') && (
+                <MerchAdminPage onBack={() => { setCurrentPage('secureportal'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} />
+            )}
+
             {/* CONTACT PAGE */}
             {currentPage === 'contact' && (
                 <div>
@@ -7264,6 +7273,13 @@ loadBalancer.distribute(traffic);`}
                                         style={{ background: 'transparent', color: '#d4af37', border: '1px solid rgba(212,175,55,0.6)', padding: '0.4rem 0.9rem', borderRadius: '6px', cursor: 'pointer', fontWeight: '600', fontSize: '0.85rem' }}>
                                         🔐 How Your Account Is Protected
                                     </button>
+                                    {(userRole === 'hr' || userRole === 'admin' || userRole === 'security' || userRole === 'superadmin') && (
+                                        <button
+                                            onClick={() => { setCurrentPage('merchadmin'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                                            style={{ background: 'transparent', color: '#d4af37', border: '1px solid rgba(212,175,55,0.6)', padding: '0.4rem 0.9rem', borderRadius: '6px', cursor: 'pointer', fontWeight: '600', fontSize: '0.85rem', marginLeft: '0.6rem' }}>
+                                            👕 Team Gear Orders
+                                        </button>
+                                    )}
                                 </div>
                             )}
                         </div>
