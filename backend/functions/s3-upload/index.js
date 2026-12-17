@@ -1,7 +1,25 @@
 const { S3Client, PutObjectCommand, DeleteObjectCommand, ListObjectsV2Command, CopyObjectCommand, GetObjectCommand } = require('@aws-sdk/client-s3');
 
+const { getSignedUrl } = require('@aws-sdk/s3-request-presigner');
+
 const s3Client = new S3Client({ region: process.env.AWS_REGION || 'us-east-1' });
 const BUCKET_NAME = process.env.S3_BUCKET_NAME || 'navon-tech-images';
+const REGION = process.env.AWS_REGION || 'us-east-1';
+
+// Files in these folders are not readable from the internet. The portal gets a short-lived private link instead.
+const PRIVATE_PREFIXES = ['Documents/', 'Resumes/', 'HR-Shared-Documents/', 'test/'];
+const LINK_SECONDS = 2 * 60 * 60; // private links work for 2 hours
+const isPrivateKey = (key) => PRIVATE_PREFIXES.some(p => String(key || '').startsWith(p));
+const publicUrl = (key) => `https://${BUCKET_NAME}.s3.${REGION}.amazonaws.com/${key}`;
+async function urlFor(key) {
+    if (!isPrivateKey(key)) return publicUrl(key);
+    return getSignedUrl(s3Client, new GetObjectCommand({ Bucket: BUCKET_NAME, Key: key }), { expiresIn: LINK_SECONDS });
+}
+const keyFromUrlOrKey = (v) => {
+    const s = String(v || '');
+    if (s.includes('amazonaws.com')) return decodeURIComponent(new URL(s).pathname.substring(1));
+    return s.replace(/^\/+/, '');
+};
 
 // ---------- permissions ----------
 // HR, Admin, Security and SuperAdmin can do everything. Regular employees can:
@@ -62,6 +80,9 @@ exports.handler = async (event) => {
                 }
             } else if (action === 'getFile') {
                 if (!canEmployeeRead(cleanKey(body.key || body.s3Key))) return forbidden;
+            } else if (action === 'presign') {
+                const k = keyFromUrlOrKey(body.key || body.fileUrl);
+                if (!canEmployeeRead(k) && !isOwnProfilePicture(k, caller.email)) return forbidden;
             } else if (action === 'upload') {
                 const size = Buffer.byteLength(String(fileContent || ''), 'base64');
                 if (size > MAX_EMPLOYEE_UPLOAD) return forbidden;
@@ -101,14 +122,14 @@ exports.handler = async (event) => {
                 prefix: p.Prefix
             }));
 
-            const files = (data.Contents || []).map(obj => ({
+            const files = (await Promise.all((data.Contents || []).map(async obj => ({
                 name: obj.Key.split('/').pop(),
                 key: obj.Key,
                 size: obj.Size,
                 lastModified: obj.LastModified,
                 type: 'file',
-                url: `https://${BUCKET_NAME}.s3.${process.env.AWS_REGION || 'us-east-1'}.amazonaws.com/${obj.Key}`
-            })).filter(f => f.name); // Filter out folder markers
+                url: await urlFor(obj.Key)
+            })))).filter(f => f.name); // Filter out folder markers
 
             return {
                 statusCode: 200,
@@ -136,7 +157,7 @@ exports.handler = async (event) => {
 
             await s3Client.send(new PutObjectCommand(uploadParams));
 
-            const fileUrl = `https://${BUCKET_NAME}.s3.${process.env.AWS_REGION || 'us-east-1'}.amazonaws.com/${s3Key}`;
+            const fileUrl = await urlFor(s3Key);
 
             return {
                 statusCode: 200,
@@ -204,7 +225,7 @@ exports.handler = async (event) => {
             
             await s3Client.send(new DeleteObjectCommand(deleteParams));
             
-            const newFileUrl = `https://${BUCKET_NAME}.s3.${process.env.AWS_REGION || 'us-east-1'}.amazonaws.com/${destinationKey}`;
+            const newFileUrl = await urlFor(destinationKey);
             
             return {
                 statusCode: 200,
@@ -216,6 +237,11 @@ exports.handler = async (event) => {
                     newUrl: newFileUrl
                 })
             };
+        } else if (action === 'presign') {
+            // Fresh private link for one file (used when a link in the page has expired, or from an email link)
+            const key = keyFromUrlOrKey(body.key || body.fileUrl);
+            if (!key || key.includes('..')) return { statusCode: 400, headers, body: JSON.stringify({ error: 'key is required' }) };
+            return { statusCode: 200, headers, body: JSON.stringify({ url: await urlFor(key), key }) };
         } else if (action === 'getFile') {
             // Get file content from S3 (for reading HTML summaries etc.)
             const s3Key = body.key || body.s3Key;
@@ -233,7 +259,7 @@ exports.handler = async (event) => {
             return {
                 statusCode: 400,
                 headers,
-                body: JSON.stringify({ error: 'Invalid action. Use "list", "upload", "delete", "move", or "getFile"' })
+                body: JSON.stringify({ error: 'Invalid action. Use "list", "upload", "delete", "move", "presign", or "getFile"' })
             };
         }
     } catch (error) {

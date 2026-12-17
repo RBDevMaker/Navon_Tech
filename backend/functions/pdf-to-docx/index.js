@@ -180,8 +180,10 @@ exports.handler = async (event) => {
             ContentDisposition: `attachment; filename="${docxS3Key.split('/').pop()}"`
         }));
 
-        const region = process.env.AWS_REGION || 'us-east-1';
-        const docxUrl = `https://${BUCKET_NAME}.s3.${region}.amazonaws.com/${docxS3Key}`;
+        // Resume folders are private: hand back a short-lived private link.
+        const { getSignedUrl } = require('@aws-sdk/s3-request-presigner');
+        const { GetObjectCommand } = require('@aws-sdk/client-s3');
+        const docxUrl = await getSignedUrl(s3Client, new GetObjectCommand({ Bucket: BUCKET_NAME, Key: docxS3Key }), { expiresIn: 2 * 60 * 60 });
 
         return {
             statusCode: 200,

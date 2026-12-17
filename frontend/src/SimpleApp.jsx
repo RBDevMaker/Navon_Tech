@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { uploadProfilePicture, uploadDocument, canUpload, deleteFromS3, uploadToS3, listS3Contents } from './services/s3Upload';
+import { uploadProfilePicture, uploadDocument, canUpload, deleteFromS3, uploadToS3, listS3Contents, getFileUrl } from './services/s3Upload';
 import { Amplify } from 'aws-amplify';
 import { signIn, signOut, getCurrentUser, fetchAuthSession, confirmSignIn, resetPassword, confirmResetPassword } from 'aws-amplify/auth';
 import awsConfig from './aws-config';
@@ -81,6 +81,8 @@ function SimpleApp({ authenticatedUser, authenticatedUserRole, onSignOut }) {
     const [requiresNewPassword, setRequiresNewPassword] = useState(false);
     const [existingSessionEmail, setExistingSessionEmail] = useState(''); // set if a valid session exists on the login page
     const [careersMenuOpen, setCareersMenuOpen] = useState(false); // Careers dropdown in the top menu
+    const [openFileKey, setOpenFileKey] = useState(''); // file to open from an email link (#openfile?key=...)
+    const [openFileError, setOpenFileError] = useState('');
     const [applicationConfirmation, setApplicationConfirmation] = useState(null); // { name, job } after a successful application
     // Forgot-password (emailed verification code) flow
     const [forgotStep, setForgotStep] = useState(''); // '' | 'request' | 'confirm'
@@ -285,6 +287,12 @@ function SimpleApp({ authenticatedUser, authenticatedUserRole, onSignOut }) {
             
             if (queryString) {
                 const params = new URLSearchParams(queryString);
+                const fileKey = params.get('key');
+                if (hash === 'openfile' && fileKey) {
+                    setOpenFileKey(fileKey);
+                    setOpenFileError('');
+                    try { sessionStorage.setItem('pendingOpenFile', fileKey); } catch (e) {}
+                }
                 const candidate = params.get('candidate');
                 if (candidate) {
                     setDeepLinkCandidate(decodeURIComponent(candidate));
@@ -355,6 +363,30 @@ function SimpleApp({ authenticatedUser, authenticatedUserRole, onSignOut }) {
             }
         })();
     }, [currentPage]);
+
+    // Email links to private files (#openfile?key=...): after sign-in, get a private link and open the file.
+    useEffect(() => {
+        if (currentPage !== 'openfile' || !loginEmail || !openFileKey) return;
+        let cancelled = false;
+        (async () => {
+            try {
+                const url = await getFileUrl(openFileKey);
+                try { sessionStorage.removeItem('pendingOpenFile'); } catch (e) {}
+                if (!cancelled) window.location.assign(url);
+            } catch (err) {
+                if (!cancelled) setOpenFileError(/permission/i.test(err.message) ? 'Your account does not have access to this file.' : 'This file could not be opened. It may have been moved or deleted.');
+            }
+        })();
+        return () => { cancelled = true; };
+    }, [currentPage, loginEmail, openFileKey]);
+
+    // If someone signed in after clicking an email file link, take them back to that file.
+    useEffect(() => {
+        if (!loginEmail || currentPage !== 'secureportal') return;
+        let pending = '';
+        try { pending = sessionStorage.getItem('pendingOpenFile') || ''; } catch (e) {}
+        if (pending) { setOpenFileKey(pending); setOpenFileError(''); setCurrentPage('openfile'); }
+    }, [loginEmail, currentPage]);
 
     // Resume an existing session from the login page without re-entering credentials.
     const continueExistingSession = async () => {
@@ -2371,9 +2403,10 @@ function SimpleApp({ authenticatedUser, authenticatedUserRole, onSignOut }) {
         }
     };
 
-    const downloadResume = (s3Key, candidateName) => {
+    const downloadResume = async (s3Key, candidateName) => {
         if (!s3Key) { alert('Resume file not available'); return; }
-        const s3Url = `${s3BaseUrl}/${s3Key}`;
+        let s3Url;
+        try { s3Url = await getFileUrl(s3Key); } catch (e) { alert('Could not open the resume. Please try again.'); return; }
         const a = document.createElement('a');
         a.href = s3Url;
         a.download = candidateName ? `${candidateName.replace(/\s+/g, '_')}_Resume` : 'Resume';
@@ -6229,6 +6262,34 @@ loadBalancer.distribute(traffic);`}
                 </section>
                 </div>
             )}
+            {/* OPEN FILE - from an email link; private files open after sign-in */}
+            {currentPage === 'openfile' && (
+                <section style={{ padding: '5rem 2rem', background: '#f1f5f9', minHeight: '60vh' }}>
+                    <div style={{ maxWidth: '520px', margin: '0 auto', background: 'white', border: '2px solid #d4af37', borderRadius: '12px', padding: '2rem', textAlign: 'center', color: '#1e293b' }}>
+                        <div style={{ fontSize: '2.5rem', marginBottom: '0.75rem' }}>🔒</div>
+                        {!openFileKey ? (
+                            <p style={{ margin: 0 }}>This link is missing the file name. Please use the link from your email again.</p>
+                        ) : !loginEmail ? (
+                            <>
+                                <h3 style={{ margin: '0 0 0.75rem', color: '#1e3a8a' }}>Sign in to open this file</h3>
+                                <p style={{ margin: '0 0 1.5rem', color: '#475569' }}>This document is private. Sign in to the employee portal and it will open automatically.</p>
+                                <button onClick={() => { setCurrentPage('login'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                                    style={{ background: '#d4af37', color: '#0f172a', border: 'none', padding: '0.8rem 2rem', borderRadius: '8px', fontWeight: '700', cursor: 'pointer' }}>Sign In</button>
+                            </>
+                        ) : openFileError ? (
+                            <>
+                                <h3 style={{ margin: '0 0 0.75rem', color: '#b91c1c' }}>Can't open this file</h3>
+                                <p style={{ margin: '0 0 1.5rem', color: '#475569' }}>{openFileError}</p>
+                                <button onClick={() => { try { sessionStorage.removeItem('pendingOpenFile'); } catch (e) {} setOpenFileKey(''); setCurrentPage('secureportal'); }}
+                                    style={{ background: '#1e3a8a', color: 'white', border: 'none', padding: '0.8rem 2rem', borderRadius: '8px', fontWeight: '700', cursor: 'pointer' }}>Go to the Portal</button>
+                            </>
+                        ) : (
+                            <p style={{ margin: 0, color: '#475569' }}>Opening your file…</p>
+                        )}
+                    </div>
+                </section>
+            )}
+
             {/* TEAM GEAR ORDER FORM - public link, no sign-in */}
             {currentPage === 'merch' && <MerchOrderPage />}
 
@@ -13879,7 +13940,7 @@ loadBalancer.distribute(traffic);`}
                                                                 style={{ background: '#6b7280', color: 'white', border: 'none', padding: '0.5rem 0.75rem', borderRadius: '6px', cursor: 'pointer', fontWeight: '600', fontSize: '0.8rem' }}>
                                                                 🖨️ Print
                                                             </button>
-                                                            <a href={file.url.replace('.pdf.html', '.docx')} download target="_blank" rel="noopener noreferrer"
+                                                            <a href="#" onClick={async (e) => { e.preventDefault(); try { window.open(await getFileUrl(String(file.id || '').replace('.pdf.html', '.docx')), '_blank'); } catch (err) { alert('Could not open the Word file.'); } }}
                                                                 style={{ background: '#2563eb', color: 'white', border: 'none', padding: '0.5rem 0.75rem', borderRadius: '6px', fontWeight: '600', fontSize: '0.8rem', textDecoration: 'none', textAlign: 'center' }}>
                                                                 ⬇️ Word
                                                             </a>
