@@ -6315,7 +6315,7 @@ loadBalancer.distribute(traffic);`}
             {currentPage === 'merch' && <MerchOrderPage />}
 
             {/* TEAM GEAR ADMIN - staff only */}
-            {currentPage === 'merchadmin' && loginEmail && (userRole === 'hr' || userRole === 'admin' || userRole === 'security' || userRole === 'superadmin') && (
+            {currentPage === 'merchadmin' && loginEmail && isAdminView && (userRole === 'hr' || userRole === 'admin' || userRole === 'security' || userRole === 'superadmin') && (
                 <MerchAdminPage onBack={() => { setCurrentPage('secureportal'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} />
             )}
 
@@ -7273,7 +7273,7 @@ loadBalancer.distribute(traffic);`}
                                         style={{ background: 'transparent', color: '#d4af37', border: '1px solid rgba(212,175,55,0.6)', padding: '0.4rem 0.9rem', borderRadius: '6px', cursor: 'pointer', fontWeight: '600', fontSize: '0.85rem' }}>
                                         🔐 How Your Account Is Protected
                                     </button>
-                                    {(userRole === 'hr' || userRole === 'admin' || userRole === 'security' || userRole === 'superadmin') && (
+                                    {isAdminView && (userRole === 'hr' || userRole === 'admin' || userRole === 'security' || userRole === 'superadmin') && (
                                         <button
                                             onClick={() => { setCurrentPage('merchadmin'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
                                             style={{ background: 'transparent', color: '#d4af37', border: '1px solid rgba(212,175,55,0.6)', padding: '0.4rem 0.9rem', borderRadius: '6px', cursor: 'pointer', fontWeight: '600', fontSize: '0.85rem', marginLeft: '0.6rem' }}>

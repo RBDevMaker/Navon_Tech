@@ -103,7 +103,8 @@ const labelStyle = { display: 'block', color: '#0f172a', fontWeight: 600, margin
 /* ------------------------------------------------------------------ */
 export function MerchOrderPage() {
     const [catalog] = useState(() => merchStore.loadCatalog());
-    const [name, setName] = useState('');
+    const [firstName, setFirstName] = useState('');
+    const [lastName, setLastName] = useState('');
     const [gender, setGender] = useState('');
     const [picks, setPicks] = useState({}); // itemId -> { on, size, color, qty }
     const [error, setError] = useState('');
@@ -117,8 +118,11 @@ export function MerchOrderPage() {
     const submit = (e) => {
         e.preventDefault();
         setError('');
-        const cleanName = name.trim().replace(/\s+/g, ' ');
-        if (!cleanName) return setError('Please enter your name.');
+        const first = firstName.trim().replace(/\s+/g, ' ');
+        const last = lastName.trim().replace(/\s+/g, ' ');
+        if (!first) return setError('Please enter your first name.');
+        if (!last) return setError('Please enter your full last name.');
+        const cleanName = `${first} ${last}`;
         if (!gender) return setError("Please choose Men's or Women's sizing.");
         const lines = [];
         for (const item of items) {
@@ -151,7 +155,7 @@ export function MerchOrderPage() {
                         <ul style={{ margin: '0 0 1.25rem', paddingLeft: '1.25rem' }}>
                             {done.lines.map((l, i) => <li key={i}>{l.qty} × {l.item} — {l.color}, {l.size}</li>)}
                         </ul>
-                        <p style={{ margin: '0 0 1.25rem', color: '#475569' }}>Need to change something? Open this page again and submit with the same name. Your new choices will replace these.</p>
+                        <p style={{ margin: '0 0 1.25rem', color: '#475569' }}>Need to change something? Open this page again and submit with the same first and last name. Your new choices will replace these.</p>
                         <button onClick={() => { setDone(null); }} style={{ background: gold, color: '#0f172a', border: 'none', padding: '0.7rem 1.5rem', borderRadius: '8px', fontWeight: 700, cursor: 'pointer' }}>Make changes</button>
                     </div>
                 </section>
@@ -168,7 +172,8 @@ export function MerchOrderPage() {
                     <div style={{ background: 'white', border: `2px solid ${gold}`, borderRadius: '12px', padding: '1.75rem', marginBottom: '2rem' }}>
                         <h3 style={{ margin: '0 0 1rem', color: '#0f172a', fontSize: '1.3rem' }}>About you</h3>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem' }}>
-                            <div><label style={labelStyle}>Your name *</label><input style={inputStyle} value={name} onChange={e => setName(e.target.value)} placeholder="First and last name" autoComplete="name" /></div>
+                            <div><label style={labelStyle}>First name *</label><input style={inputStyle} value={firstName} onChange={e => setFirstName(e.target.value)} autoComplete="given-name" /></div>
+                            <div><label style={labelStyle}>Last name *</label><input style={inputStyle} value={lastName} onChange={e => setLastName(e.target.value)} autoComplete="family-name" /></div>
                             <div>
                                 <label style={labelStyle}>Sizing *</label>
                                 <select style={inputStyle} value={gender} onChange={e => { setGender(e.target.value); setPicks(p => Object.fromEntries(Object.entries(p).map(([k, v]) => [k, { ...v, size: '' }]))); }}>
