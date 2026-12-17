@@ -1,13 +1,14 @@
 import { useState, useMemo, useEffect } from 'react';
 import * as XLSX from 'xlsx';
+import { fetchAuthSession } from 'aws-amplify/auth';
 
 /**
  * Team gear ordering.
  *  - MerchOrderPage: public page (no sign-in). Employees enter their name and pick items, size, color.
  *  - MerchAdminPage: portal page for administration. Manage items/images, view responses, export Excel / print PDF.
  *
- * PREVIEW MODE: data is kept in this browser's localStorage only (nothing is sent to a server).
- * All storage goes through `merchStore` so it can be pointed at a real backend later.
+ * Data lives in the Team Gear backend (/api/team-gear/*). The public form can read the catalog and submit an
+ * order; everything else needs a signed-in HR / Admin / Security / SuperAdmin account.
  */
 
 const HERO_BG = 'linear-gradient(135deg, rgba(15, 23, 42, 0.92) 0%, rgba(30, 41, 59, 0.88) 50%, rgba(51, 65, 85, 0.92) 100%), url("https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=1920&q=80") center/cover';
@@ -26,22 +27,32 @@ const DEFAULT_CATALOG = {
     ]
 };
 
-const KEY_CATALOG = 'navonMerchPreview.catalog';
-const KEY_ORDERS = 'navonMerchPreview.orders';
+const API = (import.meta.env.VITE_API_BASE_URL || 'https://js6xgi3x7e.execute-api.us-east-1.amazonaws.com/dev/api') + '/team-gear';
+
+async function api(path, { method = 'GET', body, auth = false } = {}) {
+    const headers = { 'Content-Type': 'application/json' };
+    if (auth) {
+        const session = await fetchAuthSession();
+        const token = session.tokens?.idToken?.toString();
+        if (!token) throw new Error('Your session has expired. Please sign out and sign back in.');
+        headers.Authorization = token;
+    }
+    const res = await fetch(API + path, { method, headers, body: body ? JSON.stringify(body) : undefined });
+    let data = {};
+    try { data = await res.json(); } catch (e) { /* empty body */ }
+    if (!res.ok) throw new Error(data.error || data.message || `Request failed (${res.status})`);
+    return data;
+}
 
 const merchStore = {
-    loadCatalog() {
-        try { return JSON.parse(localStorage.getItem(KEY_CATALOG)) || DEFAULT_CATALOG; } catch (e) { return DEFAULT_CATALOG; }
-    },
-    saveCatalog(catalog) {
-        try { localStorage.setItem(KEY_CATALOG, JSON.stringify(catalog)); return true; } catch (e) { return false; }
-    },
-    loadOrders() {
-        try { return JSON.parse(localStorage.getItem(KEY_ORDERS)) || []; } catch (e) { return []; }
-    },
-    saveOrders(orders) {
-        try { localStorage.setItem(KEY_ORDERS, JSON.stringify(orders)); return true; } catch (e) { return false; }
-    }
+    loadCatalog: async () => (await api('/catalog')).items || DEFAULT_CATALOG.items,
+    saveCatalog: async (items) => (await api('/catalog', { method: 'PUT', body: { items }, auth: true })).items,
+    submitOrder: async (order) => (await api('/order', { method: 'POST', body: order })).order,
+    loadOrders: async () => (await api('/orders', { auth: true })).orders || [],
+    deleteOrder: async (id) => api(`/orders/${encodeURIComponent(id)}`, { method: 'DELETE', auth: true }),
+    uploadImage: async (itemId, image) => (await api('/image', { method: 'POST', body: { itemId, image }, auth: true })).url,
+    recipients: async () => (await api('/recipients', { auth: true })).recipients || [],
+    send: async (mode) => api('/send', { method: 'POST', body: { mode }, auth: true })
 };
 
 // Shrink an uploaded picture so it is light enough to store and show quickly.
@@ -89,12 +100,6 @@ const Hero = ({ title, accent, subtitle }) => (
     </>
 );
 
-const previewBanner = (
-    <div style={{ background: '#fffbeb', borderBottom: '2px solid #fbbf24', color: '#92400e', textAlign: 'center', padding: '0.6rem 1rem', fontSize: '0.85rem', fontWeight: 600 }}>
-        PREVIEW — nothing is sent anywhere yet. Choices are saved only in this browser so you can try it out.
-    </div>
-);
-
 const inputStyle = { width: '100%', padding: '0.7rem', border: '2px solid #e2e8f0', borderRadius: '8px', fontSize: '1rem', fontFamily: 'inherit', boxSizing: 'border-box' };
 const labelStyle = { display: 'block', color: '#0f172a', fontWeight: 600, marginBottom: '0.4rem', fontSize: '0.9rem' };
 
@@ -102,7 +107,10 @@ const labelStyle = { display: 'block', color: '#0f172a', fontWeight: 600, margin
 /* Public order form                                                   */
 /* ------------------------------------------------------------------ */
 export function MerchOrderPage() {
-    const [catalog] = useState(() => merchStore.loadCatalog());
+    const [catalog, setCatalog] = useState(null);
+    const [loadError, setLoadError] = useState('');
+    const [busy, setBusy] = useState(false);
+    useEffect(() => { merchStore.loadCatalog().then(items => setCatalog({ items })).catch(() => setLoadError('The gear list could not be loaded. Please refresh the page.')); }, []);
     const [firstName, setFirstName] = useState('');
     const [lastName, setLastName] = useState('');
     const [gender, setGender] = useState('');
@@ -110,12 +118,12 @@ export function MerchOrderPage() {
     const [error, setError] = useState('');
     const [done, setDone] = useState(null);
 
-    const items = catalog.items.filter(i => i.enabled);
+    const items = (catalog?.items || []).filter(i => i.enabled);
     const sizes = gender === 'Women' ? WOMEN_SIZES : MEN_SIZES;
 
     const setPick = (id, patch) => setPicks(p => ({ ...p, [id]: { on: false, size: '', color: '', qty: 1, ...(p[id] || {}), ...patch } }));
 
-    const submit = (e) => {
+    const submit = async (e) => {
         e.preventDefault();
         setError('');
         const first = firstName.trim().replace(/\s+/g, ' ');
@@ -134,20 +142,22 @@ export function MerchOrderPage() {
             lines.push({ itemId: item.id, item: item.name, size, color: p.color, qty: Math.max(1, Math.min(10, Number(p.qty) || 1)) });
         }
         if (lines.length === 0) return setError('Please select at least one item.');
-        const orderId = cleanName.toLowerCase();
-        const order = { id: orderId, name: cleanName, gender, lines, createdAt: new Date().toISOString() };
-        const orders = merchStore.loadOrders().filter(o => o.id !== orderId); // submitting again with the same name replaces the earlier order
-        orders.push(order);
-        if (!merchStore.saveOrders(orders)) return setError('Could not save your order in this browser. Please try again.');
-        setDone(order);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        setBusy(true);
+        try {
+            const saved = await merchStore.submitOrder({ firstName: first, lastName: last, gender, lines });
+            setDone(saved);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        } catch (err) {
+            setError(err.message || 'Your choices could not be saved. Please try again.');
+        } finally {
+            setBusy(false);
+        }
     };
 
     if (done) {
         return (
             <div>
                 <Hero title="Thank" accent="You" subtitle="Your selections have been received." />
-                {previewBanner}
                 <section style={{ padding: '3rem 2rem', background: '#f1f5f9' }}>
                     <div style={{ maxWidth: '700px', margin: '0 auto', background: 'white', border: `2px solid ${gold}`, borderRadius: '12px', padding: '2rem', lineHeight: 1.7, color: '#1e293b' }}>
                         <p style={{ fontSize: '1.2rem', fontWeight: 700, margin: '0 0 0.75rem' }}>Thanks, {done.name.split(' ')[0]}!</p>
@@ -166,7 +176,6 @@ export function MerchOrderPage() {
     return (
         <div>
             <Hero title="Team" accent="Gear" subtitle="Choose the Navon apparel you'd like. Pick your sizing, then select the items, sizes and colors you want." />
-            {previewBanner}
             <section style={{ padding: '3rem 2rem', background: '#f1f5f9' }}>
                 <form onSubmit={submit} style={{ maxWidth: '1100px', margin: '0 auto' }}>
                     <div style={{ background: 'white', border: `2px solid ${gold}`, borderRadius: '12px', padding: '1.75rem', marginBottom: '2rem' }}>
@@ -185,6 +194,8 @@ export function MerchOrderPage() {
                         </div>
                     </div>
 
+                    {!catalog && !loadError && <p style={{ textAlign: 'center', color: '#64748b' }}>Loading the gear list…</p>}
+                    {loadError && <p style={{ textAlign: 'center', color: '#b91c1c', fontWeight: 600 }}>{loadError}</p>}
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '1.5rem' }}>
                         {items.map(item => {
                             const p = picks[item.id] || { on: false, size: '', color: '', qty: 1 };
@@ -233,7 +244,7 @@ export function MerchOrderPage() {
 
                     {error && <div style={{ background: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', padding: '0.8rem 1rem', borderRadius: '8px', marginTop: '1.5rem', fontWeight: 600 }}>{error}</div>}
                     <div style={{ textAlign: 'center', marginTop: '2rem' }}>
-                        <button type="submit" style={{ background: `linear-gradient(135deg, ${gold} 0%, #b8941f 100%)`, color: 'white', border: 'none', padding: '1rem 3rem', borderRadius: '8px', fontWeight: 700, fontSize: '1.1rem', cursor: 'pointer', boxShadow: '0 4px 15px rgba(212,175,55,0.3)' }}>Submit My Choices</button>
+                        <button type="submit" disabled={busy || !catalog} style={{ background: `linear-gradient(135deg, ${gold} 0%, #b8941f 100%)`, color: 'white', border: 'none', padding: '1rem 3rem', borderRadius: '8px', fontWeight: 700, fontSize: '1.1rem', cursor: busy ? 'wait' : 'pointer', opacity: busy ? 0.7 : 1, boxShadow: '0 4px 15px rgba(212,175,55,0.3)' }}>{busy ? 'Saving…' : 'Submit My Choices'}</button>
                     </div>
                 </form>
             </section>
@@ -246,8 +257,23 @@ export function MerchOrderPage() {
 /* ------------------------------------------------------------------ */
 export function MerchAdminPage({ onBack }) {
     const [tab, setTab] = useState('responses');
-    const [catalog, setCatalog] = useState(() => merchStore.loadCatalog());
-    const [orders, setOrders] = useState(() => merchStore.loadOrders());
+    const [catalog, setCatalog] = useState({ items: [] });
+    const [orders, setOrders] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [recips, setRecips] = useState(null);
+    const [testSent, setTestSent] = useState(false);
+    const [sending, setSending] = useState(false);
+    const [sendResult, setSendResult] = useState(null);
+    const reload = async () => {
+        setLoading(true);
+        try {
+            const [items, ords] = await Promise.all([merchStore.loadCatalog(), merchStore.loadOrders()]);
+            setCatalog({ items }); setOrders(ords);
+        } catch (err) { setMsg(err.message); }
+        finally { setLoading(false); }
+    };
+    useEffect(() => { reload(); }, []);
+    useEffect(() => { if (tab === 'send' && !recips) merchStore.recipients().then(setRecips).catch(err => setMsg(err.message)); }, [tab]);
     const [sort, setSort] = useState({ key: 'item', dir: 'asc' });
     const [filters, setFilters] = useState({ item: '', gender: '', color: '', size: '' });
     const [msg, setMsg] = useState('');
@@ -321,45 +347,48 @@ ${shown.map(r => `<tr><td>${esc(r.name)}</td><td>${g(r.gender)}</td><td>${esc(r.
         w.document.open(); w.document.write(html); w.document.close();
     };
 
-    const removeOrder = (id, name) => {
+    const removeOrder = async (id, name) => {
         if (!window.confirm(`Delete all of ${name}'s choices?`)) return;
-        const next = orders.filter(o => o.id !== id);
-        merchStore.saveOrders(next); setOrders(next);
+        try { await merchStore.deleteOrder(id); setOrders(o => o.filter(x => x.id !== id)); }
+        catch (err) { setMsg(err.message); }
     };
 
-    const updateItem = (id, patch) => {
-        const next = { ...catalog, items: catalog.items.map(i => i.id === id ? { ...i, ...patch } : i) };
-        if (!merchStore.saveCatalog(next)) { setMsg('Could not save (browser storage is full). Try a smaller picture.'); return; }
-        setCatalog(next);
+    const saveItems = async (items) => {
+        const prev = catalog;
+        setCatalog({ items });
+        try { setCatalog({ items: await merchStore.saveCatalog(items) }); }
+        catch (err) { setCatalog(prev); setMsg(err.message); }
     };
-    const addItem = () => {
-        const next = { ...catalog, items: [...catalog.items, { id: `item-${Date.now()}`, name: 'New Item', oneSize: false, enabled: true, colors: ['Black', 'Navy'], image: '' }] };
-        merchStore.saveCatalog(next); setCatalog(next);
-    };
+    const updateItem = (id, patch) => saveItems(catalog.items.map(i => i.id === id ? { ...i, ...patch } : i));
+    const addItem = () => saveItems([...catalog.items, { id: `item-${Date.now()}`, name: 'New Item', oneSize: false, enabled: true, colors: ['Black', 'Navy'], image: '' }]);
     const deleteItem = (id, name) => {
         if (!window.confirm(`Remove "${name}" from the order form?`)) return;
-        const next = { ...catalog, items: catalog.items.filter(i => i.id !== id) };
-        merchStore.saveCatalog(next); setCatalog(next);
-    };
-    // Download every saved picture as a file named after its item (e.g. short-sleeve.jpg) so it can be moved onto the live site.
-    const downloadPictures = () => {
-        const withPics = catalog.items.filter(i => i.image);
-        if (!withPics.length) { setMsg('No pictures to download yet.'); return; }
-        withPics.forEach((item, idx) => {
-            setTimeout(() => {
-                const a = document.createElement('a');
-                a.href = item.image;
-                a.download = `${item.id}.jpg`;
-                document.body.appendChild(a); a.click(); a.remove();
-            }, idx * 400);
-        });
-        setMsg(`Downloading ${withPics.length} picture${withPics.length === 1 ? '' : 's'}. If your browser asks, allow multiple downloads.`);
+        saveItems(catalog.items.filter(i => i.id !== id));
     };
     const uploadImage = async (id, file) => {
         if (!file) return;
         if (!file.type.startsWith('image/')) { setMsg('Please choose an image file (JPG or PNG).'); return; }
-        try { updateItem(id, { image: await fileToResizedDataUrl(file) }); setMsg('Picture saved.'); }
-        catch (e) { setMsg('Could not read that picture. Try a different file.'); }
+        try {
+            setMsg('Uploading picture…');
+            const url = await merchStore.uploadImage(id, await fileToResizedDataUrl(file, 900));
+            await updateItem(id, { image: url });
+            setMsg('Picture saved.');
+        } catch (e) { setMsg(e.message || 'Could not upload that picture. Try a different file.'); }
+    };
+
+    const sendTest = async () => {
+        setSending(true); setSendResult(null);
+        try { const r = await merchStore.send('test'); setTestSent(true); setSendResult({ kind: 'test', ...r }); }
+        catch (err) { setMsg(err.message); }
+        finally { setSending(false); }
+    };
+    const sendAll = async () => {
+        if (!recips?.length) return;
+        if (!window.confirm(`Send the Team Gear email to all ${recips.length} employees now? This cannot be undone.`)) return;
+        setSending(true); setSendResult(null);
+        try { const r = await merchStore.send('all'); setSendResult({ kind: 'all', ...r }); }
+        catch (err) { setMsg(err.message); }
+        finally { setSending(false); }
     };
 
     const th = (key, label, extra = {}) => (
@@ -379,16 +408,42 @@ ${shown.map(r => `<tr><td>${esc(r.name)}</td><td>${g(r.gender)}</td><td>${esc(r.
     return (
         <div>
             <Hero title="Team Gear" accent="Orders" subtitle="See what everyone chose, manage the items and pictures, and export what you need to order." />
-            {previewBanner}
             <section style={{ padding: '2.5rem 2rem', background: '#f1f5f9', minHeight: '60vh' }}>
                 <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
                     <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'center', marginBottom: '1.5rem' }}>
                         {onBack && <button onClick={onBack} style={{ background: gold, color: '#0f172a', border: 'none', padding: '0.6rem 1.2rem', borderRadius: '8px', fontWeight: 700, cursor: 'pointer' }}>← Back to Portal</button>}
                         {tabBtn('responses', `Responses (${orders.length})`)}
                         {tabBtn('items', 'Items & Pictures')}
-                        <a href="#merch" onClick={() => { }} style={{ marginLeft: 'auto', color: navy, fontWeight: 600 }}>Open the employee form ↗</a>
+                        {tabBtn('send', 'Send Email')}
+                        <a href="#merch" target="_blank" rel="noopener noreferrer" style={{ marginLeft: 'auto', color: navy, fontWeight: 600 }}>Open the employee form ↗</a>
                     </div>
                     {msg && <div style={{ background: '#eff6ff', border: '1px solid #bfdbfe', color: '#1e40af', padding: '0.7rem 1rem', borderRadius: '8px', marginBottom: '1rem', fontWeight: 600 }}>{msg}</div>}
+
+                    {loading && <p style={{ color: '#64748b' }}>Loading…</p>}
+
+                    {tab === 'send' && (
+                        <div style={{ background: 'white', border: `2px solid ${gold}`, borderRadius: '12px', padding: '1.75rem', color: '#1e293b', lineHeight: 1.6 }}>
+                            <h3 style={{ margin: '0 0 0.5rem', color: navy }}>Email the order form to employees</h3>
+                            <p style={{ margin: '0 0 1rem', color: '#475569' }}>Sends "Pick your Navon team gear" with a button to the order form. It goes to every active employee whose work email ends in navontech.com.</p>
+                            <ol style={{ margin: '0 0 1.25rem', paddingLeft: '1.25rem' }}>
+                                <li><strong>Send a test to yourself</strong> and check how it looks in your inbox.</li>
+                                <li>Then <strong>send to everyone</strong>.</li>
+                            </ol>
+                            <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', marginBottom: '1.25rem' }}>
+                                <button onClick={sendTest} disabled={sending} style={{ background: 'white', color: navy, border: `2px solid ${navy}`, padding: '0.7rem 1.4rem', borderRadius: '8px', fontWeight: 700, cursor: sending ? 'wait' : 'pointer' }}>1. Send test to me</button>
+                                <button onClick={sendAll} disabled={sending || !testSent || !recips?.length} title={!testSent ? 'Send yourself a test first' : ''} style={{ background: testSent ? gold : '#e2e8f0', color: '#0f172a', border: 'none', padding: '0.7rem 1.4rem', borderRadius: '8px', fontWeight: 700, cursor: (sending || !testSent) ? 'not-allowed' : 'pointer' }}>2. Send to all {recips ? recips.length : ''} employees</button>
+                            </div>
+                            {sending && <p style={{ color: '#64748b' }}>Sending… please keep this page open.</p>}
+                            {sendResult?.kind === 'test' && <p style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', color: '#166534', padding: '0.7rem 1rem', borderRadius: '8px' }}>Test sent to {sendResult.to?.join(', ')}. Check your inbox (and spam folder), then send to everyone.</p>}
+                            {sendResult?.kind === 'all' && <p style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', color: '#166534', padding: '0.7rem 1rem', borderRadius: '8px' }}>Sent to {sendResult.sent} employee{sendResult.sent === 1 ? '' : 's'}.{sendResult.failed?.length ? ` Could not send to: ${sendResult.failed.join(', ')}.` : ''}</p>}
+                            <h4 style={{ margin: '1.25rem 0 0.5rem', color: navy }}>Who will get it {recips ? `(${recips.length})` : ''}</h4>
+                            {!recips ? <p style={{ color: '#64748b' }}>Loading list…</p> : (
+                                <div style={{ columns: '2 240px', fontSize: '0.9rem', color: '#334155' }}>
+                                    {recips.map(r => <div key={r.email} style={{ breakInside: 'avoid', padding: '0.15rem 0' }}>{r.name || '(no name)'} <span style={{ color: '#94a3b8' }}>&lt;{r.email}&gt;</span></div>)}
+                                </div>
+                            )}
+                        </div>
+                    )}
 
                     {tab === 'responses' && (
                         <div style={{ background: 'white', border: `2px solid ${gold}`, borderRadius: '12px', padding: '1.5rem' }}>
@@ -436,10 +491,7 @@ ${shown.map(r => `<tr><td>${esc(r.name)}</td><td>${g(r.gender)}</td><td>${esc(r.
 
                     {tab === 'items' && (
                         <div>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap', margin: '0 0 1rem' }}>
-                                <p style={{ color: '#475569', margin: 0, fontSize: '0.9rem', flex: '1 1 300px' }}>Changes here save automatically. There is no Save button. (In this preview they are kept in this browser only.)</p>
-                                <button onClick={downloadPictures} style={{ background: 'white', color: navy, border: `2px solid ${navy}`, padding: '0.5rem 1.1rem', borderRadius: '8px', fontWeight: 700, cursor: 'pointer' }}>Download pictures</button>
-                            </div>
+                            <p style={{ color: '#475569', margin: '0 0 1rem', fontSize: '0.9rem' }}>Changes here save automatically and show on the employee form right away. There is no Save button.</p>
                             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '1.5rem' }}>
                                 {catalog.items.map(item => (
                                     <div key={item.id} style={{ background: 'white', border: `2px solid ${item.enabled ? gold : '#cbd5e1'}`, borderRadius: '12px', padding: '1.25rem', opacity: item.enabled ? 1 : 0.65 }}>
