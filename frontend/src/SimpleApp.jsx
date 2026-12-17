@@ -6,6 +6,7 @@ import awsConfig from './aws-config';
 import * as XLSX from 'xlsx';
 import { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType, BorderStyle, Table, TableRow, TableCell, WidthType, CheckBox } from 'docx';
 import { saveAs } from 'file-saver';
+import { MerchOrderPage, MerchAdminPage } from './MerchOrder';
 
 // Configure Amplify
 Amplify.configure(awsConfig);
@@ -78,6 +79,8 @@ function SimpleApp({ authenticatedUser, authenticatedUserRole, onSignOut }) {
     const [isAuthenticating, setIsAuthenticating] = useState(false);
     const [requiresNewPassword, setRequiresNewPassword] = useState(false);
     const [existingSessionEmail, setExistingSessionEmail] = useState(''); // set if a valid session exists on the login page
+    const [careersMenuOpen, setCareersMenuOpen] = useState(false); // Careers dropdown in the top menu
+    const [applicationConfirmation, setApplicationConfirmation] = useState(null); // { name, job } after a successful application
     // Forgot-password (emailed verification code) flow
     const [forgotStep, setForgotStep] = useState(''); // '' | 'request' | 'confirm'
     const [forgotEmail, setForgotEmail] = useState('');
@@ -172,7 +175,7 @@ function SimpleApp({ authenticatedUser, authenticatedUserRole, onSignOut }) {
     const [isLoadingResumeDocs, setIsLoadingResumeDocs] = useState(false);
     const [resumeDocSort, setResumeDocSort] = useState('newest');
     const [referralSort, setReferralSort] = useState('hired-oldest');
-    
+
     // Referral tracking - derived from ATS resumes with "Employee Referral" in notes
     const getReferralsFromATS = () => {
         const atsReferrals = resumes.filter(r => r.notes && r.notes.includes('Employee Referral')).map(r => {
@@ -2971,9 +2974,35 @@ function SimpleApp({ authenticatedUser, authenticatedUserRole, onSignOut }) {
                     <a href="#aws" onClick={() => setCurrentPage('aws')} style={{ color: 'white', margin: '0 1.5rem', textDecoration: 'none', fontWeight: '500', transition: 'all 0.3s ease', display: 'inline-block' }}
                        onMouseOver={(e) => { e.target.style.color = '#d4af37'; e.target.style.transform = 'translateY(-3px) scale(1.1)'; }}
                        onMouseOut={(e) => { e.target.style.color = 'white'; e.target.style.transform = 'translateY(0) scale(1)'; }}>Cloud Services</a>
-                    <a href="#careers" onClick={() => setCurrentPage('careers')} style={{ color: 'white', margin: '0 1.5rem', textDecoration: 'none', fontWeight: '500', transition: 'all 0.3s ease', display: 'inline-block' }}
-                       onMouseOver={(e) => { e.target.style.color = '#d4af37'; e.target.style.transform = 'translateY(-3px) scale(1.1)'; }}
-                       onMouseOut={(e) => { e.target.style.color = 'white'; e.target.style.transform = 'translateY(0) scale(1)'; }}>Careers</a>
+                    <div style={{ position: 'relative', display: 'inline-block', margin: '0 1.5rem' }}
+                       onMouseEnter={() => setCareersMenuOpen(true)}
+                       onMouseLeave={() => setCareersMenuOpen(false)}
+                       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setCareersMenuOpen(false); }}>
+                        <a href="#careers" aria-haspopup="true" aria-expanded={careersMenuOpen}
+                           onClick={() => { setCurrentPage('careers'); setCareersMenuOpen(false); }}
+                           onFocus={() => setCareersMenuOpen(true)}
+                           style={{ color: (careersMenuOpen || currentPage === 'careers' || currentPage === 'benefits') ? '#d4af37' : 'white', textDecoration: 'none', fontWeight: '500', transition: 'color 0.3s ease', display: 'inline-block' }}>
+                            Careers <span style={{ fontSize: '0.7em' }}>▾</span>
+                        </a>
+                        {careersMenuOpen && (
+                            <div role="menu" style={{ position: 'absolute', top: '100%', left: '50%', transform: 'translateX(-50%)', paddingTop: '0.75rem', zIndex: 1100 }}>
+                                <div style={{ background: '#0f172a', border: '1px solid #d4af37', borderRadius: '8px', minWidth: '150px', boxShadow: '0 8px 24px rgba(0,0,0,0.4)', overflow: 'hidden' }}>
+                                    {[
+                                        { page: 'careers', label: 'Open Jobs' },
+                                        { page: 'benefits', label: 'Benefits' }
+                                    ].map(item => (
+                                        <a key={item.page} href={`#${item.page}`} role="menuitem"
+                                           onClick={() => { setCurrentPage(item.page); setCareersMenuOpen(false); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                                           style={{ display: 'block', padding: '0.7rem 1.1rem', color: currentPage === item.page ? '#d4af37' : 'white', textDecoration: 'none', fontWeight: '500', fontSize: '0.95rem', whiteSpace: 'nowrap', transition: 'background 0.2s ease, color 0.2s ease' }}
+                                           onMouseOver={(e) => { e.currentTarget.style.background = 'rgba(212,175,55,0.15)'; e.currentTarget.style.color = '#d4af37'; }}
+                                           onMouseOut={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = currentPage === item.page ? '#d4af37' : 'white'; }}>
+                                            {item.label}
+                                        </a>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+                    </div>
                     <a href="#contact" onClick={() => setCurrentPage('contact')} style={{ color: 'white', margin: '0 1.5rem', textDecoration: 'none', fontWeight: '500', transition: 'all 0.3s ease', display: 'inline-block' }}
                        onMouseOver={(e) => { e.target.style.color = '#d4af37'; e.target.style.transform = 'translateY(-3px) scale(1.1)'; }}
                        onMouseOut={(e) => { e.target.style.color = 'white'; e.target.style.transform = 'translateY(0) scale(1)'; }}>Contact</a>
@@ -3514,7 +3543,7 @@ function SimpleApp({ authenticatedUser, authenticatedUserRole, onSignOut }) {
                                     { file: 'versa-networks-logo.svg', name: 'Versa' }
                                 ].map((partner, index) => (
                                     <div key={index} className="hover-lift animate-scale-in" style={{
-                                        background: 'linear-gradient(135deg, #1e293b 0%, #334155 100%)',
+                                        background: '#ffffff',
                                         padding: '2.5rem',
                                         borderRadius: '20px',
                                         textAlign: 'center',
@@ -3558,7 +3587,7 @@ function SimpleApp({ authenticatedUser, authenticatedUserRole, onSignOut }) {
                                         />
                                         <div style={{
                                             display: 'none',
-                                            color: '#d4af37',
+                                            color: '#1e3a8a',
                                             fontWeight: '700',
                                             fontSize: '1.1rem'
                                         }}>
@@ -3575,34 +3604,6 @@ function SimpleApp({ authenticatedUser, authenticatedUserRole, onSignOut }) {
                         `}</style>
                     </section>
                     
-                    {/* Gold Divider */}
-                    <div style={{
-                        height: '2px',
-                        background: 'linear-gradient(90deg, transparent 0%, #d4af37 50%, transparent 100%)',
-                        boxShadow: '0 0 20px rgba(212, 175, 55, 0.4)',
-                        margin: '0'
-                    }}></div>
-                    
-                    {/* Computer Screen Strip - Right Above Footer */}
-                    <div style={{
-                        width: '100%',
-                        height: '120px',
-                        backgroundImage: 'url("https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1920&q=80")',
-                        backgroundSize: 'cover',
-                        backgroundPosition: 'center 65%',
-                        position: 'relative',
-                        overflow: 'hidden'
-                    }}>
-                        {/* Overlay for better contrast */}
-                        <div style={{
-                            position: 'absolute',
-                            top: 0,
-                            left: 0,
-                            right: 0,
-                            bottom: 0,
-                            background: 'linear-gradient(90deg, rgba(15, 23, 42, 0.3) 0%, rgba(212, 175, 55, 0.2) 50%, rgba(15, 23, 42, 0.3) 100%)'
-                        }}></div>
-                    </div>
                 </div>
             )}
 
@@ -5363,6 +5364,54 @@ loadBalancer.distribute(traffic);`}
 
                 {/* CAREERS PAGE */}
             {currentPage === 'careers' && (
+                <div>
+                    {/* Hero banner - same look as Benefits / Core Capabilities */}
+                    <section style={{
+                        background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.92) 0%, rgba(30, 41, 59, 0.88) 50%, rgba(51, 65, 85, 0.92) 100%), url("https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=1920&q=80") center/cover',
+                        backgroundAttachment: 'fixed',
+                        backgroundPosition: `center ${scrollY * 0.3}px`,
+                        padding: '5rem 2rem 3.5rem 2rem',
+                        textAlign: 'center',
+                        position: 'relative',
+                        overflow: 'hidden',
+                        transition: 'background-position 0.1s ease-out'
+                    }}>
+                        <div className="animate-pulse" style={{
+                            position: 'absolute', top: '20%', left: '10%', width: '300px', height: '300px',
+                            background: 'radial-gradient(circle, rgba(212, 175, 55, 0.15) 0%, transparent 70%)',
+                            borderRadius: '50%'
+                        }}></div>
+                        <div style={{ maxWidth: '1200px', margin: '0 auto', position: 'relative', zIndex: 1 }}>
+                            <h2 className="animate-fade-in-up" style={{
+                                fontSize: '3.5rem',
+                                marginBottom: '1.5rem',
+                                color: 'white',
+                                fontWeight: '800',
+                                letterSpacing: '-0.02em'
+                            }}>
+                                Open <span className="gradient-text">Jobs</span>
+                            </h2>
+                            <p className="animate-fade-in-up" style={{
+                                fontSize: '1.15rem',
+                                color: '#cbd5e1',
+                                maxWidth: '850px',
+                                margin: '0 auto',
+                                lineHeight: '1.8',
+                                animationDelay: '0.2s',
+                                opacity: 0,
+                                animation: 'fadeInUp 0.8s ease-out 0.2s forwards'
+                            }}>
+                                Explore our open positions and click Apply Now to start your application.
+                            </p>
+                        </div>
+                    </section>
+                    {/* Gold Divider */}
+                    <div className="animate-pulse" style={{
+                        height: '3px',
+                        background: 'linear-gradient(90deg, transparent 0%, #d4af37 50%, transparent 100%)',
+                        boxShadow: '0 0 20px rgba(212, 175, 55, 0.5)',
+                        margin: '0'
+                    }}></div>
                 <section style={{ 
                     padding: '4rem 2rem', 
                     background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.35) 0%, rgba(30, 41, 59, 0.30) 50%, rgba(51, 65, 85, 0.35) 100%), url("https://images.unsplash.com/photo-1497366216548-37526070297c?w=800&q=70") center/cover',
@@ -5388,20 +5437,6 @@ loadBalancer.distribute(traffic);`}
                     }}></div>
 
                     <div style={{ maxWidth: '1200px', margin: '0 auto', position: 'relative', zIndex: 1 }}>
-                        <h2 className="animate-fade-in-up" style={{
-                            fontSize: '2.5rem',
-                            marginBottom: '3rem',
-                            textAlign: 'center',
-                            fontWeight: '800',
-                            color: '#0f172a',
-                            textShadow: '0 2px 4px rgba(255, 255, 255, 0.3)',
-                            background: 'linear-gradient(135deg, #d4af37 0%, #f4e5a1 50%, #d4af37 100%)',
-                            padding: '1rem 2rem',
-                            borderRadius: '8px',
-                            boxShadow: '0 0 30px rgba(212, 175, 55, 0.6)'
-                        }}>
-                            Join Our Mission-Critical Team
-                        </h2>
                         <div style={{
                             display: 'grid',
                             gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))',
@@ -5459,6 +5494,8 @@ loadBalancer.distribute(traffic);`}
                                 }
                             ].map((job, index) => (
                                 <div key={index} className="hover-lift animate-slide-in-left" style={{
+                                    display: 'flex',
+                                    flexDirection: 'column',
                                     background: 'white',
                                     padding: '2rem',
                                     borderRadius: '12px',
@@ -5507,17 +5544,89 @@ loadBalancer.distribute(traffic);`}
                                             ))}
                                         </ul>
                                     </div>
+                                    <button
+                                        onClick={() => { setSelectedJob(job.title); setApplicationConfirmation(null); setCurrentPage('apply'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                                        style={{ background: 'linear-gradient(135deg, #d4af37 0%, #b8941f 100%)', color: 'white', border: 'none', padding: '0.75rem 1.5rem', borderRadius: '8px', cursor: 'pointer', fontWeight: '700', fontSize: '1rem', boxShadow: '0 4px 15px rgba(212, 175, 55, 0.3)', width: '100%', marginTop: 'auto' }}>
+                                        Apply Now
+                                    </button>
                                 </div>
                             ))}
                         </div>
                         
+                        <div style={{ textAlign: 'center', marginTop: '3rem' }}>
+                            <button
+                                onClick={() => { setCurrentPage('benefits'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                                style={{ background: 'linear-gradient(135deg, #d4af37 0%, #b8941f 100%)', color: 'white', border: 'none', padding: '1rem 2rem', borderRadius: '8px', cursor: 'pointer', fontWeight: '700', fontSize: '1.1rem', boxShadow: '0 4px 15px rgba(212, 175, 55, 0.3)' }}>
+                                View Our Benefits →
+                            </button>
+                        </div>
+                    </div>
+                </section>
+                </div>
+            )}
+                        {/* APPLY PAGE - application form (or thank-you message after submitting) */}
+            {currentPage === 'apply' && (
+                <div>
+                    <section style={{
+                        background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.92) 0%, rgba(30, 41, 59, 0.88) 50%, rgba(51, 65, 85, 0.92) 100%), url("https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=1920&q=80") center/cover',
+                        backgroundAttachment: 'fixed',
+                        backgroundPosition: `center ${scrollY * 0.3}px`,
+                        padding: '5rem 2rem 3.5rem 2rem',
+                        textAlign: 'center',
+                        position: 'relative',
+                        overflow: 'hidden',
+                        transition: 'background-position 0.1s ease-out'
+                    }}>
+                        <div style={{ maxWidth: '1200px', margin: '0 auto', position: 'relative', zIndex: 1 }}>
+                            <h2 className="animate-fade-in-up" style={{ fontSize: '3.5rem', marginBottom: '1.5rem', color: 'white', fontWeight: '800', letterSpacing: '-0.02em' }}>
+                                Join Our <span className="gradient-text">Mission-Critical Team</span>
+                            </h2>
+                            <p className="animate-fade-in-up" style={{ fontSize: '1.15rem', color: '#cbd5e1', maxWidth: '850px', margin: '0 auto', lineHeight: '1.8', opacity: 0, animation: 'fadeInUp 0.8s ease-out 0.2s forwards' }}>
+                                Fill out the application below and our recruiting team will be in touch.
+                            </p>
+                        </div>
+                    </section>
+                    <div className="animate-pulse" style={{ height: '3px', background: 'linear-gradient(90deg, transparent 0%, #d4af37 50%, transparent 100%)', boxShadow: '0 0 20px rgba(212, 175, 55, 0.5)', margin: '0' }}></div>
+                <section style={{
+                    padding: '4rem 2rem',
+                    background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.35) 0%, rgba(30, 41, 59, 0.30) 50%, rgba(51, 65, 85, 0.35) 100%), url("https://images.unsplash.com/photo-1497366216548-37526070297c?w=800&q=70") center/cover',
+                    position: 'relative',
+                    overflow: 'hidden'
+                }}>
+                    <div style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, background: `repeating-linear-gradient(45deg, transparent, transparent 80px, rgba(212, 175, 55, 0.15) 80px, rgba(212, 175, 55, 0.15) 82px)`, pointerEvents: 'none', zIndex: 0 }}></div>
+                    <div style={{ maxWidth: '1000px', margin: '0 auto', position: 'relative', zIndex: 1 }}>
+                        {applicationConfirmation && (
+                            <div style={{ background: 'white', padding: '3rem', borderRadius: '12px', border: '2px solid #d4af37', boxShadow: '0 4px 15px rgba(212, 175, 55, 0.15)', color: '#1e293b', lineHeight: '1.75', fontSize: '1.05rem' }}>
+                                <p style={{ margin: '0 0 1.25rem', fontSize: '1.3rem', fontWeight: '700', color: '#0f172a' }}>Hi {applicationConfirmation.name || 'there'},</p>
+                                <p style={{ margin: '0 0 1.25rem' }}>
+                                    Thank you for your interest in joining Navon Technologies! We have successfully received your application{applicationConfirmation.job ? <> for the <strong>{applicationConfirmation.job}</strong> position</> : null}.
+                                </p>
+                                <h4 style={{ margin: '0 0 0.5rem', color: '#1e3a8a', fontSize: '1.15rem', fontWeight: '800' }}>What happens next?</h4>
+                                <p style={{ margin: '0 0 1.25rem' }}>
+                                    Our team is currently reviewing applications to identify candidates whose skills and experience closely match the role. If your background aligns with what we're looking for, a member of our recruiting team will reach out to schedule an initial interview.
+                                </p>
+                                <p style={{ margin: '0 0 1.25rem' }}>
+                                    In the meantime, feel free to learn more about our team, culture, and current projects by visiting our website at <a href="https://navontech.com" target="_blank" rel="noopener noreferrer" style={{ color: '#1e3a8a', fontWeight: '600' }}>NavonTech.com</a> or following us on <a href="https://www.linkedin.com/in/navon-technologies-162173260" target="_blank" rel="noopener noreferrer" style={{ color: '#1e3a8a', fontWeight: '600' }}>LinkedIn</a>.
+                                </p>
+                                <p style={{ margin: '0 0 1.25rem' }}>We appreciate the time and effort you put into applying to Navon Technologies.</p>
+                                <p style={{ margin: 0 }}>Best regards,<br /><strong>The Navon Talent Acquisition Team</strong></p>
+                                <div style={{ textAlign: 'center', marginTop: '2rem' }}>
+                                    <button onClick={() => { setApplicationConfirmation(null); setSelectedJob(''); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                                        style={{ background: 'transparent', color: '#1e3a8a', border: '2px solid #1e3a8a', padding: '0.6rem 1.5rem', borderRadius: '8px', cursor: 'pointer', fontWeight: '700', fontSize: '0.95rem' }}>
+                                        Submit another application
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+                        {!applicationConfirmation && (
+                        <>
                         {/* Application Form Card */}
                         <div id="application-form" style={{
                             background: 'white',
                             padding: '3rem',
                             borderRadius: '12px',
                             border: '2px solid #d4af37',
-                            marginTop: '4rem',
+                            marginTop: '0',
                             boxShadow: '0 4px 15px rgba(212, 175, 55, 0.15)'
                         }}>
                             <h3 style={{ 
@@ -5616,8 +5725,9 @@ loadBalancer.distribute(traffic);`}
                                     const result = await response.json();
 
                                     if (response.ok) {
-                                        alert('✅ Application submitted successfully! We will review your application and get back to you soon.');
+                                        setApplicationConfirmation({ name: (name || '').trim(), job: (position || '').trim() });
                                         e.target.reset();
+                                        window.scrollTo({ top: 0, behavior: 'smooth' });
                                         // Reset file upload display
                                         const fileLabel = document.getElementById('file-label');
                                         if (fileLabel) {
@@ -5860,9 +5970,8 @@ loadBalancer.distribute(traffic);`}
                                 </div>
                             </form>
                         </div>
-                        
-                        {/* Our Benefits Section - Inspired by Vanjure */}
-
+                        </>
+                        )}
                         {/* Clearance Denied Modal */}
                         {showClearanceDenied && (
                             <div style={{
@@ -5903,41 +6012,91 @@ loadBalancer.distribute(traffic);`}
                             @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
                         `}</style>
 
-                        <div style={{
-                            background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)',
-                            padding: '4rem 2rem',
-                            borderRadius: '20px',
-                            marginTop: '4rem',
-                            border: '3px solid #d4af37',
-                            boxShadow: '0 20px 60px rgba(212, 175, 55, 0.3)'
-                        }}>
-                            <h3 style={{ 
-                                color: '#d4af37', 
-                                marginBottom: '2rem', 
-                                fontSize: '2rem', 
+                        <div style={{ textAlign: 'center', marginTop: '2.5rem' }}>
+                            <button
+                                onClick={() => { setCurrentPage('careers'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                                style={{ background: '#d4af37', color: '#0f172a', border: 'none', padding: '0.75rem 1.75rem', borderRadius: '8px', cursor: 'pointer', fontWeight: '700', fontSize: '1rem' }}>
+                                ← View Open Jobs
+                            </button>
+                        </div>
+                    </div>
+                </section>
+                </div>
+            )}
+{/* BENEFITS PAGE */}
+            {currentPage === 'benefits' && (
+                <div>
+                    {/* Hero banner - same look as Core Capabilities */}
+                    <section style={{
+                        background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.92) 0%, rgba(30, 41, 59, 0.88) 50%, rgba(51, 65, 85, 0.92) 100%), url("https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=1920&q=80") center/cover',
+                        backgroundAttachment: 'fixed',
+                        backgroundPosition: `center ${scrollY * 0.3}px`,
+                        padding: '5rem 2rem 3.5rem 2rem',
+                        textAlign: 'center',
+                        position: 'relative',
+                        overflow: 'hidden',
+                        transition: 'background-position 0.1s ease-out'
+                    }}>
+                        <div className="animate-pulse" style={{
+                            position: 'absolute', top: '20%', left: '10%', width: '300px', height: '300px',
+                            background: 'radial-gradient(circle, rgba(212, 175, 55, 0.15) 0%, transparent 70%)',
+                            borderRadius: '50%'
+                        }}></div>
+                        <div style={{ maxWidth: '1200px', margin: '0 auto', position: 'relative', zIndex: 1 }}>
+                            <h2 className="animate-fade-in-up" style={{
+                                fontSize: '3.5rem',
+                                marginBottom: '1.5rem',
+                                color: 'white',
                                 fontWeight: '800',
-                                textAlign: 'center',
-                                textShadow: '0 0 20px rgba(212, 175, 55, 0.4)'
+                                letterSpacing: '-0.02em'
                             }}>
-                                OUR BENEFITS
-                            </h3>
-                            <p style={{
-                                color: '#e2e8f0',
-                                fontSize: '1.1rem',
-                                textAlign: 'center',
-                                marginBottom: '3rem',
-                                maxWidth: '800px',
-                                margin: '0 auto 3rem auto',
-                                lineHeight: '1.7'
+                                Our <span className="gradient-text">Benefits</span>
+                            </h2>
+                            <p className="animate-fade-in-up" style={{
+                                fontSize: '1.15rem',
+                                color: '#cbd5e1',
+                                maxWidth: '850px',
+                                margin: '0 auto',
+                                lineHeight: '1.8',
+                                animationDelay: '0.2s',
+                                opacity: 0,
+                                animation: 'fadeInUp 0.8s ease-out 0.2s forwards'
                             }}>
                                 At NAVON Technologies, we offer a comprehensive and competitive benefits package. New hire benefits begin on date of hire. Full-time employees working at least 30 hours per week are eligible. Open enrollment is in October every year.
                             </p>
+                        </div>
+                    </section>
+                    {/* Gold Divider */}
+                    <div className="animate-pulse" style={{
+                        height: '3px',
+                        background: 'linear-gradient(90deg, transparent 0%, #d4af37 50%, transparent 100%)',
+                        boxShadow: '0 0 20px rgba(212, 175, 55, 0.5)',
+                        margin: '0'
+                    }}></div>
+                <section style={{
+                    padding: '4rem 2rem',
+                    background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.35) 0%, rgba(30, 41, 59, 0.30) 50%, rgba(51, 65, 85, 0.35) 100%), url("https://images.unsplash.com/photo-1497366216548-37526070297c?w=800&q=70") center/cover',
+                    position: 'relative',
+                    overflow: 'hidden',
+                    minHeight: '80vh'
+                }}>
+                    <div style={{
+                        position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
+                        background: `repeating-linear-gradient(45deg, transparent, transparent 80px, rgba(212, 175, 55, 0.15) 80px, rgba(212, 175, 55, 0.15) 82px)`,
+                        pointerEvents: 'none', zIndex: 0
+                    }}></div>
+                    <div style={{ maxWidth: '1200px', margin: '0 auto', position: 'relative', zIndex: 1 }}>
+                        <div style={{
+                            background: '#ffffff',
+                            padding: '4rem 2rem',
+                            borderRadius: '20px',
+                            marginTop: '0',
+                            border: '3px solid #d4af37',
+                            boxShadow: '0 20px 60px rgba(212, 175, 55, 0.3)'
+                        }}>
                             
-                            <div style={{
-                                display: 'grid',
-                                gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-                                gap: '2rem'
-                            }}>
+                            <style>{`.benefits-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; } @media (max-width: 900px) { .benefits-grid { grid-template-columns: 1fr; } }`}</style>
+                            <div className="benefits-grid">
                                 {[
                                     { icon: '🏖️', title: 'Generous PTO', desc: 'Competitive paid time off with flexible scheduling' },
                                     { icon: '🎉', title: 'Paid Holidays', desc: '11 holidays: New Year\'s Day, MLK Day, President\'s Day, Memorial Day, Juneteenth, Independence Day, Labor Day, Columbus Day, Veteran\'s Day, Thanksgiving, Christmas' },
@@ -5950,27 +6109,26 @@ loadBalancer.distribute(traffic);`}
                                     { icon: '🛡️', title: 'Long-Term Disability - 100% Company Paid', desc: '60% of monthly earnings up to $12,000/month. Benefits begin on 91st day and continue through disability' },
                                     { icon: '📚', title: 'Training & Development', desc: 'Annual training budget, tuition assistance, and online learning resources' },
                                     { icon: '💪', title: 'Health & Wellness', desc: 'Health and wellness allowance for gym memberships or fitness reimbursement' },
-                                    { icon: '🎁', title: 'Bonuses', desc: 'Bonuses awarded for personal milestones, referrals and professional excellence' },
-                                    { icon: '🚀', title: 'Beyond the Horizon Bonus', desc: 'Performance-based bonus rewarding employees who go above and beyond. See HR for details' }
+                                    { icon: '🎁', title: 'Bonuses', desc: 'Bonuses awarded for personal milestones, referrals and professional excellence. Includes the Beyond the Horizon Bonus, a performance-based bonus rewarding employees who go above and beyond. See HR for details' }
                                 ].map((benefit, index) => (
                                     <div key={index} className="hover-lift" style={{
-                                        background: 'rgba(255, 255, 255, 0.05)',
+                                        background: '#f8fafc',
                                         padding: '2rem',
                                         borderRadius: '12px',
-                                        border: '2px solid rgba(212, 175, 55, 0.3)',
+                                        border: '2px solid rgba(212, 175, 55, 0.6)',
                                         textAlign: 'center',
                                         transition: 'all 0.3s ease'
                                     }}>
                                         <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>{benefit.icon}</div>
                                         <h4 style={{ 
-                                            color: '#d4af37', 
+                                            color: '#1e3a8a', 
                                             marginBottom: '0.5rem', 
                                             fontSize: '1.2rem',
                                             fontWeight: '700'
                                         }}>
                                             {benefit.title}
                                         </h4>
-                                        <p style={{ color: '#cbd5e1', fontSize: '0.95rem', margin: 0 }}>
+                                        <p style={{ color: '#475569', fontSize: '0.95rem', margin: 0 }}>
                                             {benefit.desc}
                                         </p>
                                     </div>
@@ -5980,12 +6138,12 @@ loadBalancer.distribute(traffic);`}
                             <div style={{
                                 marginTop: '3rem',
                                 padding: '2rem',
-                                background: 'rgba(212, 175, 55, 0.1)',
+                                background: '#fffbeb',
                                 borderRadius: '12px',
                                 border: '2px solid #d4af37'
                             }}>
                                 <h4 style={{ 
-                                    color: '#d4af37', 
+                                    color: '#1e3a8a', 
                                     fontSize: '1.3rem', 
                                     marginBottom: '1.5rem',
                                     fontWeight: '800',
@@ -5994,7 +6152,7 @@ loadBalancer.distribute(traffic);`}
                                     Additional Benefit Perks
                                 </h4>
                                 <p style={{ 
-                                    color: '#cbd5e1', 
+                                    color: '#475569', 
                                     fontSize: '0.9rem', 
                                     marginBottom: '1.5rem',
                                     textAlign: 'center',
@@ -6003,7 +6161,7 @@ loadBalancer.distribute(traffic);`}
                                     Subject to change without notice
                                 </p>
                                 <div style={{
-                                    color: '#f1f5f9',
+                                    color: '#1e293b',
                                     fontSize: '1rem',
                                     lineHeight: '1.8',
                                     maxWidth: '900px',
@@ -6011,20 +6169,20 @@ loadBalancer.distribute(traffic);`}
                                 }}>
                                     <ul style={{ listStyle: 'none', padding: 0, marginBottom: '2rem' }}>
                                         <li style={{ marginBottom: '0.8rem', paddingLeft: '1.5rem', position: 'relative' }}>
-                                            <span style={{ position: 'absolute', left: 0, color: '#d4af37' }}>•</span>
-                                            <strong style={{ color: '#d4af37' }}>FSA (Flexible Spending Account):</strong> Pre-tax savings for healthcare and dependent care expenses
+                                            <span style={{ position: 'absolute', left: 0, color: '#1e3a8a' }}>•</span>
+                                            <strong style={{ color: '#1e3a8a' }}>FSA (Flexible Spending Account):</strong> Pre-tax savings for healthcare and dependent care expenses
                                         </li>
                                         <li style={{ marginBottom: '0.8rem', paddingLeft: '1.5rem', position: 'relative' }}>
-                                            <span style={{ position: 'absolute', left: 0, color: '#d4af37' }}>•</span>
-                                            <strong style={{ color: '#d4af37' }}>HSA (Health Savings Account):</strong> Tax-advantaged savings for qualified medical expenses
+                                            <span style={{ position: 'absolute', left: 0, color: '#1e3a8a' }}>•</span>
+                                            <strong style={{ color: '#1e3a8a' }}>HSA (Health Savings Account):</strong> Tax-advantaged savings for qualified medical expenses
                                         </li>
                                         <li style={{ marginBottom: '0.8rem', paddingLeft: '1.5rem', position: 'relative' }}>
-                                            <span style={{ position: 'absolute', left: 0, color: '#d4af37' }}>•</span>
-                                            <strong style={{ color: '#d4af37' }}>Term Life Insurance:</strong> Additional life insurance coverage options available
+                                            <span style={{ position: 'absolute', left: 0, color: '#1e3a8a' }}>•</span>
+                                            <strong style={{ color: '#1e3a8a' }}>Term Life Insurance:</strong> Additional life insurance coverage options available
                                         </li>
                                         <li style={{ marginBottom: '0.8rem', paddingLeft: '1.5rem', position: 'relative' }}>
-                                            <span style={{ position: 'absolute', left: 0, color: '#d4af37' }}>•</span>
-                                            <strong style={{ color: '#d4af37' }}>Employee Paid Health Insurance Premiums:</strong> Flexible options for additional coverage
+                                            <span style={{ position: 'absolute', left: 0, color: '#1e3a8a' }}>•</span>
+                                            <strong style={{ color: '#1e3a8a' }}>Employee Paid Health Insurance Premiums:</strong> Flexible options for additional coverage
                                         </li>
                                     </ul>
                                 </div>
@@ -6033,13 +6191,13 @@ loadBalancer.distribute(traffic);`}
                             <div style={{
                                 marginTop: '3rem',
                                 padding: '2rem',
-                                background: 'rgba(212, 175, 55, 0.1)',
+                                background: '#fffbeb',
                                 borderRadius: '12px',
                                 border: '2px solid #d4af37',
                                 textAlign: 'center'
                             }}>
                                 <h4 style={{ 
-                                    color: '#d4af37', 
+                                    color: '#1e3a8a', 
                                     fontSize: '1.5rem', 
                                     marginBottom: '1rem',
                                     fontWeight: '800'
@@ -6047,7 +6205,7 @@ loadBalancer.distribute(traffic);`}
                                     🚀 Be a Leader
                                 </h4>
                                 <p style={{ 
-                                    color: '#f1f5f9', 
+                                    color: '#1e293b', 
                                     fontSize: '1.1rem', 
                                     lineHeight: '1.7',
                                     maxWidth: '700px',
@@ -6057,11 +6215,56 @@ loadBalancer.distribute(traffic);`}
                                 </p>
                             </div>
                         </div>
+
+                        <div style={{ textAlign: 'center', marginTop: '2.5rem' }}>
+                            <button
+                                onClick={() => { setCurrentPage('careers'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                                style={{ background: '#d4af37', color: '#0f172a', border: 'none', padding: '0.75rem 1.75rem', borderRadius: '8px', cursor: 'pointer', fontWeight: '700', fontSize: '1rem' }}>
+                                ← View Open Jobs
+                            </button>
+                        </div>
                     </div>
                 </section>
+                </div>
             )}
+            {/* TEAM GEAR ORDER FORM - public link, no sign-in */}
+            {currentPage === 'merch' && <MerchOrderPage />}
+
+            {/* TEAM GEAR ADMIN - staff only */}
+            {currentPage === 'merchadmin' && loginEmail && isAdminView && (userRole === 'hr' || userRole === 'admin' || userRole === 'security' || userRole === 'superadmin') && (
+                <MerchAdminPage onBack={() => { setCurrentPage('secureportal'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} />
+            )}
+
             {/* CONTACT PAGE */}
             {currentPage === 'contact' && (
+                <div>
+                    {/* Hero banner - same look as the other pages */}
+                    <section style={{
+                        background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.92) 0%, rgba(30, 41, 59, 0.88) 50%, rgba(51, 65, 85, 0.92) 100%), url("https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=1920&q=80") center/cover',
+                        backgroundAttachment: 'fixed',
+                        backgroundPosition: `center ${scrollY * 0.3}px`,
+                        padding: '5rem 2rem 3.5rem 2rem',
+                        textAlign: 'center',
+                        position: 'relative',
+                        overflow: 'hidden',
+                        transition: 'background-position 0.1s ease-out'
+                    }}>
+                        <div className="animate-pulse" style={{
+                            position: 'absolute', top: '20%', left: '10%', width: '300px', height: '300px',
+                            background: 'radial-gradient(circle, rgba(212, 175, 55, 0.15) 0%, transparent 70%)',
+                            borderRadius: '50%'
+                        }}></div>
+                        <div style={{ maxWidth: '1200px', margin: '0 auto', position: 'relative', zIndex: 1 }}>
+                            <h2 className="animate-fade-in-up" style={{ fontSize: '3.5rem', marginBottom: '1.5rem', color: 'white', fontWeight: '800', letterSpacing: '-0.02em' }}>
+                                Contact <span className="gradient-text">Us</span>
+                            </h2>
+                            <p className="animate-fade-in-up" style={{ fontSize: '1.15rem', color: '#cbd5e1', maxWidth: '850px', margin: '0 auto', lineHeight: '1.8', opacity: 0, animation: 'fadeInUp 0.8s ease-out 0.2s forwards' }}>
+                                Whether you're exploring a new project or have questions about our capabilities, our team is ready to assist.
+                            </p>
+                        </div>
+                    </section>
+                    {/* Gold Divider */}
+                    <div className="animate-pulse" style={{ height: '3px', background: 'linear-gradient(90deg, transparent 0%, #d4af37 50%, transparent 100%)', boxShadow: '0 0 20px rgba(212, 175, 55, 0.5)', margin: '0' }}></div>
                 <section style={{
                     padding: '4rem 2rem',
                     background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.85) 0%, rgba(30, 41, 59, 0.80) 50%, rgba(51, 65, 85, 0.85) 100%), url("https://images.unsplash.com/photo-1542744173-8e7e53415bb0?w=1920&q=80") center/cover',
@@ -6087,24 +6290,10 @@ loadBalancer.distribute(traffic);`}
                     }}></div>
 
                     <div style={{ maxWidth: '1000px', margin: '0 auto', position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                        <h2 className="animate-fade-in-up" style={{
-                            fontSize: '2.5rem',
-                            marginBottom: '2rem',
-                            textAlign: 'center',
-                            fontWeight: '800',
-                            color: '#0f172a',
-                            textShadow: '0 2px 4px rgba(255, 255, 255, 0.3)',
-                            background: 'linear-gradient(135deg, #d4af37 0%, #f4e5a1 50%, #d4af37 100%)',
-                            padding: '1rem 2rem',
-                            borderRadius: '8px',
-                            boxShadow: '0 0 30px rgba(212, 175, 55, 0.6)'
-                        }}>
-                            Contact Us
-                        </h2>
                         <div style={{
                             display: 'flex',
                             justifyContent: 'center',
-                            marginTop: '3rem'
+                            marginTop: '0'
                         }}>
                             <div className="hover-lift" style={{ 
                                 textAlign: 'center', 
@@ -6115,8 +6304,8 @@ loadBalancer.distribute(traffic);`}
                                 border: '8px solid transparent',
                                 borderImage: 'linear-gradient(45deg, #d4af37 0%, #f4e5a1 25%, #d4af37 50%, #b8941f 75%, #d4af37 100%) 1',
                                 boxShadow: '0 20px 60px rgba(212, 175, 55, 0.3), inset 0 0 0 2px #d4af37, inset 0 0 0 4px #f5f5dc',
-                                animation: 'rollIn 1s ease-out forwards',
-                                transform: 'translateX(-100%) rotate(-360deg)',
+                                animation: 'glideIn 2.4s cubic-bezier(0.22, 0.61, 0.36, 1) forwards',
+                                transform: 'translateX(-120px)',
                                 opacity: 0,
                                 position: 'relative',
                                 boxSizing: 'border-box'
@@ -6188,13 +6377,13 @@ loadBalancer.distribute(traffic);`}
                         </div>
                         
                         <style>{`
-                            @keyframes rollIn {
+                            @keyframes glideIn {
                                 0% {
-                                    transform: translateX(-100%) rotate(-360deg);
+                                    transform: translateX(-120px);
                                     opacity: 0;
                                 }
                                 100% {
-                                    transform: translateX(0) rotate(0deg);
+                                    transform: translateX(0);
                                     opacity: 1;
                                 }
                             }
@@ -6362,6 +6551,7 @@ loadBalancer.distribute(traffic);`}
                         </div>
                     </div>
                 </section>
+                </div>
             )}
             {/* PORTAL PAGE - EXACTLY AS YOU LOVE IT */}
             {currentPage === 'portal' && (
@@ -6999,6 +7189,13 @@ loadBalancer.distribute(traffic);`}
                                         style={{ background: 'transparent', color: '#d4af37', border: '1px solid rgba(212,175,55,0.6)', padding: '0.4rem 0.9rem', borderRadius: '6px', cursor: 'pointer', fontWeight: '600', fontSize: '0.85rem' }}>
                                         🔐 How Your Account Is Protected
                                     </button>
+                                    {isAdminView && (userRole === 'hr' || userRole === 'admin' || userRole === 'security' || userRole === 'superadmin') && (
+                                        <button
+                                            onClick={() => { setCurrentPage('merchadmin'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                                            style={{ background: 'transparent', color: '#d4af37', border: '1px solid rgba(212,175,55,0.6)', padding: '0.4rem 0.9rem', borderRadius: '6px', cursor: 'pointer', fontWeight: '600', fontSize: '0.85rem', marginLeft: '0.6rem' }}>
+                                            👕 Team Gear Orders
+                                        </button>
+                                    )}
                                 </div>
                             )}
                         </div>
@@ -16843,7 +17040,7 @@ loadBalancer.distribute(traffic);`}
                                 <button 
                                     onClick={() => {
                                         setSelectedJob('Data Scientist');
-                                        setCurrentPage('careers');
+                                        setApplicationConfirmation(null); setCurrentPage('apply');
                                         setTimeout(() => {
                                             document.getElementById('application-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                                         }, 100);
@@ -16934,7 +17131,7 @@ loadBalancer.distribute(traffic);`}
                                 <button 
                                     onClick={() => {
                                         setSelectedJob('Systems Engineer');
-                                        setCurrentPage('careers');
+                                        setApplicationConfirmation(null); setCurrentPage('apply');
                                         setTimeout(() => {
                                             document.getElementById('application-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                                         }, 100);
@@ -17024,7 +17221,7 @@ loadBalancer.distribute(traffic);`}
                                 <button 
                                     onClick={() => {
                                         setSelectedJob('Senior Cloud Architect');
-                                        setCurrentPage('careers');
+                                        setApplicationConfirmation(null); setCurrentPage('apply');
                                         setTimeout(() => {
                                             document.getElementById('application-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                                         }, 100);
@@ -17115,7 +17312,7 @@ loadBalancer.distribute(traffic);`}
                                 <button 
                                     onClick={() => {
                                         setSelectedJob('Project Manager');
-                                        setCurrentPage('careers');
+                                        setApplicationConfirmation(null); setCurrentPage('apply');
                                         setTimeout(() => {
                                             document.getElementById('application-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                                         }, 100);
@@ -17206,7 +17403,7 @@ loadBalancer.distribute(traffic);`}
                                 <button 
                                     onClick={() => {
                                         setSelectedJob('Security Analyst');
-                                        setCurrentPage('careers');
+                                        setApplicationConfirmation(null); setCurrentPage('apply');
                                         setTimeout(() => {
                                             document.getElementById('application-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                                         }, 100);
@@ -17297,7 +17494,7 @@ loadBalancer.distribute(traffic);`}
                                 <button 
                                     onClick={() => {
                                         setSelectedJob('DevOps Engineer');
-                                        setCurrentPage('careers');
+                                        setApplicationConfirmation(null); setCurrentPage('apply');
                                         setTimeout(() => {
                                             document.getElementById('application-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                                         }, 100);
@@ -17388,7 +17585,7 @@ loadBalancer.distribute(traffic);`}
                                 <button 
                                     onClick={() => {
                                         setSelectedJob('Network Engineer');
-                                        setCurrentPage('careers');
+                                        setApplicationConfirmation(null); setCurrentPage('apply');
                                         setTimeout(() => {
                                             document.getElementById('application-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                                         }, 100);
@@ -18276,7 +18473,7 @@ loadBalancer.distribute(traffic);`}
 
             {/* Footer */}
             <footer style={{
-                padding: '3rem 2rem 1.5rem 2rem',
+                padding: '1.25rem 2rem 0.4rem 2rem',
                 background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)',
                 color: 'white',
                 position: 'relative',
@@ -18294,39 +18491,19 @@ loadBalancer.distribute(traffic);`}
                 }}></div>
                 
                 <div style={{ maxWidth: '1400px', margin: '0 auto', position: 'relative', zIndex: 1 }}>
+                    {currentPage !== 'contact' && (
                     <div style={{
                         display: 'grid',
-                        gridTemplateColumns: 'repeat(3, 1fr)',
-                        gap: '2rem',
-                        marginBottom: '2rem',
-                        paddingBottom: '2rem',
-                        borderBottom: '1px solid rgba(245, 158, 11, 0.2)'
+                        gridTemplateColumns: '1fr',
+                        gap: '1rem',
+                        marginBottom: '0.9rem',
+                        paddingBottom: '1.1rem'
                     }}>
-                        <div>
-                            <h4 style={{ 
-                                margin: '0 0 0.75rem 0', 
-                                fontSize: '1.3rem', 
-                                color: '#d4af37',
-                                fontWeight: '700',
-                                textShadow: '0 0 10px rgba(212, 175, 55, 0.4)'
-                            }}>
-                                Navon Technologies
-                            </h4>
-                            <div style={{ 
-                                margin: '0 0 1rem 0', 
-                                fontSize: '0.95rem', 
-                                fontStyle: 'italic', 
-                                color: '#cbd5e1',
-                                lineHeight: '1.5'
-                            }}>
-                                <div>Wiser technology solutions,</div>
-                                <div>we take technology higher!</div>
-                            </div>
-                        </div>
                         
-                        <div style={{ textAlign: 'center' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1.25rem', flexWrap: 'wrap' }}>
+                            <div style={{ textAlign: 'center' }}>
                             <h4 style={{ 
-                                margin: '0 0 0.75rem 0', 
+                                margin: '0 0 0.5rem 0', 
                                 fontSize: '1.1rem', 
                                 color: '#d4af37',
                                 fontWeight: '600',
@@ -18334,26 +18511,71 @@ loadBalancer.distribute(traffic);`}
                             }}>
                                 Contact Us
                             </h4>
-                            <p style={{ margin: '0.5rem 0', fontSize: '0.9rem', color: '#cbd5e1', lineHeight: '1.5' }}>
-                                161 Fort Evans Rd NE Suite 210, Leesburg, VA 20176
+                            <p style={{ margin: '0.5rem auto 0', fontSize: '0.9rem', color: '#cbd5e1', lineHeight: '1.6' }}>
+                                Whether you're exploring a new project or have questions about our capabilities, our team is ready to assist.<br />
+                                Get in touch to discuss how we can support your organization's technology needs.
                             </p>
-                            <p style={{ margin: '0.5rem 0', fontSize: '0.9rem', color: '#cbd5e1' }}>
-                                Phone: 571-477-2727 | Fax: 571-477-2727
-                            </p>
+                            <a href="#contact"
+                                onClick={(e) => { e.preventDefault(); setCurrentPage('contact'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                                style={{ display: 'inline-block', marginTop: '0.6rem', background: '#d4af37', color: '#0f172a', padding: '0.7rem 1.75rem', borderRadius: '8px', fontWeight: '700', fontSize: '0.95rem', textDecoration: 'none', boxShadow: '0 4px 14px rgba(212, 175, 55, 0.35)', transition: 'transform 0.2s ease, box-shadow 0.2s ease' }}
+                                onMouseOver={(e) => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 6px 18px rgba(212, 175, 55, 0.5)'; }}
+                                onMouseOut={(e) => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = '0 4px 14px rgba(212, 175, 55, 0.35)'; }}>
+                                Schedule a Consultation
+                            </a>
+                            </div>
                         </div>
-                        
-                        <div style={{ textAlign: 'right' }}>
+                    </div>
+                    )}
+                    {/* Footer menu - white bar: logo + tagline (left), menu (center), Compliance & Trust (right) */}
+                    <div style={{ background: '#ffffff', width: '100vw', maxWidth: '100vw', marginLeft: 'calc(50% - 50vw)', padding: '1.75rem 2rem', marginBottom: '0.6rem', boxSizing: 'border-box' }}>
+                        <div style={{ maxWidth: '1400px', margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1.5rem 2rem' }}>
+                            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
+                                <img
+                                    src={`${s3BaseUrl}/public/images/Navon_logo_plain_clean.png`}
+                                    alt="Navon Technologies logo"
+                                    style={{ height: '48px', width: 'auto', display: 'block', margin: '0 auto 0.5rem auto' }}
+                                    onError={(e) => { e.target.style.display = 'none'; }}
+                                />
+                                <p style={{ margin: 0, color: '#1e3a8a', fontSize: '0.7rem', fontWeight: '700', letterSpacing: '0.2px' }}>
+                                    Where Smart Meets Solutions
+                                </p>
+                            </div>
+                            <nav aria-label="Footer" style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '0.5rem 1rem', alignItems: 'center', flex: '1 1 320px' }}>
+                                {[
+                                    { page: 'home', label: 'Home' },
+                                    { page: 'about', label: 'About' },
+                                    { page: 'capabilities', label: 'Services' },
+                                    { page: 'aws', label: 'Cloud Services' },
+                                    { page: 'careers', label: 'Open Jobs' },
+                                    { page: 'benefits', label: 'Benefits' }
+                                ].flatMap((item, i) => [
+                                    i > 0 ? <span key={`sep-${item.page}`} aria-hidden="true" style={{ color: '#cbd5e1', fontSize: '0.8rem' }}>|</span> : null,
+                                    <a key={item.page} href={`#${item.page}`}
+                                        onClick={(e) => {
+                                            e.preventDefault();
+                                            setCurrentPage(item.page);
+                                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                                        }}
+                                        style={{ color: currentPage === item.page ? '#b8941f' : '#1e293b', fontWeight: currentPage === item.page ? '700' : '500', fontSize: '0.8rem', textDecoration: 'none', transition: 'color 0.3s ease', cursor: 'pointer' }}
+                                        onMouseOver={(e) => e.target.style.color = '#b8941f'}
+                                        onMouseOut={(e) => e.target.style.color = currentPage === item.page ? '#b8941f' : '#1e293b'}>
+                                        {item.label}
+                                    </a>
+                                ])}
+                            </nav>
+                        <div style={{ textAlign: 'left' }}>
                             <h4 style={{ 
-                                margin: '0 0 0.75rem 0', 
-                                fontSize: '1.1rem', 
-                                color: '#d4af37',
-                                fontWeight: '600',
-                                textShadow: '0 0 8px rgba(212, 175, 55, 0.3)',
+                                margin: '0 0 0.1rem 0', 
+                                lineHeight: '1.2', 
+                                fontSize: '0.8rem', 
+                                color: '#1e3a8a',
+                                fontWeight: '700',
                                 display: 'flex',
                                 alignItems: 'center',
-                                justifyContent: 'flex-end',
-                                gap: '0.75rem'
+                                justifyContent: 'flex-start',
+                                gap: '0.45rem'
                             }}>
+                                <span>Compliance & Trust</span>
                                 <a 
                                     href="#portal"
                                     onClick={(e) => {
@@ -18368,7 +18590,10 @@ loadBalancer.distribute(traffic);`}
                                         setShowSecureModal(true);
                                     }}
                                     style={{
-                                        fontSize: '1.8rem',
+                                        fontSize: '0.8rem',
+                                        width: '12px',
+                                        textAlign: 'center',
+                                        overflow: 'visible',
                                         color: '#d4af37',
                                         textDecoration: 'none',
                                         display: 'inline-block',
@@ -18389,9 +18614,8 @@ loadBalancer.distribute(traffic);`}
                                 >
                                     🛡️
                                 </a>
-                                Compliance & Trust
                             </h4>
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', alignItems: 'flex-end' }}>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.2rem', alignItems: 'flex-start' }}>
                                 <a href="#accessibility" 
                                 onClick={(e) => {
                                     e.preventDefault();
@@ -18399,14 +18623,17 @@ loadBalancer.distribute(traffic);`}
                                     window.scrollTo({ top: 0, behavior: 'smooth' });
                                 }}
                                 style={{
-                                    color: '#cbd5e1',
-                                    fontSize: '0.9rem',
+                                    color: '#1e293b',
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    fontSize: '0.7rem',
                                     textDecoration: 'none',
                                     transition: 'all 0.3s ease',
                                     cursor: 'pointer'
                                 }}
-                                onMouseOver={(e) => e.target.style.color = '#d4af37'}
-                                onMouseOut={(e) => e.target.style.color = '#cbd5e1'}>
+                                onMouseOver={(e) => e.target.style.color = '#b8941f'}
+                                onMouseOut={(e) => e.target.style.color = '#1e293b'}>
+                                    <span aria-hidden="true" style={{ display: 'inline-block', width: '8px', height: '8px', background: '#d4af37', border: '2px solid #d4af37', borderRadius: '2px', marginRight: '0.45rem', flexShrink: 0 }} />
                                     Accessibility Statement
                                 </a>
                                 <a href="#security"
@@ -18416,30 +18643,33 @@ loadBalancer.distribute(traffic);`}
                                     window.scrollTo({ top: 0, behavior: 'smooth' });
                                 }}
                                 style={{
-                                    color: '#cbd5e1',
-                                    fontSize: '0.9rem',
+                                    color: '#1e293b',
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    fontSize: '0.7rem',
                                     textDecoration: 'none',
                                     transition: 'all 0.3s ease',
                                     cursor: 'pointer'
                                 }}
-                                onMouseOver={(e) => e.target.style.color = '#d4af37'}
-                                onMouseOut={(e) => e.target.style.color = '#cbd5e1'}>
+                                onMouseOver={(e) => e.target.style.color = '#b8941f'}
+                                onMouseOut={(e) => e.target.style.color = '#1e293b'}>
+                                    <span aria-hidden="true" style={{ display: 'inline-block', width: '8px', height: '8px', background: '#d4af37', border: '2px solid #d4af37', borderRadius: '2px', marginRight: '0.45rem', flexShrink: 0 }} />
                                     Security & Compliance
                                 </a>
                             </div>
                         </div>
+                        </div>
                     </div>
-                    
+
                     <div style={{ 
-                        textAlign: 'center', 
-                        paddingTop: '1rem'
+                        textAlign: 'center', paddingTop: '0.25rem'
                     }}>
                         <p style={{ 
-                            margin: '0 0 0.5rem 0', 
+                            margin: '0 0 0.2rem 0', 
                             fontSize: '0.85rem', 
                             color: '#94a3b8'
                         }}>
-                            Copyright © {new Date().getFullYear()} Navon Technologies - All Rights Reserved | <span style={{ color: '#d4af37' }}>Secure by Design</span> | Built with AWS
+                            Copyright © {new Date().getFullYear()} Navon Technologies - All Rights Reserved
                         </p>
                         <p style={{ 
                             margin: 0, 
@@ -20391,6 +20621,7 @@ Please review and approve this request.
                     🔒 Logout
                 </button>
             )}
+
         </div>
     );
 }

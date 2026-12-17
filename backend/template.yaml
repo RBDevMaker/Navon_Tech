@@ -455,6 +455,106 @@ Resources:
             Auth:
               Authorizer: NONE
 
+  # Team Gear ordering (public form + staff-only orders, pictures and email send)
+  TeamGearFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: functions/team-gear/
+      Handler: index.handler
+      Description: Team Gear - public catalog/order form, staff-only orders, pictures and email send
+      MemorySize: 512
+      Timeout: 120
+      Environment:
+        Variables:
+          TEAM_GEAR_TABLE: !Ref TeamGearTable
+          DIRECTORY_TABLE: !Ref CompanyDataTable
+          FORM_URL: https://navontech.com/#merch
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref TeamGearTable
+        - DynamoDBReadPolicy:
+            TableName: !Ref CompanyDataTable
+        - Statement:
+            - Effect: Allow
+              Action:
+                - s3:PutObject
+              Resource: arn:aws:s3:::navon-tech-images/public/images/team-gear/*
+            - Effect: Allow
+              Action:
+                - ses:SendEmail
+              Resource: "*"
+            - Effect: Allow
+              Action:
+                - logs:CreateLogGroup
+                - logs:CreateLogStream
+                - logs:PutLogEvents
+              Resource: !Sub "arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/*"
+      Events:
+        GetCatalog:
+          Type: Api
+          Properties:
+            RestApiId: !Ref CompanyApi
+            Path: /api/team-gear/catalog
+            Method: GET
+            Auth:
+              Authorizer: NONE
+        SubmitOrder:
+          Type: Api
+          Properties:
+            RestApiId: !Ref CompanyApi
+            Path: /api/team-gear/order
+            Method: POST
+            Auth:
+              Authorizer: NONE
+        SaveCatalog:
+          Type: Api
+          Properties:
+            RestApiId: !Ref CompanyApi
+            Path: /api/team-gear/catalog
+            Method: PUT
+            Auth:
+              Authorizer: CognitoAuthorizer
+        ListOrders:
+          Type: Api
+          Properties:
+            RestApiId: !Ref CompanyApi
+            Path: /api/team-gear/orders
+            Method: GET
+            Auth:
+              Authorizer: CognitoAuthorizer
+        DeleteOrder:
+          Type: Api
+          Properties:
+            RestApiId: !Ref CompanyApi
+            Path: /api/team-gear/orders/{id}
+            Method: DELETE
+            Auth:
+              Authorizer: CognitoAuthorizer
+        UploadImage:
+          Type: Api
+          Properties:
+            RestApiId: !Ref CompanyApi
+            Path: /api/team-gear/image
+            Method: POST
+            Auth:
+              Authorizer: CognitoAuthorizer
+        Recipients:
+          Type: Api
+          Properties:
+            RestApiId: !Ref CompanyApi
+            Path: /api/team-gear/recipients
+            Method: GET
+            Auth:
+              Authorizer: CognitoAuthorizer
+        SendEmail:
+          Type: Api
+          Properties:
+            RestApiId: !Ref CompanyApi
+            Path: /api/team-gear/send
+            Method: POST
+            Auth:
+              Authorizer: CognitoAuthorizer
+
   # PDF to DOCX Conversion Function (Python)
   PdfToDocxFunction:
     Type: AWS::Serverless::Function
@@ -650,6 +750,33 @@ Resources:
     DeletionPolicy: Retain
     UpdateReplacePolicy: Retain
 
+  # Team Gear orders + catalog
+  TeamGearTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: PK
+          AttributeType: S
+        - AttributeName: SK
+          AttributeType: S
+      KeySchema:
+        - AttributeName: PK
+          KeyType: HASH
+        - AttributeName: SK
+          KeyType: RANGE
+      SSESpecification:
+        SSEEnabled: true
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+      Tags:
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Purpose
+          Value: TeamGear
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+
   # DynamoDB Table with Security
   CompanyDataTable:
     Type: AWS::DynamoDB::Table
@@ -796,6 +923,12 @@ Resources:
     Type: AWS::Logs::LogGroup
     Properties:
       LogGroupName: !Sub "/aws/lambda/${AWS::StackName}-ResumeManagementFunction"
+      RetentionInDays: 30
+
+  TeamGearLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/${AWS::StackName}-TeamGearFunction"
       RetentionInDays: 30
 
 Outputs:
