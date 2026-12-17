@@ -13,6 +13,17 @@ const idTokenVerifier = (process.env.USER_POOL_ID && process.env.USER_POOL_CLIEN
     ? CognitoJwtVerifier.create({ userPoolId: process.env.USER_POOL_ID, tokenUse: 'id', clientId: process.env.USER_POOL_CLIENT_ID })
     : null;
 
+// Files in our bucket are private, so emails link to the portal, which opens the file after sign-in.
+const BUCKET_HOST = /^https:\/\/navon-tech-images\.s3[.a-z0-9-]*\.amazonaws\.com\//i;
+function toPortalLink(url) {
+    const s = String(url || '');
+    if (!BUCKET_HOST.test(s)) return s;
+    try {
+        const key = decodeURIComponent(new URL(s).pathname.substring(1));
+        return `https://navontech.com/#openfile?key=${encodeURIComponent(key)}`;
+    } catch (e) { return s; }
+}
+
 async function signedInUser(event) {
     const h = event.headers || {};
     const raw = String(h.Authorization || h.authorization || '').replace(/^Bearer\s+/i, '').trim();
@@ -389,8 +400,8 @@ exports.handler = async (event) => {
                     return u.substring(0, idx) + encodeURIComponent(u.substring(idx));
                 } catch (e) { return u; }
             };
-            const offerLetterLink = encodeUrl(offerLetterUrl);
-            const resumeLink = encodeUrl(resumeUrl);
+            const offerLetterLink = toPortalLink(encodeUrl(offerLetterUrl));
+            const resumeLink = toPortalLink(encodeUrl(resumeUrl));
 
             const row = (label, value, hint) => `
                 <tr style="border-bottom:1px solid #e2e8f0;">
@@ -465,7 +476,8 @@ exports.handler = async (event) => {
 
         // Handle Cleared Candidate Summary notification
         if (body.type === 'candidate-summary-notification') {
-            const { candidateName, clearanceLevel, recruiter, conversationDate, summaryUrl, notifyEmail } = body;
+            const { candidateName, clearanceLevel, recruiter, conversationDate, notifyEmail } = body;
+            const summaryUrl = toPortalLink(body.summaryUrl);
             
             const subject = `📝 Cleared Candidate Summary for Review — ${candidateName}`;
             const htmlBody = `<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;">
@@ -910,7 +922,7 @@ exports.handler = async (event) => {
                                         <p><strong>Name:</strong> ${sanitizedName}</p>
                                         <p><strong>Email:</strong> <a href="mailto:${sanitizedEmail}">${sanitizedEmail}</a></p>
                                         <p><strong>Position/Skillset:</strong> ${sanitizedPosition || 'Not specified'}</p>
-                                        ${resumeUrl ? `<p><strong>Resume:</strong> <a href="${resumeUrl}">Download Resume</a></p>` : '<p><strong>Resume:</strong> Not provided</p>'}
+                                        ${resumeUrl ? `<p><strong>Resume:</strong> <a href="${toPortalLink(resumeUrl)}">Open Resume (sign in required)</a></p>` : '<p><strong>Resume:</strong> Not provided</p>'}
                                     </div>
                                     <div style="background: #fffbeb; padding: 15px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #d4af37;">
                                         <p style="margin: 0; font-weight: 600; color: #92400e;">Please reach out to applicant for further steps.</p>
@@ -924,7 +936,7 @@ exports.handler = async (event) => {
                         Charset: 'UTF-8'
                     },
                     Text: {
-                        Data: `New Applicant Resume\n\nName: ${sanitizedName}\nEmail: ${sanitizedEmail}\nPosition/Skillset: ${sanitizedPosition || 'Not specified'}\n${resumeUrl ? `Resume: ${resumeUrl}` : 'Resume: Not provided'}\n\nPlease reach out to applicant for further steps.`,
+                        Data: `New Applicant Resume\n\nName: ${sanitizedName}\nEmail: ${sanitizedEmail}\nPosition/Skillset: ${sanitizedPosition || 'Not specified'}\n${resumeUrl ? `Resume: ${toPortalLink(resumeUrl)}` : 'Resume: Not provided'}\n\nPlease reach out to applicant for further steps.`,
                         Charset: 'UTF-8'
                     }
                 }

@@ -205,6 +205,23 @@ export function canUpload(userRole, uploadType) {
     return false;
 }
 
+/**
+ * Get a link that opens a file. Files in private folders (resumes, HR documents) get a short-lived private link.
+ * @param {string} keyOrUrl - S3 key (e.g. "Resumes/abc.pdf") or an existing file URL
+ * @returns {Promise<string>}
+ */
+export async function getFileUrl(keyOrUrl) {
+    const isUrl = /^https?:\/\//.test(String(keyOrUrl || ''));
+    const response = await fetch(`${API_BASE_URL}/upload-to-s3`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(isUrl ? { action: 'presign', fileUrl: keyOrUrl } : { action: 'presign', key: keyOrUrl })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.url) throw new Error(data.error || data.message || 'Could not open the file.');
+    return data.url;
+}
+
 export default {
     uploadToS3,
     uploadProfilePicture,
