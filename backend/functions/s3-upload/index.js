@@ -3,10 +3,34 @@ const { S3Client, PutObjectCommand, DeleteObjectCommand, ListObjectsV2Command, C
 const s3Client = new S3Client({ region: process.env.AWS_REGION || 'us-east-1' });
 const BUCKET_NAME = process.env.S3_BUCKET_NAME || 'navon-tech-images';
 
+// ---------- permissions ----------
+// HR, Admin, Security and SuperAdmin can do everything. Regular employees can:
+//  - list / read the employee document folders
+//  - upload their own profile picture (Team-Directory/profile-<their email>-...)
+//  - upload a resume for a referral (Resumes/)
+const STAFF_GROUPS = ['hr', 'admin', 'security', 'superadmin'];
+const EMPLOYEE_READ_PREFIXES = ['Documents/EmployeeHandbook/', 'Documents/Benefits/', 'Documents/HRForms/', 'Documents/HR-Documents/', 'Documents/Shared-Resources/'];
+const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+const RESUME_TYPES = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+const MAX_EMPLOYEE_UPLOAD = 6 * 1024 * 1024;
+
+function callerFrom(event) {
+    const claims = event.requestContext?.authorizer?.claims;
+    if (!claims) return null;
+    let groups = claims['cognito:groups'] || [];
+    if (typeof groups === 'string') groups = groups.replace(/[[\]]/g, '').split(/[,\s]+/);
+    groups = groups.map(g => String(g).trim().toLowerCase()).filter(Boolean);
+    return { email: String(claims.email || '').trim().toLowerCase(), staff: groups.some(g => STAFF_GROUPS.includes(g)) };
+}
+
+const cleanKey = (k) => String(k || '').replace(/^\/+/, '');
+const isOwnProfilePicture = (key, email) => !!email && key.toLowerCase().startsWith(`team-directory/profile-${email}-`);
+const canEmployeeRead = (key) => EMPLOYEE_READ_PREFIXES.some(p => key.startsWith(p));
+
 exports.handler = async (event) => {
     const headers = {
         'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Headers': 'Content-Type',
+        'Access-Control-Allow-Headers': 'Content-Type,Authorization',
         'Access-Control-Allow-Methods': 'POST, OPTIONS'
     };
 
@@ -20,8 +44,45 @@ exports.handler = async (event) => {
     }
 
     try {
+        const caller = callerFrom(event);
+        if (!caller) {
+            return { statusCode: 401, headers, body: JSON.stringify({ error: 'Please sign in.' }) };
+        }
+        const forbidden = { statusCode: 403, headers, body: JSON.stringify({ error: 'You do not have permission to do that.' }) };
+
         const body = JSON.parse(event.body);
         const { action, fileName, folder, fileContent, contentType, fileUrl, prefix } = body;
+
+        // Regular employees: only the actions and folders listed above.
+        if (!caller.staff) {
+            if (action === 'list') {
+                const p = cleanKey(prefix);
+                if (!canEmployeeRead(p)) {
+                    return { statusCode: 200, headers, body: JSON.stringify({ folders: [], files: [], prefix: prefix || '' }) };
+                }
+            } else if (action === 'getFile') {
+                if (!canEmployeeRead(cleanKey(body.key || body.s3Key))) return forbidden;
+            } else if (action === 'upload') {
+                const size = Buffer.byteLength(String(fileContent || ''), 'base64');
+                if (size > MAX_EMPLOYEE_UPLOAD) return forbidden;
+                if (cleanKey(folder) === 'Team-Directory' && IMAGE_TYPES.includes(contentType) && caller.email) {
+                    // Profile picture: the server picks the name so it is always tied to the signed-in employee.
+                    const ext = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/gif': 'gif', 'image/webp': 'webp' }[contentType];
+                    body.folder = 'Team-Directory';
+                    body.fileName = `profile-${caller.email}-${Date.now()}.${ext}`;
+                } else {
+                    const key = cleanKey(`${folder}/${fileName}`);
+                    const okResume = /^Resumes\/[^/]+$/.test(key) && RESUME_TYPES.includes(contentType);
+                    if (!okResume || key.includes('..')) return forbidden;
+                }
+            } else if (action === 'delete') {
+                let key = String(fileUrl || '');
+                if (key.includes('amazonaws.com')) key = decodeURIComponent(new URL(key).pathname.substring(1));
+                if (!isOwnProfilePicture(cleanKey(key), caller.email)) return forbidden;
+            } else {
+                return forbidden;
+            }
+        }
 
         if (action === 'list') {
             // List folders and files in S3
@@ -60,7 +121,7 @@ exports.handler = async (event) => {
             };
         } else if (action === 'upload') {
             // Upload file to S3
-            const s3Key = `${folder}/${fileName}`;
+            const s3Key = `${body.folder}/${body.fileName}`;
             
             // Convert base64 to buffer
             const fileBuffer = Buffer.from(fileContent, 'base64');

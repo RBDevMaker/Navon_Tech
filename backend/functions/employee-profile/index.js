@@ -13,8 +13,52 @@ const CORS_HEADERS = {
     'Content-Type': 'application/json'
 };
 
+// ---------- who is calling (Cognito authorizer claims) ----------
+// Matches the role matrix: Admin can view employee details (not salary);
+// HR, Security and SuperAdmin can view everything and edit other profiles.
+const READ_ALL_GROUPS = ['admin', 'hr', 'security', 'superadmin'];
+const EDIT_OTHERS_GROUPS = ['hr', 'security', 'superadmin'];
+const SALARY_GROUPS = ['hr', 'security', 'superadmin'];
+// Fields an employee may NOT change on their own profile (HR-managed).
+const HR_MANAGED_FIELDS = ['salary', 'startDate', 'manager', 'employmentType', 'billableStatus', 'contractAssignment', 'contractName', 'employeeId', 'employeeGroup'];
+// What a regular employee can see about coworkers (matches the directory: name, email, title, department, location, photo).
+const DIRECTORY_FIELDS = ['PK', 'SK', 'employeeId', 'name', 'preferredName', 'title', 'department', 'location', 'profilePicture', 'showInDirectory', 'showTitleInDirectory', 'employmentType', 'active'];
+
+function callerFrom(event) {
+    const claims = event.requestContext?.authorizer?.claims;
+    if (!claims) return null;
+    let groups = claims['cognito:groups'] || [];
+    if (typeof groups === 'string') groups = groups.replace(/[[\]]/g, '').split(/[,\s]+/);
+    groups = groups.map(g => String(g).trim().toLowerCase()).filter(Boolean);
+    const email = String(claims.email || '').trim().toLowerCase();
+    const has = (list) => groups.some(g => list.includes(g));
+    return { email, groups, readAll: has(READ_ALL_GROUPS), editOthers: has(EDIT_OTHERS_GROUPS), seeSalary: has(SALARY_GROUPS) };
+}
+
+const isSelf = (caller, employeeId, item) => {
+    const id = String(employeeId || '').toLowerCase();
+    return !!caller.email && (id === caller.email || String(item?.employeeId || '').toLowerCase() === caller.email);
+};
+
+function forCaller(caller, item, self) {
+    if (!item) return item;
+    if (self || caller.readAll) {
+        if (self || caller.seeSalary) return item;
+        const { salary, ...rest } = item;
+        return rest;
+    }
+    const out = {};
+    DIRECTORY_FIELDS.forEach(f => { if (item[f] !== undefined) out[f] = item[f]; });
+    // Coworkers only ever see the work address, never a personal email.
+    const work = String(item.employeeId || '').toLowerCase();
+    out.email = work.endsWith('@navontech.com') ? work : '';
+    if (!item.showTitleInDirectory) delete out.title;
+    return out;
+}
+
+const deny = (msg) => ({ statusCode: 403, headers: CORS_HEADERS, body: JSON.stringify({ error: msg || 'You do not have permission to do that.' }) });
+
 exports.handler = async (event) => {
-    console.log('Event:', JSON.stringify(event, null, 2));
 
     // Handle CORS preflight
     if (event.httpMethod === 'OPTIONS') {
@@ -38,26 +82,39 @@ exports.handler = async (event) => {
                 return decodeURIComponent(rawId);
             })();
 
+        const caller = callerFrom(event);
+        if (!caller) {
+            return { statusCode: 401, headers: CORS_HEADERS, body: JSON.stringify({ error: 'Please sign in.' }) };
+        }
+
         switch (method) {
             case 'GET':
                 if (employeeId && employeeId !== 'profiles') {
                     // Get single profile
-                    return await getProfile(employeeId);
+                    return await getProfile(employeeId, caller);
                 } else {
                     // Get all profiles
-                    return await getAllProfiles();
+                    return await getAllProfiles(caller);
                 }
             
             case 'POST':
-                // Create new profile
+                // Create new profile (HR / Security / SuperAdmin)
+                if (!caller.editOthers) return deny('Only HR, Security or SuperAdmin can add employees.');
                 return await createProfile(JSON.parse(event.body));
             
-            case 'PUT':
-                // Update existing profile
-                return await updateProfile(employeeId, JSON.parse(event.body));
+            case 'PUT': {
+                // Update existing profile: yourself, or anyone if HR / Security / SuperAdmin
+                const data = JSON.parse(event.body || '{}');
+                if (!caller.editOthers) {
+                    if (!isSelf(caller, employeeId)) return deny('You can only edit your own profile.');
+                    HR_MANAGED_FIELDS.forEach(f => { delete data[f]; });
+                }
+                return await updateProfile(employeeId, data);
+            }
             
             case 'DELETE':
                 // Delete profile (soft delete)
+                if (!caller.editOthers) return deny('Only HR, Security or SuperAdmin can remove employees.');
                 return await deleteProfile(employeeId);
             
             default:
@@ -80,7 +137,7 @@ exports.handler = async (event) => {
     }
 };
 
-async function getProfile(employeeId) {
+async function getProfile(employeeId, caller) {
     try {
         const params = {
             TableName: TABLE_NAME,
@@ -92,7 +149,9 @@ async function getProfile(employeeId) {
 
         const result = await docClient.send(new GetCommand(params));
 
-        if (!result.Item) {
+        const self = isSelf(caller, employeeId, result.Item);
+        // Coworkers who opted out of the directory look the same as "not found" to regular employees.
+        if (!result.Item || (!self && !caller.readAll && !result.Item.showInDirectory)) {
             return {
                 statusCode: 404,
                 headers: CORS_HEADERS,
@@ -103,7 +162,7 @@ async function getProfile(employeeId) {
         return {
             statusCode: 200,
             headers: CORS_HEADERS,
-            body: JSON.stringify(result.Item)
+            body: JSON.stringify(forCaller(caller, result.Item, self))
         };
     } catch (error) {
         console.error('Error getting profile:', error);
@@ -111,7 +170,7 @@ async function getProfile(employeeId) {
     }
 }
 
-async function getAllProfiles() {
+async function getAllProfiles(caller) {
     try {
         // First, scan ALL employee profiles (including inactive) to clean up duplicates
         const allParams = {
@@ -141,9 +200,10 @@ async function getAllProfiles() {
         }
 
         // Now return only active, non-encoded profiles
-        const activeProfiles = allItems.filter(item => 
-            item.active === true && !(item.PK || '').includes('%')
-        );
+        const activeProfiles = allItems
+            .filter(item => item.active === true && !(item.PK || '').includes('%'))
+            .filter(item => caller.readAll || item.showInDirectory || isSelf(caller, item.employeeId, item))
+            .map(item => forCaller(caller, item, isSelf(caller, item.employeeId, item)));
 
         return {
             statusCode: 200,

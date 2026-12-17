@@ -105,16 +105,6 @@ Resources:
         - DynamoDBCrudPolicy:
             TableName: !Ref CompanyDataTable
         - CloudWatchLogsFullAccess
-      Events:
-        EmployeeApi:
-          Type: Api
-          Properties:
-            RestApiId: !Ref CompanyApi
-            Path: /api/employee/{proxy+}
-            Method: ANY
-            Auth:
-              Authorizer: NONE
-
   CareerFunction:
     Type: AWS::Serverless::Function
     Properties:
@@ -127,16 +117,6 @@ Resources:
         - S3CrudPolicy:
             BucketName: navon-tech-images
         - CloudWatchLogsFullAccess
-      Events:
-        CareerApi:
-          Type: Api
-          Properties:
-            RestApiId: !Ref CompanyApi
-            Path: /api/careers/{proxy+}
-            Method: ANY
-            Auth:
-              Authorizer: NONE
-
   JobApplicationFunction:
     Type: AWS::Serverless::Function
     Properties:
@@ -148,6 +128,8 @@ Resources:
       Environment:
         Variables:
           RATE_LIMIT_TABLE: !Ref RateLimitTable
+          USER_POOL_ID: !Ref UserPool
+          USER_POOL_CLIENT_ID: !Ref UserPoolClient
       Policies:
         - S3CrudPolicy:
             BucketName: navon-tech-images
@@ -203,7 +185,7 @@ Resources:
             Path: /api/upload-to-s3
             Method: POST
             Auth:
-              Authorizer: NONE
+              Authorizer: CognitoAuthorizer
 
   EmployeeProfileFunction:
     Type: AWS::Serverless::Function
@@ -231,7 +213,7 @@ Resources:
             Path: /api/profiles
             Method: GET
             Auth:
-              Authorizer: NONE
+              Authorizer: CognitoAuthorizer
         GetProfile:
           Type: Api
           Properties:
@@ -239,7 +221,7 @@ Resources:
             Path: /api/profiles/{employeeId}
             Method: GET
             Auth:
-              Authorizer: NONE
+              Authorizer: CognitoAuthorizer
         CreateProfile:
           Type: Api
           Properties:
@@ -247,7 +229,7 @@ Resources:
             Path: /api/profiles
             Method: POST
             Auth:
-              Authorizer: NONE
+              Authorizer: CognitoAuthorizer
         UpdateProfile:
           Type: Api
           Properties:
@@ -255,7 +237,7 @@ Resources:
             Path: /api/profiles/{employeeId}
             Method: PUT
             Auth:
-              Authorizer: NONE
+              Authorizer: CognitoAuthorizer
         DeleteProfile:
           Type: Api
           Properties:
@@ -263,7 +245,7 @@ Resources:
             Path: /api/profiles/{employeeId}
             Method: DELETE
             Auth:
-              Authorizer: NONE
+              Authorizer: CognitoAuthorizer
 
   UserManagementFunction:
     Type: AWS::Serverless::Function
@@ -401,9 +383,12 @@ Resources:
       Environment:
         Variables:
           RESUME_TABLE: !Ref ResumeMetadataTable
+          DIRECTORY_TABLE: !Ref CompanyDataTable
       Policies:
         - DynamoDBCrudPolicy:
             TableName: !Ref ResumeMetadataTable
+        - DynamoDBReadPolicy:
+            TableName: !Ref CompanyDataTable
         - S3CrudPolicy:
             BucketName: navon-tech-images
         - Statement:
@@ -421,7 +406,7 @@ Resources:
             Path: /api/resumes
             Method: GET
             Auth:
-              Authorizer: NONE
+              Authorizer: CognitoAuthorizer
         GetResume:
           Type: Api
           Properties:
@@ -429,7 +414,7 @@ Resources:
             Path: /api/resume/{id}
             Method: GET
             Auth:
-              Authorizer: NONE
+              Authorizer: CognitoAuthorizer
         CreateResume:
           Type: Api
           Properties:
@@ -437,7 +422,7 @@ Resources:
             Path: /api/resume
             Method: POST
             Auth:
-              Authorizer: NONE
+              Authorizer: CognitoAuthorizer
         UpdateResume:
           Type: Api
           Properties:
@@ -445,7 +430,7 @@ Resources:
             Path: /api/resume/{id}
             Method: PUT
             Auth:
-              Authorizer: NONE
+              Authorizer: CognitoAuthorizer
         DeleteResume:
           Type: Api
           Properties:
@@ -453,7 +438,7 @@ Resources:
             Path: /api/resume/{id}
             Method: DELETE
             Auth:
-              Authorizer: NONE
+              Authorizer: CognitoAuthorizer
 
   # Team Gear ordering (public form + staff-only orders, pictures and email send)
   TeamGearFunction:
@@ -586,7 +571,7 @@ Resources:
             Path: /api/convert-pdf-to-docx
             Method: POST
             Auth:
-              Authorizer: NONE
+              Authorizer: CognitoAuthorizer
 
   # Referral Bonus Daily Check (Scheduled)
   ReferralBonusCheckFunction:

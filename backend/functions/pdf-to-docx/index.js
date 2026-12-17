@@ -50,6 +50,15 @@ exports.handler = async (event) => {
     }
 
     try {
+        // Resume tools are for HR, Security and SuperAdmin only.
+        const claims = event.requestContext?.authorizer?.claims;
+        let groups = claims?.['cognito:groups'] || [];
+        if (typeof groups === 'string') groups = groups.replace(/[[\]]/g, '').split(/[,\s]+/);
+        if (!claims) return { statusCode: 401, headers: HEADERS, body: JSON.stringify({ error: 'Please sign in.' }) };
+        if (!groups.map(g => String(g).trim().toLowerCase()).some(g => ['hr', 'security', 'superadmin'].includes(g))) {
+            return { statusCode: 403, headers: HEADERS, body: JSON.stringify({ error: 'You do not have permission to do that.' }) };
+        }
+
         const body = JSON.parse(event.body || '{}');
         const { s3Key, s3Keys, action } = body;
 
