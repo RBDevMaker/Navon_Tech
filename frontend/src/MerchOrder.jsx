@@ -341,6 +341,20 @@ ${shown.map(r => `<tr><td>${esc(r.name)}</td><td>${g(r.gender)}</td><td>${esc(r.
         const next = { ...catalog, items: catalog.items.filter(i => i.id !== id) };
         merchStore.saveCatalog(next); setCatalog(next);
     };
+    // Download every saved picture as a file named after its item (e.g. short-sleeve.jpg) so it can be moved onto the live site.
+    const downloadPictures = () => {
+        const withPics = catalog.items.filter(i => i.image);
+        if (!withPics.length) { setMsg('No pictures to download yet.'); return; }
+        withPics.forEach((item, idx) => {
+            setTimeout(() => {
+                const a = document.createElement('a');
+                a.href = item.image;
+                a.download = `${item.id}.jpg`;
+                document.body.appendChild(a); a.click(); a.remove();
+            }, idx * 400);
+        });
+        setMsg(`Downloading ${withPics.length} picture${withPics.length === 1 ? '' : 's'}. If your browser asks, allow multiple downloads.`);
+    };
     const uploadImage = async (id, file) => {
         if (!file) return;
         if (!file.type.startsWith('image/')) { setMsg('Please choose an image file (JPG or PNG).'); return; }
@@ -422,7 +436,10 @@ ${shown.map(r => `<tr><td>${esc(r.name)}</td><td>${g(r.gender)}</td><td>${esc(r.
 
                     {tab === 'items' && (
                         <div>
-                            <p style={{ color: '#475569', margin: '0 0 1rem', fontSize: '0.9rem' }}>Changes here save automatically. There is no Save button. (In this preview they are kept in this browser only.)</p>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap', margin: '0 0 1rem' }}>
+                                <p style={{ color: '#475569', margin: 0, fontSize: '0.9rem', flex: '1 1 300px' }}>Changes here save automatically. There is no Save button. (In this preview they are kept in this browser only.)</p>
+                                <button onClick={downloadPictures} style={{ background: 'white', color: navy, border: `2px solid ${navy}`, padding: '0.5rem 1.1rem', borderRadius: '8px', fontWeight: 700, cursor: 'pointer' }}>Download pictures</button>
+                            </div>
                             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '1.5rem' }}>
                                 {catalog.items.map(item => (
                                     <div key={item.id} style={{ background: 'white', border: `2px solid ${item.enabled ? gold : '#cbd5e1'}`, borderRadius: '12px', padding: '1.25rem', opacity: item.enabled ? 1 : 0.65 }}>
