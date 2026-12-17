@@ -344,7 +344,7 @@ ${shown.map(r => `<tr><td>${esc(r.name)}</td><td>${g(r.gender)}</td><td>${esc(r.
     const uploadImage = async (id, file) => {
         if (!file) return;
         if (!file.type.startsWith('image/')) { setMsg('Please choose an image file (JPG or PNG).'); return; }
-        try { updateItem(id, { image: await fileToResizedDataUrl(file) }); setMsg('Picture added.'); }
+        try { updateItem(id, { image: await fileToResizedDataUrl(file) }); setMsg('Picture saved.'); }
         catch (e) { setMsg('Could not read that picture. Try a different file.'); }
     };
 
@@ -422,6 +422,7 @@ ${shown.map(r => `<tr><td>${esc(r.name)}</td><td>${g(r.gender)}</td><td>${esc(r.
 
                     {tab === 'items' && (
                         <div>
+                            <p style={{ color: '#475569', margin: '0 0 1rem', fontSize: '0.9rem' }}>Changes here save automatically. There is no Save button. (In this preview they are kept in this browser only.)</p>
                             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '1.5rem' }}>
                                 {catalog.items.map(item => (
                                     <div key={item.id} style={{ background: 'white', border: `2px solid ${item.enabled ? gold : '#cbd5e1'}`, borderRadius: '12px', padding: '1.25rem', opacity: item.enabled ? 1 : 0.65 }}>
