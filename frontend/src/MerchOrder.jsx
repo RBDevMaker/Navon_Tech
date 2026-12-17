@@ -3,7 +3,7 @@ import * as XLSX from 'xlsx';
 
 /**
  * Team gear ordering.
- *  - MerchOrderPage: public page (no sign-in). Employees enter name + work email and pick items, size, color.
+ *  - MerchOrderPage: public page (no sign-in). Employees enter their name and pick items, size, color.
  *  - MerchAdminPage: portal page for administration. Manage items/images, view responses, export Excel / print PDF.
  *
  * PREVIEW MODE: data is kept in this browser's localStorage only (nothing is sent to a server).
