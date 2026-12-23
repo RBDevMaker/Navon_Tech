@@ -8889,37 +8889,20 @@ loadBalancer.distribute(traffic);`}
                         </div>
 
                         {/* Profile Form */}
-                        <div style={{
-                            background: 'white',
-                            padding: '3rem',
-                            borderRadius: '12px',
-                            border: '2px solid #d4af37',
-                            boxShadow: '0 4px 6px rgba(0,0,0,0.1)'
-                        }}>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
                             {/* Profile Picture Section */}
-                            <div style={{
-                                textAlign: 'center',
-                                marginBottom: '3rem',
-                                paddingBottom: '2rem',
-                                borderBottom: '2px solid #e2e8f0'
-                            }}>
-                                <h3 style={{
-                                    color: '#1e3a8a',
-                                    fontSize: '1.5rem',
-                                    marginBottom: '2rem'
-                                }}>
-                                    Profile Picture
-                                </h3>
+                            <div style={{ background: 'white', padding: '1.5rem 2rem', borderRadius: '12px', border: '2px solid #d4af37', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}>
                                 <div style={{
                                     display: 'flex',
-                                    flexDirection: 'column',
+                                    flexDirection: 'row',
+                                    flexWrap: 'wrap',
                                     alignItems: 'center',
                                     gap: '1.5rem'
                                 }}>
                                     {/* Current Profile Picture */}
                                     <div style={{
-                                        width: '150px',
-                                        height: '150px',
+                                        width: '110px',
+                                        height: '110px',
                                         background: profileData.profilePicture ? 'transparent' : '#1e3a8a',
                                         borderRadius: '50%',
                                         display: 'flex',
@@ -8927,7 +8910,7 @@ loadBalancer.distribute(traffic);`}
                                         justifyContent: 'center',
                                         color: 'white',
                                         fontWeight: 'bold',
-                                        fontSize: '3rem',
+                                        fontSize: '2.2rem',
                                         border: '4px solid #d4af37',
                                         boxShadow: '0 4px 12px rgba(0,0,0,0.2)',
                                         overflow: 'hidden',
@@ -8948,8 +8931,13 @@ loadBalancer.distribute(traffic);`}
                                         )}
                                     </div>
                                     
+                                    <div style={{ flex: '1 1 260px' }}>
+                                    <h3 style={{ color: '#1e3a8a', fontSize: '1.2rem', fontWeight: '700', margin: '0 0 1.25rem' }}>Profile photo</h3>
+                                    <p style={{ color: '#64748b', fontSize: '0.9rem', margin: '-0.75rem 0 1rem' }}>
+                                        Add a photo so coworkers can recognize you. Square image, at least 400x400px.
+                                    </p>
                                     {/* Upload Button */}
-                                    <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', justifyContent: 'center' }}>
+                                    <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
                                         <input
                                             type="file"
                                             accept="image/*"
@@ -8990,7 +8978,7 @@ loadBalancer.distribute(traffic);`}
                                             style={{
                                                 background: '#d4af37',
                                                 color: '#0f172a',
-                                                padding: '0.75rem 2rem',
+                                                padding: '0.6rem 1.5rem',
                                                 borderRadius: '8px',
                                                 cursor: 'pointer',
                                                 fontWeight: '700',
@@ -9052,13 +9040,7 @@ loadBalancer.distribute(traffic);`}
                                             </button>
                                         )}
                                     </div>
-                                    <p style={{
-                                        color: '#64748b',
-                                        fontSize: '0.9rem',
-                                        margin: 0
-                                    }}>
-                                        Recommended: Square image, at least 400x400px
-                                    </p>
+                                    </div>
                                 </div>
                             </div>
 
@@ -9237,14 +9219,7 @@ loadBalancer.distribute(traffic);`}
                                         window.scrollTo({ top: 0, behavior: 'smooth' });
                                     }
                                 }
-                            }}>
-                                <h3 style={{
-                                    color: '#1e3a8a',
-                                    fontSize: '1.5rem',
-                                    marginBottom: '2rem'
-                                }}>
-                                    {editingEmployeeEmail ? `✏️ Editing: ${profileData.name || editingEmployeeEmail}` : 'Personal Information'}
-                                </h3>
+                            }} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
                                 {editingEmployeeEmail && (
                                     <div style={{
                                         background: '#fef3c7',
@@ -9260,11 +9235,12 @@ loadBalancer.distribute(traffic);`}
                                     </div>
                                 )}
 
+                                <div style={{ background: 'white', padding: '1.5rem 2rem', borderRadius: '12px', border: '2px solid #d4af37', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}>
+                                    <h3 style={{ color: '#1e3a8a', fontSize: '1.2rem', fontWeight: '700', margin: '0 0 1.25rem' }}>Job details</h3>
                                 <div style={{
                                     display: 'grid',
                                     gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
-                                    gap: '1.5rem',
-                                    marginBottom: '2rem'
+                                    gap: '1.25rem'
                                 }}>
                                     {/* First Name */}
                                     <div>
@@ -9319,36 +9295,6 @@ loadBalancer.distribute(traffic);`}
                                                 name: `${prev.name?.split(' ')[0] || ''} ${e.target.value}`
                                             }))}
                                             placeholder="Enter last name"
-                                            style={{
-                                                width: '100%',
-                                                padding: '0.75rem',
-                                                border: '2px solid #e2e8f0',
-                                                borderRadius: '8px',
-                                                fontSize: '1rem',
-                                                outline: 'none'
-                                            }}
-                                            onFocus={(e) => e.target.style.borderColor = '#1e3a8a'}
-                                            onBlur={(e) => e.target.style.borderColor = '#e2e8f0'}
-                                        />
-                                    </div>
-
-                                    {/* Preferred Name */}
-                                    <div>
-                                        <label style={{
-                                            display: 'block',
-                                            color: '#0f172a',
-                                            fontWeight: '600',
-                                            marginBottom: '0.5rem',
-                                            fontSize: '0.9rem'
-                                        }}>
-                                            Preferred Name
-                                        </label>
-                                        <input
-                                            type="text"
-                                            name="preferredName"
-                                            value={profileData.preferredName || ''}
-                                            onChange={(e) => setProfileData(prev => ({ ...prev, preferredName: e.target.value }))}
-                                            placeholder="Nickname or preferred name"
                                             style={{
                                                 width: '100%',
                                                 padding: '0.75rem',
@@ -9452,36 +9398,6 @@ loadBalancer.distribute(traffic);`}
                                         />
                                     </div>
 
-                                    {/* Phone */}
-                                    <div>
-                                        <label style={{
-                                            display: 'block',
-                                            marginBottom: '0.5rem',
-                                            color: '#334155',
-                                            fontWeight: '600',
-                                            fontSize: '0.9rem'
-                                        }}>
-                                            Phone Number
-                                        </label>
-                                        <input
-                                            type="tel"
-                                            name="phone"
-                                            value={profileData.phone || ''}
-                                            onChange={(e) => setProfileData(prev => ({ ...prev, phone: e.target.value }))}
-                                            placeholder="Enter phone number"
-                                            style={{
-                                                width: '100%',
-                                                padding: '0.75rem',
-                                                border: '2px solid #e2e8f0',
-                                                borderRadius: '8px',
-                                                fontSize: '1rem',
-                                                outline: 'none'
-                                            }}
-                                            onFocus={(e) => e.target.style.borderColor = '#1e3a8a'}
-                                            onBlur={(e) => e.target.style.borderColor = '#e2e8f0'}
-                                        />
-                                    </div>
-
                                     {/* Location */}
                                     <div>
                                         <label style={{
@@ -9512,23 +9428,32 @@ loadBalancer.distribute(traffic);`}
                                         />
                                     </div>
 
-                                    {/* Emergency Contact */}
+                                </div>
+                                </div>
+                                <div style={{ background: 'white', padding: '1.5rem 2rem', borderRadius: '12px', border: '2px solid #d4af37', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}>
+                                    <h3 style={{ color: '#1e3a8a', fontSize: '1.2rem', fontWeight: '700', margin: '0 0 1.25rem' }}>Personal information</h3>
+                                <div style={{
+                                    display: 'grid',
+                                    gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
+                                    gap: '1.25rem'
+                                }}>
+                                    {/* Preferred Name */}
                                     <div>
                                         <label style={{
                                             display: 'block',
-                                            marginBottom: '0.5rem',
-                                            color: '#334155',
+                                            color: '#0f172a',
                                             fontWeight: '600',
+                                            marginBottom: '0.5rem',
                                             fontSize: '0.9rem'
                                         }}>
-                                            Emergency Contact
+                                            Preferred Name
                                         </label>
                                         <input
-                                            type="tel"
-                                            name="emergencyContact"
-                                            value={profileData.emergencyContact || ''}
-                                            onChange={(e) => setProfileData(prev => ({ ...prev, emergencyContact: e.target.value }))}
-                                            placeholder="Enter emergency contact"
+                                            type="text"
+                                            name="preferredName"
+                                            value={profileData.preferredName || ''}
+                                            onChange={(e) => setProfileData(prev => ({ ...prev, preferredName: e.target.value }))}
+                                            placeholder="Nickname or preferred name"
                                             style={{
                                                 width: '100%',
                                                 padding: '0.75rem',
@@ -9542,7 +9467,7 @@ loadBalancer.distribute(traffic);`}
                                         />
                                     </div>
 
-                                    {/* Emergency Phone */}
+                                    {/* Phone */}
                                     <div>
                                         <label style={{
                                             display: 'block',
@@ -9551,14 +9476,14 @@ loadBalancer.distribute(traffic);`}
                                             fontWeight: '600',
                                             fontSize: '0.9rem'
                                         }}>
-                                            Emergency Phone
+                                            Phone Number
                                         </label>
                                         <input
                                             type="tel"
-                                            name="emergencyPhone"
-                                            value={profileData.emergencyPhone || ''}
-                                            onChange={(e) => setProfileData(prev => ({ ...prev, emergencyPhone: e.target.value }))}
-                                            placeholder="Enter emergency phone"
+                                            name="phone"
+                                            value={profileData.phone || ''}
+                                            onChange={(e) => setProfileData(prev => ({ ...prev, phone: e.target.value }))}
+                                            placeholder="Enter phone number"
                                             style={{
                                                 width: '100%',
                                                 padding: '0.75rem',
@@ -9573,7 +9498,7 @@ loadBalancer.distribute(traffic);`}
                                     </div>
 
                                     {/* Personal Email */}
-                                    <div>
+                                    <div style={{ gridColumn: '1 / -1' }}>
                                         <label style={{
                                             display: 'block',
                                             marginBottom: '0.5rem',
@@ -9603,7 +9528,7 @@ loadBalancer.distribute(traffic);`}
                                     </div>
 
                                     {/* Home Address */}
-                                    <div>
+                                    <div style={{ gridColumn: '1 / -1' }}>
                                         <label style={{
                                             display: 'block',
                                             marginBottom: '0.5rem',
@@ -9740,7 +9665,76 @@ loadBalancer.distribute(traffic);`}
                                         </select>
                                     </div>
                                 </div>
+                                </div>
+                                <div style={{ background: 'white', padding: '1.5rem 2rem', borderRadius: '12px', border: '2px solid #d4af37', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}>
+                                    <h3 style={{ color: '#1e3a8a', fontSize: '1.2rem', fontWeight: '700', margin: '0 0 1.25rem' }}>Emergency contact</h3>
+                                <div style={{
+                                    display: 'grid',
+                                    gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
+                                    gap: '1.25rem'
+                                }}>
+                                    {/* Emergency Contact */}
+                                    <div>
+                                        <label style={{
+                                            display: 'block',
+                                            marginBottom: '0.5rem',
+                                            color: '#334155',
+                                            fontWeight: '600',
+                                            fontSize: '0.9rem'
+                                        }}>
+                                            Emergency Contact
+                                        </label>
+                                        <input
+                                            type="tel"
+                                            name="emergencyContact"
+                                            value={profileData.emergencyContact || ''}
+                                            onChange={(e) => setProfileData(prev => ({ ...prev, emergencyContact: e.target.value }))}
+                                            placeholder="Enter emergency contact"
+                                            style={{
+                                                width: '100%',
+                                                padding: '0.75rem',
+                                                border: '2px solid #e2e8f0',
+                                                borderRadius: '8px',
+                                                fontSize: '1rem',
+                                                outline: 'none'
+                                            }}
+                                            onFocus={(e) => e.target.style.borderColor = '#1e3a8a'}
+                                            onBlur={(e) => e.target.style.borderColor = '#e2e8f0'}
+                                        />
+                                    </div>
 
+                                    {/* Emergency Phone */}
+                                    <div>
+                                        <label style={{
+                                            display: 'block',
+                                            marginBottom: '0.5rem',
+                                            color: '#334155',
+                                            fontWeight: '600',
+                                            fontSize: '0.9rem'
+                                        }}>
+                                            Emergency Phone
+                                        </label>
+                                        <input
+                                            type="tel"
+                                            name="emergencyPhone"
+                                            value={profileData.emergencyPhone || ''}
+                                            onChange={(e) => setProfileData(prev => ({ ...prev, emergencyPhone: e.target.value }))}
+                                            placeholder="Enter emergency phone"
+                                            style={{
+                                                width: '100%',
+                                                padding: '0.75rem',
+                                                border: '2px solid #e2e8f0',
+                                                borderRadius: '8px',
+                                                fontSize: '1rem',
+                                                outline: 'none'
+                                            }}
+                                            onFocus={(e) => e.target.style.borderColor = '#1e3a8a'}
+                                            onBlur={(e) => e.target.style.borderColor = '#e2e8f0'}
+                                        />
+                                    </div>
+
+                                </div>
+                                </div>
                                 {/* Privacy Settings */}
                                 <div style={{
                                     marginTop: '2rem',
@@ -10267,8 +10261,9 @@ loadBalancer.distribute(traffic);`}
                                 <div style={{
                                     display: 'flex',
                                     gap: '1rem',
-                                    justifyContent: 'center',
-                                    marginTop: '2rem'
+                                    flexDirection: 'row-reverse',
+                                    justifyContent: 'flex-start',
+                                    marginTop: '0.5rem'
                                 }}>
                                     <button
                                         type="submit"
