@@ -99,15 +99,28 @@ exports.handler = async (event) => {
             
             case 'POST':
                 // Create new profile (HR / Security / SuperAdmin)
-                if (!caller.editOthers) return deny('Only HR, Security or SuperAdmin can add employees.');
+                if (!caller.editOthers) {
+                    // Admin may add brand-new employees (not overwrite existing ones, no salary).
+                    if (!caller.groups.includes('admin')) return deny('Only Admin, HR, Security or SuperAdmin can add employees.');
+                    const body = JSON.parse(event.body || '{}');
+                    delete body.salary;
+                    if (await profileExists(body.employeeId || body.email)) return deny('That employee already exists. Only HR can edit existing profiles.');
+                    return await createProfile(body);
+                }
                 return await createProfile(JSON.parse(event.body));
             
             case 'PUT': {
                 // Update existing profile: yourself, or anyone if HR / Security / SuperAdmin
                 const data = JSON.parse(event.body || '{}');
                 if (!caller.editOthers) {
-                    if (!isSelf(caller, employeeId)) return deny('You can only edit your own profile.');
-                    HR_MANAGED_FIELDS.forEach(f => { delete data[f]; });
+                    if (isSelf(caller, employeeId)) {
+                        HR_MANAGED_FIELDS.forEach(f => { delete data[f]; });
+                    } else if (caller.groups.includes('admin') && !(await profileExists(employeeId))) {
+                        // Admin adding a brand-new employee through the Add Employee form (no salary).
+                        delete data.salary;
+                    } else {
+                        return deny('You can only edit your own profile.');
+                    }
                 }
                 return await updateProfile(employeeId, data);
             }
@@ -137,6 +150,12 @@ exports.handler = async (event) => {
     }
 };
 
+async function profileExists(employeeId) {
+    const id = String(employeeId || '').trim();
+    if (!id) return false;
+    const r = await docClient.send(new GetCommand({ TableName: TABLE_NAME, Key: { PK: `EMPLOYEE#${id}`, SK: 'PROFILE' } }));
+    return !!r.Item;
+}
 async function getProfile(employeeId, caller) {
     try {
         const params = {
