@@ -11760,6 +11760,25 @@ loadBalancer.distribute(traffic);`}
                                 </p>
                             </div>
                             
+                            {/* One-click: show / hide myself in the directory */}
+                            <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.75rem', background: 'white', border: '2px solid #d4af37', borderRadius: '8px', padding: '0.75rem 1rem', margin: '0 auto 1.5rem auto', maxWidth: '600px', cursor: 'pointer', color: '#334155', fontWeight: '600' }}>
+                                <input type="checkbox" checked={!!profileData.showInDirectory}
+                                    onChange={async (e) => {
+                                        const next = e.target.checked;
+                                        setProfileData(prev => ({ ...prev, showInDirectory: next }));
+                                        try {
+                                            const apiUrl = import.meta.env.VITE_API_BASE_URL || 'https://js6xgi3x7e.execute-api.us-east-1.amazonaws.com/dev/api';
+                                            const res = await fetch(`${apiUrl}/profiles/${loginEmail}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ showInDirectory: next }) });
+                                            if (!res.ok) throw new Error('save failed');
+                                            fetchTeamMembers();
+                                        } catch (err) {
+                                            setProfileData(prev => ({ ...prev, showInDirectory: !next }));
+                                            alert('❌ Could not update your directory setting. Please try again.');
+                                        }
+                                    }}
+                                    style={{ width: '20px', height: '20px', accentColor: '#1e3a8a', cursor: 'pointer' }} />
+                                <span>Show me in the Team Directory <span style={{ fontWeight: 400, color: '#64748b', fontSize: '0.85rem' }}>(coworkers see your name and email)</span></span>
+                            </label>
                             <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
                                 <button 
                                     onClick={() => {
