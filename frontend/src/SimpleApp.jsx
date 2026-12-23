@@ -7929,6 +7929,7 @@ loadBalancer.distribute(traffic);`}
                             marginBottom: '3rem'
                         }}>
                             {/* Create New User */}
+                            {(userRole === 'security' || userRole === 'superadmin') && (
                             <div className="hover-lift animate-scale-in" style={{
                                 background: 'white',
                                 padding: '2rem',
@@ -8020,6 +8021,7 @@ loadBalancer.distribute(traffic);`}
                                     Create User
                                 </button>
                             </div>
+                            )}
 
                             {/* Manage Users & Roles */}
                             <div className="hover-lift animate-scale-in" style={{
