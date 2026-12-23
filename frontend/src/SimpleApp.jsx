@@ -7929,7 +7929,7 @@ loadBalancer.distribute(traffic);`}
                             marginBottom: '3rem'
                         }}>
                             {/* Create New User */}
-                            {(userRole === 'security' || userRole === 'superadmin') && (
+                            {(userRole === 'security' || userRole === 'superadmin' || userRole === 'hr') && (
                             <div className="hover-lift animate-scale-in" style={{
                                 background: 'white',
                                 padding: '2rem',
