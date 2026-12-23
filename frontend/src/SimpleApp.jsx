@@ -438,7 +438,7 @@ function SimpleApp({ authenticatedUser, authenticatedUserRole, onSignOut }) {
         try {
             await resetPassword({ username: normalizePortalUsername(forgotEmail) });
             setForgotStep('confirm');
-            setForgotMessage('If this account exists, a verification code has been emailed to it. Enter the code and choose a new password.');
+            setForgotMessage('If this work email has an account, a verification code has been sent to that inbox (check spam). Personal emails are not recognized. Enter the code and choose a new password.');
         } catch (err) {
             if (err.name === 'LimitExceededException') {
                 setForgotError('Too many attempts. Please wait a while and try again.');
@@ -17790,7 +17790,7 @@ loadBalancer.distribute(traffic);`}
                                     <h3 style={{ color: 'white', fontSize: '1.2rem', margin: '0 0 0.5rem', textAlign: 'center' }}>Reset Your Password</h3>
                                     <p style={{ color: 'rgba(255,255,255,0.85)', fontSize: '0.85rem', margin: '0 0 1rem', textAlign: 'center', lineHeight: 1.5 }}>
                                         {forgotStep === 'request'
-                                            ? 'Enter your portal email. We will email you a one-time verification code.'
+                                            ? 'Enter your Navon work email (name@navontech.com), not a personal email. We will email a one-time verification code to that work inbox.'
                                             : 'Enter the code from your email and choose a new password.'}
                                     </p>
                                     {forgotMessage && (
@@ -17799,8 +17799,8 @@ loadBalancer.distribute(traffic);`}
                                     {forgotError && (
                                         <div style={{ background: '#fee2e2', border: '1px solid #fecaca', color: '#991b1b', padding: '0.6rem 0.75rem', borderRadius: '8px', fontSize: '0.82rem', marginBottom: '1rem' }}>{forgotError}</div>
                                     )}
-                                    <label htmlFor="forgotEmail" style={{ display: 'block', marginBottom: '0.4rem', color: 'white', fontWeight: '600', fontSize: '0.85rem' }}>Email</label>
-                                    <input id="forgotEmail" type="email" value={forgotEmail} onChange={(e) => setForgotEmail(e.target.value)}
+                                    <label htmlFor="forgotEmail" style={{ display: 'block', marginBottom: '0.4rem', color: 'white', fontWeight: '600', fontSize: '0.85rem' }}>Work email</label>
+                                    <input id="forgotEmail" type="email" placeholder="name@navontech.com" value={forgotEmail} onChange={(e) => setForgotEmail(e.target.value)}
                                         disabled={forgotStep === 'confirm'} required
                                         style={{ width: '100%', padding: '0.65rem', border: '2px solid rgba(255,255,255,0.3)', borderRadius: '8px', fontSize: '0.95rem', background: 'rgba(255,255,255,0.9)', color: '#1e293b', marginBottom: '1rem', outline: 'none' }} />
                                     {forgotStep === 'confirm' && (
