@@ -30,6 +30,56 @@ const MOBILE_APP_TABS = [
     { page: 'contact', label: 'Contact', icon: '✉️' },
 ];
 
+const OPEN_JOBS = [
+                                {
+                                    title: 'AWS Solution Architect',
+                                    category: 'AWS Solution Architect',
+                                    type: 'Full-time and Part-time',
+                                    location: '',
+                                    description: 'Design and implement scalable AWS cloud solutions for government clients. Lead architectural decisions and provide technical guidance.',
+                                    requirements: ['AWS Solutions Architect Certification', 'Government contracting experience', '5+ years cloud architecture']
+                                },
+                                {
+                                    title: 'Cloud Software Developer',
+                                    category: 'Cloud Software Developer',
+                                    type: 'Full-time',
+                                    location: '',
+                                    description: 'Develop and deploy cloud-native applications using modern frameworks and AWS services for federal clients.',
+                                    requirements: ['3+ years software development', 'AWS experience', 'Modern web frameworks (React, Node.js, Python)']
+                                },
+                                {
+                                    title: 'Network Engineer',
+                                    category: 'Network Engineer',
+                                    type: 'Full-time',
+                                    location: '',
+                                    description: 'Design, implement, and maintain secure network infrastructure for federal agencies and defense contractors.',
+                                    requirements: ['CCNA/CCNP Certification', 'Network security experience', 'Government networking protocols']
+                                },
+                                {
+                                    title: 'Data Scientist',
+                                    category: 'Data Scientist',
+                                    type: 'Full-time',
+                                    location: '',
+                                    description: 'Build and deploy data products that turn complex datasets into actionable insights. Work with analytics, modeling, and automation to support mission outcomes.',
+                                    requirements: ['Python/R experience', 'Statistical modeling & machine learning', 'Experience with data pipelines and visualization']
+                                },
+                                {
+                                    title: 'Systems Engineer',
+                                    category: 'Systems Engineer',
+                                    type: 'Full-time',
+                                    location: '',
+                                    description: 'Design, integrate, and maintain resilient systems supporting cloud and on-prem workloads. Partner with engineering teams to improve reliability, performance, and security.',
+                                    requirements: ['Systems engineering experience', 'Linux/Windows administration', 'Security and performance best practices']
+                                },
+                                {
+                                    title: 'IT Program Manager',
+                                    category: 'IT Program Manager',
+                                    type: 'Full-time',
+                                    location: '',
+                                    description: 'Lead mission-focused IT programs from planning through delivery. Coordinate stakeholders, manage schedules and risks, and ensure high-quality outcomes across technical teams.',
+                                    requirements: ['Program/project management experience', 'Experience delivering IT/engineering initiatives', 'Strong stakeholder communication & risk management']
+                                }
+];
 function SimpleApp({ authenticatedUser, authenticatedUserRole, onSignOut }) {
     const s3BaseUrl = "https://navon-tech-images.s3.us-east-1.amazonaws.com";
     // Emails only visible to HR/Admin/Security/SuperAdmin in admin view (never shown to employees)
@@ -190,6 +240,7 @@ function SimpleApp({ authenticatedUser, authenticatedUserRole, onSignOut }) {
     const [navonaError, setNavonaError] = useState('');
     // Security-level staff switch between 'match' (Candidate Match Assistant) and 'question' (general questions)
     const [navonaTab, setNavonaTab] = useState('match');
+    const [jobQuery, setJobQuery] = useState('');
     // Navona avatar image (drop her image at frontend/public/navona.png)
     const navonaAvatar = '/navona.png';
 
@@ -200,6 +251,8 @@ function SimpleApp({ authenticatedUser, authenticatedUserRole, onSignOut }) {
         (userRole === 'security' || userRole === 'superadmin' || userGroups.includes('security') || loginEmail?.toLowerCase().includes('root'))
     );
 
+    // Regular employees get Navona in the portal too (General Question + Job Search)
+    const navonaEmployeeMode = !!loginEmail && !navonaPortalMode && userRole === 'employee';
     // Send a message/request to Navona (routes to portal matching or public chat)
     const sendToNavona = async () => {
         const text = navonaInput.trim();
@@ -5568,56 +5621,7 @@ loadBalancer.distribute(traffic);`}
                             gap: '2rem',
                             marginBottom: '3rem'
                         }}>
-                            {[
-                                {
-                                    title: 'AWS Solution Architect',
-                                    category: 'AWS Solution Architect',
-                                    type: 'Full-time and Part-time',
-                                    location: '',
-                                    description: 'Design and implement scalable AWS cloud solutions for government clients. Lead architectural decisions and provide technical guidance.',
-                                    requirements: ['AWS Solutions Architect Certification', 'Government contracting experience', '5+ years cloud architecture']
-                                },
-                                {
-                                    title: 'Cloud Software Developer',
-                                    category: 'Cloud Software Developer',
-                                    type: 'Full-time',
-                                    location: '',
-                                    description: 'Develop and deploy cloud-native applications using modern frameworks and AWS services for federal clients.',
-                                    requirements: ['3+ years software development', 'AWS experience', 'Modern web frameworks (React, Node.js, Python)']
-                                },
-                                {
-                                    title: 'Network Engineer',
-                                    category: 'Network Engineer',
-                                    type: 'Full-time',
-                                    location: '',
-                                    description: 'Design, implement, and maintain secure network infrastructure for federal agencies and defense contractors.',
-                                    requirements: ['CCNA/CCNP Certification', 'Network security experience', 'Government networking protocols']
-                                },
-                                {
-                                    title: 'Data Scientist',
-                                    category: 'Data Scientist',
-                                    type: 'Full-time',
-                                    location: '',
-                                    description: 'Build and deploy data products that turn complex datasets into actionable insights. Work with analytics, modeling, and automation to support mission outcomes.',
-                                    requirements: ['Python/R experience', 'Statistical modeling & machine learning', 'Experience with data pipelines and visualization']
-                                },
-                                {
-                                    title: 'Systems Engineer',
-                                    category: 'Systems Engineer',
-                                    type: 'Full-time',
-                                    location: '',
-                                    description: 'Design, integrate, and maintain resilient systems supporting cloud and on-prem workloads. Partner with engineering teams to improve reliability, performance, and security.',
-                                    requirements: ['Systems engineering experience', 'Linux/Windows administration', 'Security and performance best practices']
-                                },
-                                {
-                                    title: 'IT Program Manager',
-                                    category: 'IT Program Manager',
-                                    type: 'Full-time',
-                                    location: '',
-                                    description: 'Lead mission-focused IT programs from planning through delivery. Coordinate stakeholders, manage schedules and risks, and ensure high-quality outcomes across technical teams.',
-                                    requirements: ['Program/project management experience', 'Experience delivering IT/engineering initiatives', 'Strong stakeholder communication & risk management']
-                                }
-                            ].map((job, index) => (
+                            {OPEN_JOBS.map((job, index) => (
                                 <div key={index} className="hover-lift animate-slide-in-left" style={{
                                     display: 'flex',
                                     flexDirection: 'column',
@@ -20846,8 +20850,11 @@ Please review and approve this request.
             {(() => {
                 const publicPages = ['home', 'about', 'capabilities', 'careers', 'contact', 'solutions', 'partners'];
                 const showPublic = !loginEmail && publicPages.includes(currentPage);
-                const showPortal = navonaPortalMode;
+                const showPortal = navonaPortalMode || navonaEmployeeMode;
                 const matchMode = navonaPortalMode && navonaTab === 'match';
+                const jobsMode = !navonaPortalMode && navonaTab === 'jobs';
+                const jq = jobQuery.trim().toLowerCase();
+                const jobResults = OPEN_JOBS.filter(j => !jq || [j.title, j.category, j.type, j.description, ...(j.requirements || [])].join(' ').toLowerCase().includes(jq));
                 if (!showPublic && !showPortal) return null;
 
                 const NavonaAvatar = ({ size }) => (
@@ -20930,21 +20937,36 @@ Please review and approve this request.
                                 </div>
 
                                 {/* Mode buttons (Security-level staff) */}
-                                {navonaPortalMode && (
+                                {(
                                     <div style={{ display: 'flex', gap: '0.5rem', padding: '0.6rem 0.75rem', background: '#F1F5F9', borderBottom: '1px solid #E2E8F0' }}>
-                                        {[['question', 'General Question'], ['match', 'Candidate Match Assistant']].map(([key, label]) => (
+                                        {(navonaPortalMode ? [['question', 'General Question'], ['match', 'Candidate Match Assistant']] : [['question', 'General Question'], ['jobs', 'Job Search']]).map(([key, label]) => (
                                             <button key={key} onClick={() => { setNavonaTab(key); setNavonaError('');
                                                     if (key === 'question' && navonaMessages.length === 0) setNavonaMessages([{ role: 'assistant', text: "Hi, I'm Navona, the Navon Technologies assistant. I'm here to answer your questions. How can I help you today?" }]); }}
                                                 style={{ flex: 1, padding: '0.45rem 0.4rem', borderRadius: '8px', cursor: 'pointer', fontWeight: 700, fontSize: '0.78rem',
                                                     border: '2px solid #D4AF37',
-                                                    background: navonaTab === key ? '#395479' : 'white',
-                                                    color: navonaTab === key ? 'white' : '#395479' }}>{label}</button>
+                                                    background: (navonaTab === key || (key === 'question' && !navonaPortalMode && navonaTab === 'match')) ? '#395479' : 'white',
+                                                    color: (navonaTab === key || (key === 'question' && !navonaPortalMode && navonaTab === 'match')) ? 'white' : '#395479' }}>{label}</button>
                                         ))}
                                     </div>
                                 )}
                                 {/* Body */}
                                 <div style={{ flex: 1, overflowY: 'auto', padding: '1rem', background: '#F9F9F9' }}>
-                                    {matchMode ? (
+                                    {jobsMode ? (
+                                        <>
+                                            <input value={jobQuery} onChange={(e) => setJobQuery(e.target.value)} placeholder="Search jobs, skills or certifications…"
+                                                style={{ width: '100%', boxSizing: 'border-box', border: '1px solid #CBD5E1', borderRadius: '10px', padding: '0.55rem 0.7rem', fontSize: '0.85rem', marginBottom: '0.75rem', outline: 'none' }} />
+                                            {jobResults.length === 0 && <div style={{ color: '#94A3B8', fontSize: '0.82rem', textAlign: 'center', padding: '1rem' }}>No open jobs match that search.</div>}
+                                            {jobResults.map((j, i) => (
+                                                <div key={i} style={{ background: 'white', border: '1px solid #E2E8F0', borderRadius: '8px', padding: '0.6rem 0.75rem', marginBottom: '0.5rem' }}>
+                                                    <strong style={{ color: '#1e293b', fontSize: '0.88rem' }}>{j.title}</strong>
+                                                    <div style={{ color: '#64748b', fontSize: '0.76rem' }}>{j.type}</div>
+                                                    <div style={{ color: '#475569', fontSize: '0.78rem', margin: '0.3rem 0' }}>{j.description}</div>
+                                                    <button onClick={() => { setCurrentPage('careers'); setNavonaOpen(false); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                                                        style={{ background: '#D4AF37', color: '#1e1b4b', border: 'none', borderRadius: '8px', padding: '0.35rem 0.8rem', fontWeight: 700, fontSize: '0.78rem', cursor: 'pointer' }}>View on Open Jobs</button>
+                                                </div>
+                                            ))}
+                                        </>
+                                    ) : matchMode ? (
                                         <>
                                             <p style={{ color: '#395479', fontSize: '0.85rem', margin: '0 0 0.75rem', lineHeight: 1.5 }}>
                                                 Paste a job description or list the requirements, certifications, and skills you're looking for. I'll search the <strong>employee directory</strong> and <strong>resumes on file</strong> and list the best matches separately.
@@ -21022,7 +21044,7 @@ Please review and approve this request.
                                 </div>
 
                                 {/* Input */}
-                                <div style={{ borderTop: '1px solid #E2E8F0', padding: '0.6rem', background: 'white' }}>
+                                {!jobsMode && <div style={{ borderTop: '1px solid #E2E8F0', padding: '0.6rem', background: 'white' }}>
                                     <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'flex-end' }}>
                                         <textarea
                                             value={navonaInput}
@@ -21039,7 +21061,7 @@ Please review and approve this request.
                                             {matchMode ? 'Find' : 'Send'}
                                         </button>
                                     </div>
-                                </div>
+                                </div>}
                             </div>
                             </>
                         )}
