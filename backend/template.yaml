@@ -810,6 +810,11 @@ Resources:
       UserPoolName: !Sub "${AWS::StackName}-users"
       AutoVerifiedAttributes:
         - email
+      # Send verification and reset-password codes from our verified SES domain instead of Cognito's shared sender (which often lands in spam).
+      EmailConfiguration:
+        EmailSendingAccount: DEVELOPER
+        SourceArn: !Sub "arn:aws:ses:${AWS::Region}:${AWS::AccountId}:identity/navontech.com"
+        From: "Navon Technologies <noreply@navontech.com>"
       UsernameAttributes:
         - email
       Policies:
