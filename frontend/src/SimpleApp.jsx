@@ -1245,6 +1245,10 @@ function SimpleApp({ authenticatedUser, authenticatedUserRole, onSignOut }) {
                 department: profile.department || '',
                 emergencyContact: profile.emergencyContact || '',
                 emergencyPhone: profile.emergencyPhone || '',
+                emergencyRelationship: profile.emergencyRelationship || '',
+                city: profile.city || '',
+                state: profile.state || '',
+                zip: profile.zip || '',
                 profilePicture: profile.profilePicture || '',
                 salary: profile.salary || '',
                 startDate: profile.startDate || '',
@@ -9155,6 +9159,10 @@ loadBalancer.distribute(traffic);`}
                                     location: profileData.location || '',
                                     emergencyContact: profileData.emergencyContact || '',
                                     emergencyPhone: profileData.emergencyPhone || '',
+                                    emergencyRelationship: profileData.emergencyRelationship || '',
+                                    city: profileData.city || '',
+                                    state: profileData.state || '',
+                                    zip: profileData.zip || '',
                                     personalEmail: profileData.personalEmail || '',
                                     preferredName: profileData.preferredName || '',
                                     address: profileData.address || '',
@@ -9641,6 +9649,52 @@ loadBalancer.distribute(traffic);`}
                                         />
                                     </div>
 
+                                    {/* City / State / ZIP */}
+                                    <div style={{ gridColumn: '1 / -1', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '1.25rem' }}>
+                                        <div>
+                                        <label style={{ display: 'block', marginBottom: '0.5rem', color: '#334155', fontWeight: '600', fontSize: '0.9rem' }}>City</label>
+                                        <input
+                                            type="text"
+                                            name="city"
+                                            value={profileData.city || ''}
+                                            onChange={(e) => setProfileData(prev => ({ ...prev, city: e.target.value }))}
+                                            placeholder="City"
+                                            
+                                            style={{ width: '100%', padding: '0.75rem', border: '2px solid #e2e8f0', borderRadius: '8px', fontSize: '1rem', outline: 'none' }}
+                                            onFocus={(e) => e.target.style.borderColor = '#1e3a8a'}
+                                            onBlur={(e) => e.target.style.borderColor = '#e2e8f0'}
+                                        />
+                                    </div>
+                                        <div>
+                                        <label style={{ display: 'block', marginBottom: '0.5rem', color: '#334155', fontWeight: '600', fontSize: '0.9rem' }}>State</label>
+                                        <input
+                                            type="text"
+                                            name="state"
+                                            value={profileData.state || ''}
+                                            onChange={(e) => setProfileData(prev => ({ ...prev, state: e.target.value }))}
+                                            placeholder="State"
+                                            maxLength={30}
+                                            style={{ width: '100%', padding: '0.75rem', border: '2px solid #e2e8f0', borderRadius: '8px', fontSize: '1rem', outline: 'none' }}
+                                            onFocus={(e) => e.target.style.borderColor = '#1e3a8a'}
+                                            onBlur={(e) => e.target.style.borderColor = '#e2e8f0'}
+                                        />
+                                    </div>
+                                        <div>
+                                        <label style={{ display: 'block', marginBottom: '0.5rem', color: '#334155', fontWeight: '600', fontSize: '0.9rem' }}>ZIP code</label>
+                                        <input
+                                            type="text"
+                                            name="zip"
+                                            value={profileData.zip || ''}
+                                            onChange={(e) => setProfileData(prev => ({ ...prev, zip: e.target.value }))}
+                                            placeholder="ZIP code"
+                                            maxLength={10}
+                                            style={{ width: '100%', padding: '0.75rem', border: '2px solid #e2e8f0', borderRadius: '8px', fontSize: '1rem', outline: 'none' }}
+                                            onFocus={(e) => e.target.style.borderColor = '#1e3a8a'}
+                                            onBlur={(e) => e.target.style.borderColor = '#e2e8f0'}
+                                        />
+                                    </div>
+                                    </div>
+
                                     {/* Date of Birth */}
                                     <div>
                                         <label style={{
@@ -9787,6 +9841,21 @@ loadBalancer.distribute(traffic);`}
                                         />
                                     </div>
 
+                                    {/* Emergency contact relationship */}
+                                    <div>
+                                        <label style={{ display: 'block', marginBottom: '0.5rem', color: '#334155', fontWeight: '600', fontSize: '0.9rem' }}>Relationship</label>
+                                        <input
+                                            type="text"
+                                            name="emergencyRelationship"
+                                            value={profileData.emergencyRelationship || ''}
+                                            onChange={(e) => setProfileData(prev => ({ ...prev, emergencyRelationship: e.target.value }))}
+                                            placeholder="e.g. Spouse, Parent"
+                                            maxLength={50}
+                                            style={{ width: '100%', padding: '0.75rem', border: '2px solid #e2e8f0', borderRadius: '8px', fontSize: '1rem', outline: 'none' }}
+                                            onFocus={(e) => e.target.style.borderColor = '#1e3a8a'}
+                                            onBlur={(e) => e.target.style.borderColor = '#e2e8f0'}
+                                        />
+                                    </div>
                                     {/* Emergency Phone */}
                                     <div>
                                         <label style={{
@@ -13112,6 +13181,10 @@ loadBalancer.distribute(traffic);`}
                                             location: selectedEmployee.location || '',
                                             emergencyContact: selectedEmployee.emergencyContact || '',
                                             emergencyPhone: selectedEmployee.emergencyPhone || '',
+                                            emergencyRelationship: selectedEmployee.emergencyRelationship || '',
+                                            city: selectedEmployee.city || '',
+                                            state: selectedEmployee.state || '',
+                                            zip: selectedEmployee.zip || '',
                                             profilePicture: selectedEmployee.profilePicture || '',
                                             salary: selectedEmployee.salary || '',
                                             startDate: selectedEmployee.startDate || '',
