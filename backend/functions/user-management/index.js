@@ -1,4 +1,4 @@
-const { CognitoIdentityProviderClient, ListUsersCommand, AdminGetUserCommand, AdminListGroupsForUserCommand, AdminAddUserToGroupCommand, AdminRemoveUserFromGroupCommand, AdminUpdateUserAttributesCommand, AdminDeleteUserCommand, AdminResetUserPasswordCommand, AdminSetUserPasswordCommand } = require('@aws-sdk/client-cognito-identity-provider');
+const { CognitoIdentityProviderClient, AdminCreateUserCommand, ListUsersCommand, AdminGetUserCommand, AdminListGroupsForUserCommand, AdminAddUserToGroupCommand, AdminRemoveUserFromGroupCommand, AdminUpdateUserAttributesCommand, AdminDeleteUserCommand, AdminResetUserPasswordCommand, AdminSetUserPasswordCommand } = require('@aws-sdk/client-cognito-identity-provider');
 const { SESClient, SendEmailCommand } = require('@aws-sdk/client-ses');
 const { DynamoDBClient } = require('@aws-sdk/client-dynamodb');
 const { DynamoDBDocumentClient, PutCommand, GetCommand } = require('@aws-sdk/lib-dynamodb');
@@ -530,16 +530,55 @@ async function deleteUser(username, requesterRole) {
 
 async function inviteUser(username, data, requesterRole) {
     try {
-        if (!['superadmin', 'security', 'hr'].includes(requesterRole)) {
+        // Admin may only create/invite brand-new employee-role accounts (checked below).
+        if (!['superadmin', 'security', 'hr', 'admin'].includes(requesterRole)) {
             return {
                 statusCode: 403,
                 headers: CORS_HEADERS,
-                body: JSON.stringify({ error: 'Only SuperAdmin, Security, and HR can send invitations' })
+                body: JSON.stringify({ error: 'Only SuperAdmin, Security, HR and Admin can send invitations' })
             };
         }
 
-        const userDetails = await getUserDetails(username);
-        
+        let userDetails;
+        try {
+            userDetails = await getUserDetails(username);
+            if (requesterRole === 'admin' && userDetails.role && userDetails.role !== 'employee') {
+                return { statusCode: 403, headers: CORS_HEADERS, body: JSON.stringify({ error: 'Admins can only invite employee accounts.' }) };
+            }
+        } catch (err) {
+            // New person with no account yet: create it (only when the portal's Create User button asks for it).
+            if (err.name !== 'UserNotFoundException' || !data.createIfMissing) throw err;
+            const email = String(username).trim().toLowerCase();
+            if (!/^[^\s@]+@navontech\.com$/.test(email)) {
+                return { statusCode: 400, headers: CORS_HEADERS, body: JSON.stringify({ error: 'Only @navontech.com email addresses are allowed.' }) };
+            }
+            const role = String(data.newRole || 'employee').toLowerCase();
+            const roleGroups = { employee: null, admin: 'Admin', hr: 'HR', security: 'security' };
+            if (!(role in roleGroups)) {
+                return { statusCode: 400, headers: CORS_HEADERS, body: JSON.stringify({ error: 'Role must be employee, admin, hr or security.' }) };
+            }
+            // Role matrix: HR can add employees; only Security and SuperAdmin can create Admin/HR/Security accounts.
+            if (role !== 'employee' && !['superadmin', 'security'].includes(requesterRole)) {
+                return { statusCode: 403, headers: CORS_HEADERS, body: JSON.stringify({ error: 'Only Security and SuperAdmin can create Admin, HR or Security accounts.' }) };
+            }
+            const name = String(data.name || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 100);
+            await cognitoClient.send(new AdminCreateUserCommand({
+                UserPoolId: USER_POOL_ID,
+                Username: email,
+                MessageAction: 'SUPPRESS', // we send our own invitation email with the temporary password
+                UserAttributes: [
+                    { Name: 'email', Value: email },
+                    { Name: 'email_verified', Value: 'true' },
+                    ...(name ? [{ Name: 'name', Value: name }] : [])
+                ]
+            }));
+            for (const group of ['Navon_Employees', roleGroups[role]].filter(Boolean)) {
+                await cognitoClient.send(new AdminAddUserToGroupCommand({ UserPoolId: USER_POOL_ID, Username: email, GroupName: group }));
+            }
+            console.log(`Created new user ${email} with role ${role}`);
+            userDetails = await getUserDetails(email);
+            username = email;
+        }
         // Look up employee name for initials-based temp password
         const empEmail = userDetails.email || username;
         const employeeName = userDetails.attributes?.name || username.split('@')[0];

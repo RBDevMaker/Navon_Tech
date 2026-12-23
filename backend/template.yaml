@@ -265,6 +265,7 @@ Resources:
             - Effect: Allow
               Action:
                 - cognito-idp:ListUsers
+                - cognito-idp:AdminCreateUser
                 - cognito-idp:AdminGetUser
                 - cognito-idp:AdminListGroupsForUser
                 - cognito-idp:AdminAddUserToGroup

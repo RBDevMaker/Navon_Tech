@@ -7986,7 +7986,7 @@ loadBalancer.distribute(traffic);`}
                                                 const res = await fetch(`${apiUrl}/users/${email}`, {
                                                     method: 'POST',
                                                     headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-                                                    body: JSON.stringify({ action: 'invite', newRole: role, portalUrl: 'https://navontech.com/#login' })
+                                                    body: JSON.stringify({ action: 'invite', createIfMissing: true, name, newRole: role, portalUrl: 'https://navontech.com/#login' })
                                                 });
                                                 const data = await res.json();
                                                 if (res.ok) {

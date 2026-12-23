@@ -21,8 +21,8 @@ Delete ATS Cards,,,✓,✓,✓
 Export ATS (Excel/PDF/Word),,,✓,✓,✓
 View User Management,,✓,✓,✓,✓
 List/View Users,,✓,✓,✓,✓
-Create/Invite Users,,,✓,✓,✓
-Send Invitations,,,✓,✓,✓
+Create/Invite Users (Admin: employee role only),,✓,✓,✓,✓
+Send Invitations (Admin: employee role only),,✓,✓,✓,✓
 Reset Passwords,,,✓,✓,✓
 Delete Users,,,✓,✓,✓
 Assign Employee Role,,,✓,✓,✓
