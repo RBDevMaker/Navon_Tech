@@ -10077,7 +10077,7 @@ loadBalancer.distribute(traffic);`}
                                                     }}
                                                 >
                                                     <option value="">Select type</option>
-                                                    <option value="Employee">Employee</option>
+                                                    <option value="Employee">Full Time</option>
                                                     <option value="Contract">Contract</option>
                                                 </select>
                                             </div>
@@ -12298,7 +12298,7 @@ loadBalancer.distribute(traffic);`}
                                                     fontSize: '0.7rem',
                                                     fontWeight: '600'
                                                 }}>
-                                                    {profileData.employmentType || 'Employee'}
+                                                    {(profileData.employmentType || 'Employee') === 'Employee' ? 'Full Time' : (profileData.employmentType || 'Employee')}
                                                 </span>
                                                 <span style={{
                                                     background: profileData.billableStatus === 'Non-Billable' ? '#fee2e2' : '#dbeafe',
@@ -12614,7 +12614,7 @@ loadBalancer.distribute(traffic);`}
                                                     fontSize: '0.7rem',
                                                     fontWeight: '600'
                                                 }}>
-                                                    {member.employmentType || 'Employee'}
+                                                    {(member.employmentType || 'Employee') === 'Employee' ? 'Full Time' : (member.employmentType || 'Employee')}
                                                 </span>
                                                 <span style={{
                                                     background: member.billableStatus === 'Non-Billable' ? '#fee2e2' : '#dbeafe',
@@ -13024,7 +13024,7 @@ loadBalancer.distribute(traffic);`}
                                             background: selectedEmployee.employmentType === 'Contract' ? '#fef3c7' : '#dcfce7',
                                             color: selectedEmployee.employmentType === 'Contract' ? '#92400e' : '#166534',
                                             padding: '0.2rem 0.6rem', borderRadius: '12px', fontSize: '0.7rem', fontWeight: '600'
-                                        }}>{selectedEmployee.employmentType || 'Employee'}</span>
+                                        }}>{(selectedEmployee.employmentType || 'Employee') === 'Employee' ? 'Full Time' : (selectedEmployee.employmentType || 'Employee')}</span>
                                         <span style={{
                                             background: selectedEmployee.billableStatus === 'Non-Billable' ? '#fee2e2' : '#dbeafe',
                                             color: selectedEmployee.billableStatus === 'Non-Billable' ? '#991b1b' : '#1e40af',
