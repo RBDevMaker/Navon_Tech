@@ -252,7 +252,7 @@ function SimpleApp({ authenticatedUser, authenticatedUserRole, onSignOut }) {
     );
 
     // Regular employees get Navona in the portal too (General Question + Job Search)
-    const navonaEmployeeMode = !!loginEmail && !navonaPortalMode && userRole === 'employee';
+    const navonaEmployeeMode = !!loginEmail && !navonaPortalMode && ['employee', 'admin', 'hr'].includes(userRole);
     // Send a message/request to Navona (routes to portal matching or public chat)
     const sendToNavona = async () => {
         const text = navonaInput.trim();
