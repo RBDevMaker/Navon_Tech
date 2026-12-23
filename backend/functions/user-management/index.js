@@ -576,6 +576,22 @@ async function inviteUser(username, data, requesterRole) {
                 await cognitoClient.send(new AdminAddUserToGroupCommand({ UserPoolId: USER_POOL_ID, Username: email, GroupName: group }));
             }
             console.log(`Created new user ${email} with role ${role}`);
+            // Also create the directory profile (never overwrites an existing one). No salary; hidden from the directory until HR turns it on.
+            try {
+                const now = new Date().toISOString();
+                await docClient.send(new PutCommand({
+                    TableName: process.env.DYNAMODB_TABLE,
+                    Item: {
+                        PK: `EMPLOYEE#${email}`, SK: 'PROFILE', employeeId: email, email, name,
+                        employmentType: 'Employee', billableStatus: 'Billable',
+                        showInDirectory: false, showTitleInDirectory: false,
+                        createdAt: now, updatedAt: now, active: true
+                    },
+                    ConditionExpression: 'attribute_not_exists(PK)'
+                }));
+            } catch (profileErr) {
+                if (profileErr.name !== 'ConditionalCheckFailedException') console.error('Profile create failed (account was created):', profileErr.message);
+            }
             userDetails = await getUserDetails(email);
             username = email;
         }
