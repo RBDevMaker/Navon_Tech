@@ -269,6 +269,10 @@ async function createProfile(profileData) {
             // Personal information
             personalEmail: profileData.personalEmail || '',
             address: profileData.address || '',
+            city: profileData.city || '',
+            state: profileData.state || '',
+            zip: profileData.zip || '',
+            emergencyRelationship: profileData.emergencyRelationship || '',
             birthdate: profileData.birthdate || '',
             gender: profileData.gender || '',
             // Additional information
@@ -317,7 +321,7 @@ async function updateProfile(employeeId, profileData) {
             'emergencyContact', 'emergencyPhone', 'profilePicture', 'employeeGroup',
             'salary', 'startDate', 'manager',
             'employmentType', 'billableStatus', 'contractAssignment', 'contractName',
-            'personalEmail', 'address', 'birthdate', 'gender',
+            'personalEmail', 'address', 'city', 'state', 'zip', 'emergencyRelationship', 'birthdate', 'gender',
             'dietaryAllergy', 'shirtSize',
             'contractorType', 'taxClassification', 'entityType', 'singleMemberLLC',
             'llcOwnerName', 'businessLegalName', 'dbaName', 'usPersonOrCompany',
