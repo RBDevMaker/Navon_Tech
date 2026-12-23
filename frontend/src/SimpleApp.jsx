@@ -12171,7 +12171,7 @@ loadBalancer.distribute(traffic);`}
                                 }
                                 if (directoryFilter === 'all' && directorySearch.trim()) {
                                     const s = directorySearch.toLowerCase();
-                                    if (!((profileData.name||'').toLowerCase().includes(s)||(profileData.department||'').toLowerCase().includes(s)||(profileData.title||'').toLowerCase().includes(s)||(profileData.email||'').toLowerCase().includes(s)||(profileData.location||'').toLowerCase().includes(s))) return 0;
+                                    if (!((profileData.name||'').toLowerCase().includes(s)||(profileData.department||'').toLowerCase().includes(s)||(profileData.title||'').toLowerCase().includes(s)||(profileData.email||'').toLowerCase().includes(s)||(profileData.location||'').toLowerCase().includes(s)||(profileData.contractAssignment||'').toLowerCase().includes(s))) return 0;
                                 }
                                 return 1;
                             })() : 0;
@@ -12211,7 +12211,7 @@ loadBalancer.distribute(traffic);`}
                                     if (directoryFilter === 'department' || directoryFilter === 'prime') return (m[fieldMap[directoryFilter]] || '').split(',').map(d => d.trim().toLowerCase()).includes(s);
                                     return (m[fieldMap[directoryFilter]] || '').toLowerCase() === s;
                                 }
-                                return (m.name||'').toLowerCase().includes(s)||(m.department||'').toLowerCase().includes(s)||(m.title||'').toLowerCase().includes(s)||(m.email||'').toLowerCase().includes(s)||(m.location||'').toLowerCase().includes(s);
+                                return (m.name||'').toLowerCase().includes(s)||(m.department||'').toLowerCase().includes(s)||(m.title||'').toLowerCase().includes(s)||(m.email||'').toLowerCase().includes(s)||(m.location||'').toLowerCase().includes(s)||(m.contractAssignment||'').toLowerCase().includes(s);
                             }).length;
                             return (
                                 <p style={{ color: '#64748b', fontSize: '0.95rem', marginBottom: '1rem', fontWeight: '600' }}>
@@ -12310,7 +12310,8 @@ loadBalancer.distribute(traffic);`}
                                         (profileData.department || '').toLowerCase().includes(search) ||
                                         (profileData.title || '').toLowerCase().includes(search) ||
                                         (profileData.email || '').toLowerCase().includes(search) ||
-                                        (profileData.location || '').toLowerCase().includes(search);
+                                        (profileData.location || '').toLowerCase().includes(search) ||
+                                        (profileData.contractAssignment || '').toLowerCase().includes(search);
                                     if (!match) return false;
                                 }
                                 return true;
