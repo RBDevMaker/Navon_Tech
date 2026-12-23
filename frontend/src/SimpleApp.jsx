@@ -241,8 +241,8 @@ function SimpleApp({ authenticatedUser, authenticatedUserRole, onSignOut }) {
     // Security-level staff switch between 'match' (Candidate Match Assistant) and 'question' (general questions)
     const [navonaTab, setNavonaTab] = useState('match');
     const [jobQuery, setJobQuery] = useState('');
-    // Authorized-use notice shown before the sign-in form; remembered for this browser session
-    const [bannerAccepted, setBannerAccepted] = useState(() => { try { return sessionStorage.getItem('navonUseNoticeAccepted') === '1'; } catch (e) { return false; } });
+    // Authorized-use notice shown before the sign-in form; accepted once, asked again after a year (per browser)
+    const [bannerAccepted, setBannerAccepted] = useState(() => { try { const t = Number(localStorage.getItem('navonUseNoticeAcceptedAt')); return t > 0 && (Date.now() - t) < 365 * 24 * 60 * 60 * 1000; } catch (e) { return false; } });
     // Navona avatar image (drop her image at frontend/public/navona.png)
     const navonaAvatar = '/navona.png';
 
@@ -17944,7 +17944,7 @@ loadBalancer.distribute(traffic);`}
                                     </p>
                                     <div style={{ textAlign: 'right' }}>
                                         <button type="button"
-                                            onClick={() => { try { sessionStorage.setItem('navonUseNoticeAccepted', '1'); } catch (e) {} setBannerAccepted(true); }}
+                                            onClick={() => { try { localStorage.setItem('navonUseNoticeAcceptedAt', String(Date.now())); } catch (e) {} setBannerAccepted(true); }}
                                             style={{ background: 'white', border: '1px solid #bbb', borderRadius: '3px', padding: '0.4rem 1.1rem', fontSize: '1rem', cursor: 'pointer', color: '#111' }}>
                                             I agree
                                         </button>
