@@ -179,6 +179,8 @@ function SimpleApp({ authenticatedUser, authenticatedUserRole, onSignOut }) {
     const [resumeDocSort, setResumeDocSort] = useState('newest');
     const [referralSort, setReferralSort] = useState('hired-oldest');
 
+    // Authorized-use notice shown before the sign-in form
+    const [bannerAccepted, setBannerAccepted] = useState(() => { try { return sessionStorage.getItem('navonUseNoticeAccepted') === '1'; } catch (e) { return false; } });
     // Referral tracking - derived from ATS resumes with "Employee Referral" in notes
     const getReferralsFromATS = () => {
         const atsReferrals = resumes.filter(r => r.notes && r.notes.includes('Employee Referral')).map(r => {
@@ -17845,7 +17847,20 @@ loadBalancer.distribute(traffic);`}
                         {/* Login Form */}
                         <div style={{ padding: '1.5rem' }}>
                             {/* Already signed in — show Continue + Sign Out instead of the sign-in form */}
-                            {existingSessionEmail && !requiresNewPassword ? (
+                            {!bannerAccepted ? (
+                                <div style={{ background: '#f0f0f0', border: '1px solid #d9d9d9', borderRadius: '6px', padding: '1.1rem 1.25rem', color: '#1e293b', fontFamily: 'Calibri, Arial, sans-serif', fontSize: '0.92rem', lineHeight: 1.5 }}>
+                                    <p style={{ margin: '0 0 1rem', fontStyle: 'italic' }}>
+                                        This system is for authorized use by <strong>Navon Technologies employees only</strong>. Activity on this system may be monitored and recorded. By continuing, you acknowledge that you have no expectation of privacy and that unauthorized use may result in disciplinary action.
+                                    </p>
+                                    <div style={{ textAlign: 'right' }}>
+                                        <button type="button"
+                                            onClick={() => { try { sessionStorage.setItem('navonUseNoticeAccepted', '1'); } catch (e) {} setBannerAccepted(true); }}
+                                            style={{ background: 'white', border: '1px solid #bbb', borderRadius: '3px', padding: '0.4rem 1.1rem', fontSize: '1rem', cursor: 'pointer', color: '#111' }}>
+                                            I agree
+                                        </button>
+                                    </div>
+                                </div>
+                            ) : existingSessionEmail && !requiresNewPassword ? (
                                 <div style={{ textAlign: 'center' }}>
                                     <div style={{ background: 'rgba(212,175,55,0.15)', border: '1px solid rgba(212,175,55,0.5)', borderRadius: '8px', padding: '1.25rem', marginBottom: '1rem' }}>
                                         <p style={{ color: 'white', fontSize: '0.95rem', margin: '0 0 1rem' }}>
