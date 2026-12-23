@@ -8865,8 +8865,8 @@ loadBalancer.distribute(traffic);`}
                     minHeight: '100vh',
                     position: 'relative'
                 }}>
-                    {/* Toggle Button - Upper Right Corner */}
-                    {(userRole === 'admin' || userRole === 'hr' || userRole === 'security' || userRole === 'superadmin') && isAdminView && (
+                    {/* My Profile / Add Employee toggle: hidden on request (set to true to show again) */}
+                    {false && (userRole === 'admin' || userRole === 'hr' || userRole === 'security' || userRole === 'superadmin') && isAdminView && (
                         <div style={{
                             position: 'absolute',
                             top: '1rem',
