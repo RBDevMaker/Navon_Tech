@@ -20903,6 +20903,9 @@ Please review and approve this request.
 
                         {navonaOpen && (
                             <>
+                            {/* Gray out the site behind Navona; click it to close */}
+                            <div onClick={() => setNavonaOpen(false)} aria-hidden="true"
+                                style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(15,23,42,0.55)', zIndex: 0 }} />
                             <style>{`.navona-full-body { display: block; } @media (max-width: 700px) { .navona-full-body { display: none; } }`}</style>
                             {/* Full-body Navona standing to the left of the chat box, overlapping its left edge (decorative, click-through) */}
                             <img
