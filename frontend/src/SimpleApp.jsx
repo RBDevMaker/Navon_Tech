@@ -188,6 +188,8 @@ function SimpleApp({ authenticatedUser, authenticatedUserRole, onSignOut }) {
     // Portal matching results: { summary, employeeMatches, candidateMatches, followUp } | null
     const [navonaMatch, setNavonaMatch] = useState(null);
     const [navonaError, setNavonaError] = useState('');
+    // Security-level staff switch between 'match' (Candidate Match Assistant) and 'question' (general questions)
+    const [navonaTab, setNavonaTab] = useState('match');
     // Navona avatar image (drop her image at frontend/public/navona.png)
     const navonaAvatar = '/navona.png';
 
@@ -205,7 +207,7 @@ function SimpleApp({ authenticatedUser, authenticatedUserRole, onSignOut }) {
         setNavonaError('');
         const apiUrl = import.meta.env.VITE_API_BASE_URL || 'https://js6xgi3x7e.execute-api.us-east-1.amazonaws.com/dev/api';
 
-        if (navonaPortalMode) {
+        if (navonaPortalMode && navonaTab === 'match') {
             // Candidate/employee matching mode
             setNavonaLoading(true);
             setNavonaMatch(null);
@@ -20845,6 +20847,7 @@ Please review and approve this request.
                 const publicPages = ['home', 'about', 'capabilities', 'careers', 'contact', 'solutions', 'partners'];
                 const showPublic = !loginEmail && publicPages.includes(currentPage);
                 const showPortal = navonaPortalMode;
+                const matchMode = navonaPortalMode && navonaTab === 'match';
                 if (!showPublic && !showPortal) return null;
 
                 const NavonaAvatar = ({ size }) => (
@@ -20867,7 +20870,7 @@ Please review and approve this request.
                                     setNavonaOpen(true);
                                     setNavonaError('');
                                     // Seed a greeting for public mode
-                                    if (!navonaPortalMode && navonaMessages.length === 0) {
+                                    if (navonaMessages.length === 0) {
                                         setNavonaMessages([{ role: 'assistant', text: "Hi, I'm Navona, the Navon Technologies assistant. I'm here to answer your questions. How can I help you today?" }]);
                                     }
                                     // Ensure matching data is loaded in portal mode
@@ -20921,14 +20924,27 @@ Please review and approve this request.
                                     </span>
                                     <div style={{ flex: 1 }}>
                                         <div style={{ color: '#FFFFFF', fontWeight: 800, fontSize: '1.05rem', lineHeight: 1.1 }}>Navona</div>
-                                        <div style={{ color: '#CBD5E1', fontSize: '0.72rem' }}>{navonaPortalMode ? 'Candidate Match Assistant' : "I'm here to answer your questions"}</div>
+                                        <div style={{ color: '#CBD5E1', fontSize: '0.72rem' }}>{matchMode ? 'Candidate Match Assistant' : "I'm here to answer your questions"}</div>
                                     </div>
                                     <button onClick={() => setNavonaOpen(false)} aria-label="Close" style={{ background: 'transparent', border: 'none', color: '#CBD5E1', fontSize: '1.4rem', cursor: 'pointer', lineHeight: 1 }}>×</button>
                                 </div>
 
+                                {/* Mode buttons (Security-level staff) */}
+                                {navonaPortalMode && (
+                                    <div style={{ display: 'flex', gap: '0.5rem', padding: '0.6rem 0.75rem', background: '#F1F5F9', borderBottom: '1px solid #E2E8F0' }}>
+                                        {[['question', 'General Question'], ['match', 'Candidate Match Assistant']].map(([key, label]) => (
+                                            <button key={key} onClick={() => { setNavonaTab(key); setNavonaError('');
+                                                    if (key === 'question' && navonaMessages.length === 0) setNavonaMessages([{ role: 'assistant', text: "Hi, I'm Navona, the Navon Technologies assistant. I'm here to answer your questions. How can I help you today?" }]); }}
+                                                style={{ flex: 1, padding: '0.45rem 0.4rem', borderRadius: '8px', cursor: 'pointer', fontWeight: 700, fontSize: '0.78rem',
+                                                    border: '2px solid #D4AF37',
+                                                    background: navonaTab === key ? '#395479' : 'white',
+                                                    color: navonaTab === key ? 'white' : '#395479' }}>{label}</button>
+                                        ))}
+                                    </div>
+                                )}
                                 {/* Body */}
                                 <div style={{ flex: 1, overflowY: 'auto', padding: '1rem', background: '#F9F9F9' }}>
-                                    {navonaPortalMode ? (
+                                    {matchMode ? (
                                         <>
                                             <p style={{ color: '#395479', fontSize: '0.85rem', margin: '0 0 0.75rem', lineHeight: 1.5 }}>
                                                 Paste a job description or list the requirements, certifications, and skills you're looking for. I'll search the <strong>employee directory</strong> and <strong>resumes on file</strong> and list the best matches separately.
@@ -21012,15 +21028,15 @@ Please review and approve this request.
                                             value={navonaInput}
                                             onChange={(e) => setNavonaInput(e.target.value)}
                                             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendToNavona(); } }}
-                                            placeholder={navonaPortalMode ? 'Describe the role or requirements…' : 'Type your question…'}
-                                            rows={navonaPortalMode ? 2 : 1}
+                                            placeholder={matchMode ? 'Describe the role or requirements…' : 'Type your question…'}
+                                            rows={matchMode ? 2 : 1}
                                             style={{ flex: 1, resize: 'none', border: '1px solid #CBD5E1', borderRadius: '10px', padding: '0.55rem 0.7rem', fontSize: '0.85rem', fontFamily: 'inherit', outline: 'none', color: '#1e293b' }}
                                         />
                                         <button
                                             onClick={sendToNavona}
                                             disabled={navonaLoading || !navonaInput.trim()}
                                             style={{ background: navonaLoading || !navonaInput.trim() ? '#94A3B8' : '#D4AF37', color: '#1e1b4b', border: 'none', borderRadius: '10px', padding: '0.55rem 0.9rem', fontWeight: 800, fontSize: '0.85rem', cursor: navonaLoading || !navonaInput.trim() ? 'default' : 'pointer' }}>
-                                            {navonaPortalMode ? 'Find' : 'Send'}
+                                            {matchMode ? 'Find' : 'Send'}
                                         </button>
                                     </div>
                                 </div>
