@@ -103,6 +103,7 @@ export const TIERS = [
     { tier: 5, label: 'Tier 5', range: '10+ years' }
 ];
 const DEFAULT_TIER = { Men: 1, Women: 1, Hats: 2, Office: 3, Misc: 3 };
+const TIER_COLORS = ['#0ea5e9', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6']; // same colors as the email
 // Hats and Caps are always Tier 2; Office Supplies and Miscellaneous are always Tier 3. Unisex and Women's items use the tier set on the item (default Tier 1).
 const FIXED_TIER = { Hats: 2, Office: 3, Misc: 3 };
 const tierOfItem = (item) => { const fixed = FIXED_TIER[catOf(item)]; if (fixed) return fixed; const t = parseInt(item?.tier, 10); return t >= 1 && t <= 5 ? t : 1; };
@@ -225,7 +226,19 @@ export function MerchOrderPage() {
                             {me
                                 ? <><strong>You're {TIERS[myTier - 1].label}</strong> ({TIERS[myTier - 1].range} with Navon). Items above your tier are grayed out.</>
                                 : <><strong>Tier 1 items are shown.</strong> {meError ? meError : 'Open the personal link from your Team Gear email to see the items for your tier.'}</>}
-                            <div style={{ fontSize: '0.8rem', color: '#64748b', marginTop: '0.35rem' }}>{TIERS.map(t => `${t.label}: ${t.range}`).join(' • ')}. Each tier also gets everything in the tiers below it.</div>
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(100px, 1fr))', gap: '0.5rem', marginTop: '0.75rem' }}>
+                                {TIERS.map(t => {
+                                    const mine = me && t.tier === myTier;
+                                    return (
+                                        <div key={t.tier} style={{ background: TIER_COLORS[t.tier - 1], color: 'white', borderRadius: '8px', padding: '0.55rem 0.4rem', textAlign: 'center', border: mine ? '3px solid #0f172a' : '3px solid transparent', boxShadow: mine ? '0 4px 12px rgba(15,23,42,0.3)' : 'none' }}>
+                                            <div style={{ fontWeight: 800, fontSize: '1.05rem' }}>{t.label}</div>
+                                            <div style={{ fontSize: '0.85rem' }}>{t.range}</div>
+                                            {mine && <div style={{ fontSize: '0.75rem', fontWeight: 700, marginTop: '0.2rem' }}>★ You</div>}
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                            <div style={{ fontSize: '0.85rem', color: '#475569', marginTop: '0.5rem', textAlign: 'center' }}>Each tier also gets everything in the tiers below it.</div>
                         </div>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem' }}>
                             <div><label style={labelStyle}>First name *</label><input style={{ ...inputStyle, ...(me ? { background: '#f1f5f9' } : {}) }} value={firstName} readOnly={!!me} onChange={e => setFirstName(e.target.value)} autoComplete="given-name" /></div>
