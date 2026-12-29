@@ -181,6 +181,12 @@ function SimpleApp({ authenticatedUser, authenticatedUserRole, onSignOut }) {
 
     // Authorized-use notice shown before the sign-in form; accepted once, asked again after a year (per browser)
     const [bannerAccepted, setBannerAccepted] = useState(() => { try { const t = Number(localStorage.getItem('navonUseNoticeAcceptedAt')); return t > 0 && (Date.now() - t) < 365 * 24 * 60 * 60 * 1000; } catch (e) { return false; } });
+    // Clickable breadcrumb step
+    const crumb = (label, page) => (
+        <span role="link" tabIndex={0} onClick={() => { setCurrentPage(page); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+            onKeyDown={(e) => { if (e.key === 'Enter') { setCurrentPage(page); window.scrollTo({ top: 0, behavior: 'smooth' }); } }}
+            style={{ cursor: 'pointer', color: '#1e40af', textDecoration: 'underline' }}>{label}</span>
+    );
     // Archive Users counts: portal logins plus directory profiles that have no login
     const archiveLoginUsers = (users || []).filter(u => u.status === 'CONFIRMED' || u.status === 'FORCE_CHANGE_PASSWORD');
     const archiveLoginEmails = new Set((users || []).map(u => (u.email || '').toLowerCase()));
@@ -11129,7 +11135,7 @@ loadBalancer.distribute(traffic);`}
                             fontSize: '0.9rem',
                             color: '#475569'
                         }}>
-                            🏠 Home → 🔐 Secure Employee Portal → 📁 Document Management → <strong style={{ color: '#1e3a8a' }}>📋 HR Documents</strong>
+                            {crumb('🏠 Home', 'home')} → {crumb('🔐 Secure Employee Portal', 'secureportal')} → {crumb('📁 Document Management', 'documentmanagement')} → <strong style={{ color: '#1e3a8a' }}>📋 HR Documents</strong>
                         </div>
                         
                         <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
@@ -13847,7 +13853,7 @@ loadBalancer.distribute(traffic);`}
                             fontSize: '0.9rem',
                             color: '#475569'
                         }}>
-                            🏠 Home → 🔐 Secure Employee Portal → 📁 Document Management → <strong style={{ color: '#1e3a8a' }}>🛡️ Compliance & Security</strong>
+                            {crumb('🏠 Home', 'home')} → {crumb('🔐 Secure Employee Portal', 'secureportal')} → {crumb('📁 Document Management', 'documentmanagement')} → <strong style={{ color: '#1e3a8a' }}>🛡️ Compliance & Security</strong>
                         </div>
                         <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
                             <h2 style={{ fontSize: '3rem', marginBottom: '1rem', color: '#1e3a8a', fontWeight: '800' }}>
@@ -14178,7 +14184,7 @@ loadBalancer.distribute(traffic);`}
                             fontSize: '0.9rem',
                             color: '#475569'
                         }}>
-                            🏠 Home → 🔐 Secure Employee Portal → 📁 Document Management → <strong style={{ color: '#1e3a8a' }}>🗂️ Shared Resources</strong>
+                            {crumb('🏠 Home', 'home')} → {crumb('🔐 Secure Employee Portal', 'secureportal')} → {crumb('📁 Document Management', 'documentmanagement')} → <strong style={{ color: '#1e3a8a' }}>🗂️ Shared Resources</strong>
                         </div>
                         <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
                             <h2 style={{ fontSize: '3rem', marginBottom: '1rem', color: '#1e3a8a', fontWeight: '800' }}>
@@ -14281,7 +14287,7 @@ loadBalancer.distribute(traffic);`}
                 <section style={{ padding: '4rem 2rem', background: '#f1f5f9', minHeight: '100vh' }}>
                     <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
                         <div style={{ background: 'linear-gradient(135deg, #fef2f2 0%, #fecaca 100%)', padding: '1rem', borderRadius: '8px', marginBottom: '2rem', fontSize: '0.9rem', color: '#991b1b' }}>
-                            🏠 Home → 🔐 Secure Employee Portal → 📁 Document Management → <strong>🔐 HR Confidential</strong>
+                            {crumb('🏠 Home', 'home')} → {crumb('🔐 Secure Employee Portal', 'secureportal')} → {crumb('📁 Document Management', 'documentmanagement')} → <strong>🔐 HR Confidential</strong>
                         </div>
                         <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
                             <h2 style={{ fontSize: '3rem', marginBottom: '0.5rem', color: '#dc2626', fontWeight: '800' }}>🔐 HR Confidential</h2>
@@ -14379,7 +14385,7 @@ loadBalancer.distribute(traffic);`}
                     <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '4rem 2rem' }}>
                         {/* Breadcrumb */}
                         <div style={{ background: 'rgba(255,255,255,0.05)', padding: '1rem', borderRadius: '8px', marginBottom: '2rem', fontSize: '0.9rem', color: '#94a3b8' }}>
-                            🏠 Home → 🔐 Secure Employee Portal → <strong style={{ color: '#10b981' }}>🚪 Onboarding & HR Help</strong>
+                            {crumb('🏠 Home', 'home')} → {crumb('🔐 Secure Employee Portal', 'secureportal')} → <strong style={{ color: '#10b981' }}>🚪 Onboarding & HR Help</strong>
                         </div>
                         
                         <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
@@ -14438,7 +14444,7 @@ loadBalancer.distribute(traffic);`}
                 <section style={{ padding: '4rem 2rem', background: '#f1f5f9', minHeight: '100vh' }}>
                     <div style={{ maxWidth: '900px', margin: '0 auto' }}>
                         <div style={{ background: 'linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%)', padding: '1rem', borderRadius: '8px', marginBottom: '2rem', fontSize: '0.9rem', color: '#475569' }}>
-                            🏠 Home → 🔐 Secure Employee Portal → 📁 Document Management → <strong style={{ color: '#1e3a8a' }}>📝 Cleared Candidate Summary</strong>
+                            {crumb('🏠 Home', 'home')} → {crumb('🔐 Secure Employee Portal', 'secureportal')} → {crumb('📁 Document Management', 'documentmanagement')} → <strong style={{ color: '#1e3a8a' }}>📝 Cleared Candidate Summary</strong>
                         </div>
                         <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
                             <h2 style={{ fontSize: '2.5rem', marginBottom: '0.5rem', color: '#1e3a8a', fontWeight: '800' }}>📝 Cleared Candidate Summary</h2>
@@ -14948,7 +14954,7 @@ loadBalancer.distribute(traffic);`}
                             background: 'linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%)',
                             padding: '1rem', borderRadius: '8px', marginBottom: '2rem', fontSize: '0.9rem', color: '#475569'
                         }}>
-                            🏠 Home → 🔐 Secure Employee Portal → 📁 Document Management → <strong style={{ color: '#1e3a8a' }}>📄 Resumes</strong>
+                            {crumb('🏠 Home', 'home')} → {crumb('🔐 Secure Employee Portal', 'secureportal')} → {crumb('📁 Document Management', 'documentmanagement')} → <strong style={{ color: '#1e3a8a' }}>📄 Resumes</strong>
                         </div>
                         <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
                             <h2 style={{ fontSize: '3rem', marginBottom: '1rem', color: '#1e3a8a', fontWeight: '800' }}>📄 Resumes</h2>
@@ -16657,7 +16663,7 @@ loadBalancer.distribute(traffic);`}
                             background: 'linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%)',
                             padding: '1rem', borderRadius: '8px', marginBottom: '2rem', fontSize: '0.9rem', color: '#475569'
                         }}>
-                            🏠 Home → 🔐 Secure Employee Portal → 🤝 Employee Referrals → <strong style={{ color: '#1e3a8a' }}>📊 Track Referral Status</strong>
+                            {crumb('🏠 Home', 'home')} → {crumb('🔐 Secure Employee Portal', 'secureportal')} → {crumb('🤝 Employee Referrals', 'referrals')} → <strong style={{ color: '#1e3a8a' }}>📊 Track Referral Status</strong>
                         </div>
                         <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
                             <h2 style={{ fontSize: '3rem', marginBottom: '1rem', color: '#1e3a8a', fontWeight: '800' }}>📊 Referral Tracking</h2>
@@ -16850,7 +16856,7 @@ loadBalancer.distribute(traffic);`}
                             background: 'linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%)',
                             padding: '1rem', borderRadius: '8px', marginBottom: '2rem', fontSize: '0.9rem', color: '#475569'
                         }}>
-                            🏠 Home → 🔐 Secure Employee Portal → 🤝 Employee Referrals → <strong style={{ color: '#1e3a8a' }}>🔍 My Referral Status</strong>
+                            {crumb('🏠 Home', 'home')} → {crumb('🔐 Secure Employee Portal', 'secureportal')} → {crumb('🤝 Employee Referrals', 'referrals')} → <strong style={{ color: '#1e3a8a' }}>🔍 My Referral Status</strong>
                         </div>
                         <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
                             <h2 style={{ fontSize: '3rem', marginBottom: '1rem', color: '#1e3a8a', fontWeight: '800' }}>🔍 My Referral Status</h2>

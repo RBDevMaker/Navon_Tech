@@ -131,7 +131,7 @@ export function MerchOrderPage() {
         if (!first) return setError('Please enter your first name.');
         if (!last) return setError('Please enter your full last name.');
         const cleanName = `${first} ${last}`;
-        if (!gender) return setError("Please choose Men's or Women's sizing.");
+        if (!gender) return setError("Please choose Unisex or Women's sizing.");
         const lines = [];
         for (const item of items) {
             const p = picks[item.id];
@@ -161,7 +161,7 @@ export function MerchOrderPage() {
                 <section style={{ padding: '3rem 2rem', background: '#f1f5f9' }}>
                     <div style={{ maxWidth: '700px', margin: '0 auto', background: 'white', border: `2px solid ${gold}`, borderRadius: '12px', padding: '2rem', lineHeight: 1.7, color: '#1e293b' }}>
                         <p style={{ fontSize: '1.2rem', fontWeight: 700, margin: '0 0 0.75rem' }}>Thanks, {done.name.split(' ')[0]}!</p>
-                        <p style={{ margin: '0 0 1rem' }}>Here is what you chose ({done.gender === 'Women' ? "Women's" : "Men's"} sizing):</p>
+                        <p style={{ margin: '0 0 1rem' }}>Here is what you chose ({done.gender === 'Women' ? "Women's" : "Unisex"} sizing):</p>
                         <ul style={{ margin: '0 0 1.25rem', paddingLeft: '1.25rem' }}>
                             {done.lines.map((l, i) => <li key={i}>{l.qty} × {l.item} — {l.color}, {l.size}</li>)}
                         </ul>
@@ -187,7 +187,7 @@ export function MerchOrderPage() {
                                 <label style={labelStyle}>Sizing *</label>
                                 <select style={inputStyle} value={gender} onChange={e => { setGender(e.target.value); setPicks(p => Object.fromEntries(Object.entries(p).map(([k, v]) => [k, { ...v, size: '' }]))); }}>
                                     <option value="">Select…</option>
-                                    <option value="Men">Men's sizes</option>
+                                    <option value="Men">Unisex sizes</option>
                                     <option value="Women">Women's sizes</option>
                                 </select>
                             </div>
@@ -308,7 +308,8 @@ export function MerchAdminPage({ onBack }) {
             const cur = map.get(k) || { item: r.item, color: r.color, gender: r.gender, size: r.size, qty: 0 };
             cur.qty += r.qty; map.set(k, cur);
         });
-        return [...map.values()].sort((a, b) => a.item.localeCompare(b.item) || a.color.localeCompare(b.color) || a.gender.localeCompare(b.gender) || sizeRank(a.size) - sizeRank(b.size));
+        // Unisex (stored as 'Men') first, then Women's; inside each: item, color, size
+        return [...map.values()].sort((a, b) => a.gender.localeCompare(b.gender) || a.item.localeCompare(b.item) || a.color.localeCompare(b.color) || sizeRank(a.size) - sizeRank(b.size));
     }, [shown]);
 
     const totalQty = shown.reduce((n, r) => n + r.qty, 0);
@@ -317,12 +318,12 @@ export function MerchAdminPage({ onBack }) {
 
     const exportExcel = () => {
         const wb = XLSX.utils.book_new();
-        const detail = shown.map(r => ({ Name: r.name, Gender: r.gender === 'Women' ? "Women's" : "Men's", Item: r.item, Size: r.size, Color: r.color, Qty: r.qty, 'Date Submitted': r.date }));
+        const detail = shown.map(r => ({ Name: r.name, Gender: r.gender === 'Women' ? "Women's" : "Unisex", Item: r.item, Size: r.size, Color: r.color, Qty: r.qty, 'Date Submitted': r.date }));
         const ws1 = XLSX.utils.json_to_sheet(detail);
         ws1['!cols'] = [{ wch: 26 }, { wch: 10 }, { wch: 22 }, { wch: 10 }, { wch: 14 }, { wch: 6 }, { wch: 14 }];
         ws1['!autofilter'] = { ref: ws1['!ref'] };
         XLSX.utils.book_append_sheet(wb, ws1, 'Orders');
-        const tot = totals.map(t => ({ Item: t.item, Color: t.color, Gender: t.gender === 'Women' ? "Women's" : "Men's", Size: t.size, 'Total Qty': t.qty }));
+        const tot = totals.map(t => ({ Item: t.item, Color: t.color, Gender: t.gender === 'Women' ? "Women's" : "Unisex", Size: t.size, 'Total Qty': t.qty }));
         tot.push({ Item: 'TOTAL', Color: '', Gender: '', Size: '', 'Total Qty': totalQty });
         const ws2 = XLSX.utils.json_to_sheet(tot);
         ws2['!cols'] = [{ wch: 22 }, { wch: 14 }, { wch: 10 }, { wch: 10 }, { wch: 10 }];
@@ -334,7 +335,7 @@ export function MerchAdminPage({ onBack }) {
     const printPdf = () => {
         const w = window.open('', '_blank');
         if (!w) { setMsg('Your browser blocked the print window. Allow pop-ups for this site and try again.'); return; }
-        const g = (v) => v === 'Women' ? "Women's" : "Men's";
+        const g = (v) => v === 'Women' ? "Women's" : "Unisex";
         const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Navon Team Gear Orders</title>
 <style>@page{size:landscape;margin:12mm}body{font-family:Arial,sans-serif;color:#0f172a;font-size:12px}h1{margin:0 0 4px;font-size:20px;color:#1e3a8a}h2{font-size:15px;margin:18px 0 6px;color:#1e3a8a}p{margin:0 0 8px;color:#475569}
 table{border-collapse:collapse;width:100%;margin-bottom:10px}th,td{border:1px solid #cbd5e1;padding:5px 8px;text-align:left}th{background:#e2e8f0}tr:nth-child(even) td{background:#f8fafc}.r{text-align:right}.tot td{font-weight:700;background:#fef3c7}.pb{page-break-before:always}</style></head><body>
@@ -401,7 +402,7 @@ ${shown.map(r => `<tr><td>${esc(r.name)}</td><td>${g(r.gender)}</td><td>${esc(r.
     const filterSelect = (key, label) => (
         <select value={filters[key]} onChange={e => setFilters(f => ({ ...f, [key]: e.target.value }))} style={{ ...inputStyle, width: 'auto', padding: '0.5rem', fontSize: '0.9rem' }}>
             <option value="">{label}: All</option>
-            {options(key).map(o => <option key={o} value={o}>{key === 'gender' ? (o === 'Women' ? "Women's" : "Men's") : o}</option>)}
+            {options(key).map(o => <option key={o} value={o}>{key === 'gender' ? (o === 'Women' ? "Women's" : "Unisex") : o}</option>)}
         </select>
     );
     const tabBtn = (id, label) => (
@@ -475,7 +476,7 @@ ${shown.map(r => `<tr><td>${esc(r.name)}</td><td>${g(r.gender)}</td><td>${esc(r.
                                             <tbody>
                                                 {shown.map((r, i) => (
                                                     <tr key={i}>
-                                                        <td style={td}>{r.name}</td><td style={td}>{r.gender === 'Women' ? "Women's" : "Men's"}</td><td style={td}>{r.item}</td>
+                                                        <td style={td}>{r.name}</td><td style={td}>{r.gender === 'Women' ? "Women's" : "Unisex"}</td><td style={td}>{r.item}</td>
                                                         <td style={td}>{r.size}</td><td style={td}>{r.color}</td><td style={{ ...td, textAlign: 'right' }}>{r.qty}</td><td style={td}>{r.date}</td>
                                                         <td style={{ ...td, textAlign: 'right' }}><button onClick={() => removeOrder(r.id, r.name)} title="Delete this person's choices" style={{ background: 'transparent', border: 'none', color: '#dc2626', cursor: 'pointer', fontSize: '0.8rem' }}>Delete</button></td>
                                                     </tr>
@@ -488,7 +489,7 @@ ${shown.map(r => `<tr><td>${esc(r.name)}</td><td>${g(r.gender)}</td><td>${esc(r.
                                         <table style={{ width: '100%', maxWidth: '640px', borderCollapse: 'collapse' }}>
                                             <thead><tr>{['Item', 'Color', 'Gender', 'Size', 'Qty'].map(h => <th key={h} style={{ textAlign: h === 'Qty' ? 'right' : 'left', padding: '0.6rem 0.9rem', background: '#e2e8f0', fontSize: '0.85rem' }}>{h}</th>)}</tr></thead>
                                             <tbody>
-                                                {totals.map((t, i) => <tr key={i}><td style={td}>{t.item}</td><td style={td}>{t.color}</td><td style={td}>{t.gender === 'Women' ? "Women's" : "Men's"}</td><td style={td}>{t.size}</td><td style={{ ...td, textAlign: 'right', fontWeight: 700 }}>{t.qty}</td></tr>)}
+                                                {totals.map((t, i) => <tr key={i}><td style={td}>{t.item}</td><td style={td}>{t.color}</td><td style={td}>{t.gender === 'Women' ? "Women's" : "Unisex"}</td><td style={td}>{t.size}</td><td style={{ ...td, textAlign: 'right', fontWeight: 700 }}>{t.qty}</td></tr>)}
                                                 <tr><td colSpan={4} style={{ ...td, fontWeight: 800, background: '#fef3c7' }}>TOTAL</td><td style={{ ...td, textAlign: 'right', fontWeight: 800, background: '#fef3c7' }}>{totalQty}</td></tr>
                                             </tbody>
                                         </table>
