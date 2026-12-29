@@ -70,10 +70,13 @@ async function personFromToken(token) {
     const parts = name.split(/\s+/);
     return { email: link.email, name, firstName: parts[0] || '', lastName: parts.slice(1).join(' '), ...tierFromStart(prof.startDate) };
 }
-async function newLink(email, name) {
+// Links point to the site the email was sent from, but only to our own sites.
+const SITES = ['https://navontech.com', 'https://www.navontech.com', 'https://sandbox.do40ee6734ich.amplifyapp.com', 'https://main.do40ee6734ich.amplifyapp.com'];
+const siteFrom = (v) => SITES.includes(String(v || '').replace(/\/+$/, '')) ? String(v).replace(/\/+$/, '') : SITES[0];
+async function newLink(email, name, site) {
     const token = crypto.randomBytes(24).toString('hex');
     await doc.send(new PutCommand({ TableName: TABLE, Item: { PK: 'LINK', SK: token, email, name, createdAt: new Date().toISOString() } }));
-    return `https://navontech.com/?gear=${token}#merch`;
+    return `${siteFrom(site)}/?gear=${token}#merch`;
 }
 const catOf = (i) => (i && i.fit in FIT_SIZES) ? i.fit : (i && i.oneSize ? 'Hats' : 'Men');
 const DEFAULT_ITEMS = [
@@ -197,9 +200,9 @@ Questions? Contact merch@navontech.com.
 Navon Technologies`;
 }
 
-async function sendOne(to, name) {
+async function sendOne(to, name, site) {
     const first = String(name || '').split(' ')[0];
-    const url = await newLink(to, name);
+    const url = await newLink(to, name, site);
     await ses.send(new SendEmailCommand({
         Source: SENDER,
         Destination: { ToAddresses: [to] },
@@ -312,7 +315,7 @@ exports.handler = async (event) => {
             const body = JSON.parse(event.body || '{}');
             if (body.mode === 'test') {
                 if (!staff.email) return reply(400, { error: 'Your account has no email address.' });
-                await sendOne(staff.email, 'there');
+                await sendOne(staff.email, 'there', body.site);
                 return reply(200, { sent: 1, failed: [], to: [staff.email] });
             }
             if (body.mode !== 'all' && body.mode !== 'selected') return reply(400, { error: 'Unknown send mode.' });
@@ -326,7 +329,7 @@ exports.handler = async (event) => {
             const failed = [];
             let sent = 0;
             for (const r of list) {
-                try { await sendOne(r.email, r.name); sent++; }
+                try { await sendOne(r.email, r.name, body.site); sent++; }
                 catch (e) { console.error('send failed', r.email, e.name); failed.push(r.email); }
                 await new Promise(res => setTimeout(res, 120)); // stay under the SES send rate
             }
