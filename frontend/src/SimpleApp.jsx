@@ -20437,6 +20437,42 @@ Please review and approve this request.
                                     </button>
                                 </div>
                             ))}
+                            {/* People who have a directory profile but no portal login (they can't be in the list above) */}
+                            {(() => {
+                                const loginEmails = new Set(users.map(u => (u.email || '').toLowerCase()));
+                                const profileOnly = (teamMembers || []).filter(m => m.employmentType !== 'Archived' && m.id && !loginEmails.has(String(m.id).toLowerCase()));
+                                if (profileOnly.length === 0) return null;
+                                return (
+                                    <>
+                                        <h3 style={{ color: '#1e3a8a', fontSize: '1rem', margin: '1.5rem 0 0.25rem' }}>Directory profiles without a portal login ({profileOnly.length})</h3>
+                                        <p style={{ color: '#64748b', marginBottom: '1rem', fontSize: '0.85rem' }}>These people have no portal account. Archiving moves their profile to Previous Employees.</p>
+                                        {profileOnly.map(m => (
+                                            <div key={m.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem', background: '#f8fafc', borderRadius: '8px', marginBottom: '0.75rem', border: '1px solid #e2e8f0' }}>
+                                                <div>
+                                                    <div style={{ fontWeight: '600', color: '#1e3a8a' }}>{m.name || m.id}</div>
+                                                    <div style={{ fontSize: '0.85rem', color: '#64748b' }}>{m.id}</div>
+                                                </div>
+                                                <button
+                                                    onClick={async () => {
+                                                        if (!confirm(`Archive ${m.name || m.id}? Their profile will move to Previous Employees. Their records are kept.`)) return;
+                                                        try {
+                                                            const apiUrl = import.meta.env.VITE_API_BASE_URL || 'https://js6xgi3x7e.execute-api.us-east-1.amazonaws.com/dev/api';
+                                                            const res = await fetch(`${apiUrl}/profiles/${m.id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ employmentType: 'Archived' }) });
+                                                            if (!res.ok) { const d = await res.json().catch(() => ({})); throw new Error(d.error || d.message || 'Request failed'); }
+                                                            alert(`✅ ${m.name || m.id} has been archived.`);
+                                                            fetchTeamMembers();
+                                                        } catch (err) {
+                                                            alert(`❌ Error: ${err.message}`);
+                                                        }
+                                                    }}
+                                                    style={{ background: '#f59e0b', color: '#0f172a', border: 'none', padding: '0.5rem 1rem', borderRadius: '6px', cursor: 'pointer', fontWeight: '600', fontSize: '0.85rem' }}>
+                                                    📦 Archive
+                                                </button>
+                                            </div>
+                                        ))}
+                                    </>
+                                );
+                            })()}
                         </div>
                     </div>
                 </div>
