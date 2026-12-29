@@ -157,35 +157,46 @@ async function recipients() {
 }
 
 function emailHtml(firstName, url = FORM_URL) {
-    return `<!DOCTYPE html><html><head><meta charset="utf-8"></head>
-<body style="margin:0;padding:0;background-color:#f1f5f9;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
-<table width="100%" cellpadding="0" cellspacing="0" style="background-color:#f1f5f9;padding:40px 20px;"><tr><td align="center">
-<table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:12px;overflow:hidden;">
-<tr><td style="background:linear-gradient(135deg,#1e3a8a,#3b82f6);background-color:#1e3a8a;padding:32px;text-align:center;">
-<h1 style="color:#d4af37;margin:0;font-size:26px;letter-spacing:1px;">NAVON TECHNOLOGIES</h1>
-<p style="color:#ffffff;margin:8px 0 0;font-size:13px;letter-spacing:2px;">TEAM GEAR</p></td></tr>
-<tr><td style="background:#d4af37;height:4px;"></td></tr>
-<tr><td style="padding:36px 40px;">
-<h2 style="color:#1e3a8a;font-size:22px;margin:0 0 18px;">Hi ${esc(firstName) || 'there'},</h2>
-<p style="color:#334155;font-size:16px;line-height:1.6;margin:0 0 18px;">We're ordering Navon team gear and want you to pick what you'd like. The items you can choose depend on your <strong>tier</strong>, which is based on how long you've been with Navon. The longer you've been here, the more you can pick from.</p>
-<table width="100%" cellpadding="0" cellspacing="0" style="background:#f8fafc;border:2px solid #e2e8f0;border-radius:12px;margin:0 0 24px;"><tr><td style="padding:20px 24px;">
-<h3 style="color:#1e3a8a;font-size:16px;margin:0 0 12px;border-bottom:2px solid #d4af37;padding-bottom:8px;">How it works</h3>
-<ol style="color:#334155;font-size:15px;line-height:1.8;margin:0;padding-left:20px;">
-<li>Click the button below. <strong>No sign-in needed.</strong> This link is just for you, so please don't forward it.</li>
-<li>Your name and tier are filled in for you. Your tier is based on how long you've been with Navon.</li>
-<li>Tick the items you want, then pick a size, color and quantity for each.</li>
-<li>Submit. Need to change something? Use the same link and name again and your new choices replace the old ones.</li>
-</ol></td></tr></table>
-<table width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;"><tr><td align="center">
-<a href="${esc(url)}" style="display:inline-block;background:#d4af37;color:#0f172a;text-decoration:none;padding:14px 36px;border-radius:8px;font-size:16px;font-weight:700;">Choose My Gear &rarr;</a>
-</td></tr></table>
-<p style="color:#64748b;font-size:14px;line-height:1.6;margin:0;">Questions? Contact <a href="mailto:merch@navontech.com" style="color:#1e3a8a;">merch@navontech.com</a>.</p>
+    // Table-only layout with bgcolor attributes so Outlook and Gmail show the colors and keep the numbers inside the box.
+    const step = (n, color, text) => `<tr>
+<td width="44" valign="top" style="padding:0 0 14px 0;"><table cellpadding="0" cellspacing="0"><tr><td width="32" height="32" align="center" valign="middle" bgcolor="${color}" style="background-color:${color};border-radius:16px;color:#ffffff;font-size:15px;font-weight:700;line-height:32px;">${n}</td></tr></table></td>
+<td valign="top" style="padding:5px 0 14px 0;color:#1e293b;font-size:15px;line-height:1.55;">${text}</td></tr>`;
+    const tiers = [['1', 'Under 1 yr', '#0ea5e9'], ['2', '1 yr', '#10b981'], ['3', '2&ndash;4 yrs', '#f59e0b'], ['4', '5&ndash;9 yrs', '#ef4444'], ['5', '10+ yrs', '#8b5cf6']];
+    const tierCells = tiers.map(([t, r, c]) => `<td width="20%" align="center" bgcolor="${c}" style="background-color:${c};padding:10px 4px;color:#ffffff;border-left:2px solid #ffffff;"><div style="font-size:15px;font-weight:800;">Tier ${t}</div><div style="font-size:12px;">${r}</div></td>`).join('');
+    return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+<body style="margin:0;padding:0;background-color:#e0e7ff;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+<table width="100%" cellpadding="0" cellspacing="0" bgcolor="#e0e7ff" style="background-color:#e0e7ff;"><tr><td align="center" style="padding:32px 16px;">
+<table width="600" cellpadding="0" cellspacing="0" bgcolor="#ffffff" style="max-width:600px;width:100%;background-color:#ffffff;">
+<tr><td align="center" bgcolor="#1e3a8a" style="background-color:#1e3a8a;padding:34px 24px 28px;">
+<div style="color:#d4af37;font-size:28px;font-weight:800;letter-spacing:2px;">NAVON TECHNOLOGIES</div>
+<div style="color:#ffffff;font-size:14px;letter-spacing:4px;margin-top:8px;">&#128085; TEAM GEAR &#129506;</div></td></tr>
+<tr><td height="6" bgcolor="#d4af37" style="background-color:#d4af37;font-size:0;line-height:0;">&nbsp;</td></tr>
+<tr><td style="padding:32px 36px 8px;">
+<div style="color:#1e3a8a;font-size:24px;font-weight:800;margin:0 0 14px;">Hi ${esc(firstName) || 'there'}! &#127881;</div>
+<div style="color:#334155;font-size:16px;line-height:1.6;">We're ordering <strong style="color:#1e3a8a;">Navon team gear</strong> and want you to pick what you'd like. The items you can choose depend on your <strong style="color:#b8860b;">tier</strong>, which is based on how long you've been with Navon. The longer you've been here, the more you can pick from.</div>
 </td></tr>
-<tr><td style="background:#f8fafc;padding:18px 40px;text-align:center;border-top:1px solid #e2e8f0;">
-<p style="color:#94a3b8;font-size:12px;margin:0;">Navon Technologies &bull; Where Smart Meets Solutions</p></td></tr>
+<tr><td style="padding:20px 36px 4px;">
+<table width="100%" cellpadding="0" cellspacing="0"><tr>${tierCells}</tr></table>
+<div style="color:#64748b;font-size:12px;text-align:center;margin-top:6px;">Each tier also gets everything in the tiers below it.</div>
+</td></tr>
+<tr><td style="padding:20px 36px 4px;">
+<table width="100%" cellpadding="0" cellspacing="0" bgcolor="#fef9e7" style="background-color:#fef9e7;border:2px solid #d4af37;"><tr><td style="padding:20px 20px 6px;">
+<div style="color:#1e3a8a;font-size:17px;font-weight:800;margin:0 0 14px;">How it works</div>
+<table width="100%" cellpadding="0" cellspacing="0">
+${step(1, '#1e3a8a', 'Click the button below. <strong>No sign-in needed.</strong> This link is just for you, so please don&rsquo;t forward it.')}
+${step(2, '#1e3a8a', 'Your name and tier are filled in for you.')}
+${step(3, '#1e3a8a', 'Tick the items you want, then pick a size, color and quantity for each.')}
+${step(4, '#1e3a8a', 'Submit. Need to change something? Open the same link again and your new choices replace the old ones.')}
+</table></td></tr></table>
+</td></tr>
+<tr><td align="center" style="padding:26px 36px;">
+<table cellpadding="0" cellspacing="0"><tr><td align="center" bgcolor="#d4af37" style="background-color:#d4af37;border-radius:8px;">
+<a href="${esc(url)}" style="display:inline-block;padding:16px 42px;color:#0f172a;font-size:17px;font-weight:800;text-decoration:none;">Choose My Gear &rarr;</a>
+</td></tr></table></td></tr>
+<tr><td style="padding:0 36px 28px;color:#475569;font-size:14px;line-height:1.6;text-align:center;">Questions? Contact <a href="mailto:merch@navontech.com" style="color:#1e3a8a;font-weight:700;">merch@navontech.com</a>.</td></tr>
+<tr><td align="center" bgcolor="#1e3a8a" style="background-color:#1e3a8a;padding:18px 24px;color:#d4af37;font-size:12px;letter-spacing:1px;">Navon Technologies &bull; Where Smart Meets Solutions</td></tr>
 </table></td></tr></table></body></html>`;
 }
-
 function emailText(firstName, url = FORM_URL) {
     return `Hi ${firstName || 'there'},
 
@@ -193,7 +204,7 @@ We're ordering Navon team gear and want you to pick what you'd like. The items y
 
 Choose your gear here (no sign-in needed, this link is just for you): ${url}
 
-Enter your first name and full last name, then pick a size, color and quantity for each item you want. Need to change something? Use the same link and name again and your new choices replace the old ones.
+Your name and tier are filled in for you. Pick a size, color and quantity for each item you want. Need to change something? Open the same link again and your new choices replace the old ones.
 
 Questions? Contact merch@navontech.com.
 
