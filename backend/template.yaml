@@ -525,6 +525,14 @@ Resources:
             Method: GET
             Auth:
               Authorizer: NONE
+        GetMyTier:
+          Type: Api
+          Properties:
+            RestApiId: !Ref CompanyApi
+            Path: /api/team-gear/me
+            Method: GET
+            Auth:
+              Authorizer: NONE
         SubmitOrder:
           Type: Api
           Properties:
