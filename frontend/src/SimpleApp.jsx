@@ -181,6 +181,11 @@ function SimpleApp({ authenticatedUser, authenticatedUserRole, onSignOut }) {
 
     // Authorized-use notice shown before the sign-in form; accepted once, asked again after a year (per browser)
     const [bannerAccepted, setBannerAccepted] = useState(() => { try { const t = Number(localStorage.getItem('navonUseNoticeAcceptedAt')); return t > 0 && (Date.now() - t) < 365 * 24 * 60 * 60 * 1000; } catch (e) { return false; } });
+    // Archive Users counts: portal logins plus directory profiles that have no login
+    const archiveLoginUsers = (users || []).filter(u => u.status === 'CONFIRMED' || u.status === 'FORCE_CHANGE_PASSWORD');
+    const archiveLoginEmails = new Set((users || []).map(u => (u.email || '').toLowerCase()));
+    const archiveProfileOnly = (teamMembers || []).filter(m => m.employmentType !== 'Archived' && m.id && !archiveLoginEmails.has(String(m.id).toLowerCase()));
+    const archiveTotal = archiveLoginUsers.length + archiveProfileOnly.length;
     // Referral tracking - derived from ATS resumes with "Employee Referral" in notes
     const getReferralsFromATS = () => {
         const atsReferrals = resumes.filter(r => r.notes && r.notes.includes('Employee Referral')).map(r => {
@@ -8042,7 +8047,7 @@ loadBalancer.distribute(traffic);`}
                                         width: '100%',
                                         marginTop: 'auto'
                                     }}>
-                                    Archive Users
+                                    Archive Users ({archiveTotal})
                                 </button>
                             </div>
 
@@ -20381,7 +20386,7 @@ Please review and approve this request.
                             display: 'flex', justifyContent: 'space-between', alignItems: 'center',
                             position: 'sticky', top: 0, background: 'white', zIndex: 1
                         }}>
-                            <h2 style={{ color: '#1e3a8a', margin: 0 }}>📦 Archive Users</h2>
+                            <h2 style={{ color: '#1e3a8a', margin: 0 }}>📦 Archive Users ({archiveTotal})</h2>
                             <button onClick={() => setShowArchiveModal(false)} style={{
                                 background: 'none', border: 'none', fontSize: '2rem',
                                 cursor: 'pointer', color: '#64748b', padding: '0'
@@ -20391,7 +20396,8 @@ Please review and approve this request.
                             <p style={{ color: '#64748b', marginBottom: '1.5rem', fontSize: '0.9rem' }}>
                                 Archiving a user moves them to Previous Employees and disables their portal access. Their records are preserved.
                             </p>
-                            {users.filter(u => u.status === 'CONFIRMED' || u.status === 'FORCE_CHANGE_PASSWORD').map(user => (
+                            <h3 style={{ color: '#1e3a8a', fontSize: '1rem', margin: '0 0 0.75rem' }}>Portal accounts ({archiveLoginUsers.length})</h3>
+                            {archiveLoginUsers.map(user => (
                                 <div key={user.username} style={{
                                     display: 'flex', justifyContent: 'space-between', alignItems: 'center',
                                     padding: '1rem', background: '#f8fafc', borderRadius: '8px',
@@ -20439,8 +20445,7 @@ Please review and approve this request.
                             ))}
                             {/* People who have a directory profile but no portal login (they can't be in the list above) */}
                             {(() => {
-                                const loginEmails = new Set(users.map(u => (u.email || '').toLowerCase()));
-                                const profileOnly = (teamMembers || []).filter(m => m.employmentType !== 'Archived' && m.id && !loginEmails.has(String(m.id).toLowerCase()));
+                                const profileOnly = archiveProfileOnly;
                                 if (profileOnly.length === 0) return null;
                                 return (
                                     <>
