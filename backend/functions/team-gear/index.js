@@ -43,7 +43,8 @@ const SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', 'One Size'];
 const FIT_SIZES = { Men: ['S', 'M', 'L', 'XL', '2XL', '3XL'], Women: ['XS', 'S', 'M', 'L', 'XL', '2XL'], Hats: null, Office: null, Misc: null };
 // Default minimum tier per category when an item has no tier set.
 const DEFAULT_TIER = { Men: 1, Women: 1, Hats: 2, Office: 3, Misc: 3 };
-const tierOfItem = (i) => { const t = parseInt(i && i.tier, 10); return t >= 1 && t <= 5 ? t : DEFAULT_TIER[catOf(i)] || 1; };
+// Category sets the lowest tier (Hats and Caps: 2, Office Supplies and Miscellaneous: 3); an item can be set higher, never lower.
+const tierOfItem = (i) => { const min = DEFAULT_TIER[catOf(i)] || 1; const t = parseInt(i && i.tier, 10); return t >= 1 && t <= 5 ? Math.max(t, min) : min; };
 function tierFromStart(startDate) {
     const s = String(startDate || '').trim();
     let d = null;
