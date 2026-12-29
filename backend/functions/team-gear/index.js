@@ -32,14 +32,16 @@ const SENDER = 'Navon Technologies Merch <merch@navontech.com>'; // From address
 const STAFF_GROUPS = ['hr', 'admin', 'security', 'superadmin', 'merchmanager']; // merchmanager = Team Gear Manager add-on group
 
 const SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', 'One Size'];
-// Each item has a fit: 'Men' (shown as Unisex) or 'Women'. The fit decides which size list the item uses.
-const FIT_SIZES = { Men: ['S', 'M', 'L', 'XL', '2XL', '3XL'], Women: ['XS', 'S', 'M', 'L', 'XL', '2XL'] };
+// Each item has a category in "fit": 'Men' (shown as Unisex), 'Women', 'Hats', 'Office' or 'Misc'.
+// Unisex and Women's use their own size lists; the others have no size ("One Size").
+const FIT_SIZES = { Men: ['S', 'M', 'L', 'XL', '2XL', '3XL'], Women: ['XS', 'S', 'M', 'L', 'XL', '2XL'], Hats: null, Office: null, Misc: null };
+const catOf = (i) => (i && i.fit in FIT_SIZES) ? i.fit : (i && i.oneSize ? 'Hats' : 'Men');
 const DEFAULT_ITEMS = [
     { id: 'short-sleeve', name: 'Short Sleeve Shirt', oneSize: false, enabled: true, colors: ['Navy', 'Black', 'White', 'Gray', 'Royal Blue'], image: '' },
     { id: 'long-sleeve', name: 'Long Sleeve Shirt', oneSize: false, enabled: true, colors: ['Navy', 'Black', 'White', 'Gray', 'Royal Blue'], image: '' },
     { id: 'sweater', name: 'Sweater', oneSize: false, enabled: true, colors: ['Navy', 'Black', 'Gray'], image: '' },
-    { id: 'winter-hat', name: 'Winter Hat', oneSize: true, enabled: true, colors: ['Black', 'Navy', 'Gray'], image: '' },
-    { id: 'cap', name: 'Cap', oneSize: true, enabled: true, colors: ['Black', 'Navy', 'Khaki', 'White'], image: '' }
+    { id: 'winter-hat', name: 'Winter Hat', oneSize: true, fit: 'Hats', enabled: true, colors: ['Black', 'Navy', 'Gray'], image: '' },
+    { id: 'cap', name: 'Cap', oneSize: true, fit: 'Hats', enabled: true, colors: ['Black', 'Navy', 'Khaki', 'White'], image: '' }
 ];
 
 const HEADERS = {
@@ -80,7 +82,7 @@ function cleanItems(items) {
             id,
             name: str(i.name, 60) || 'Item',
             oneSize: !!i.oneSize,
-            fit: i.fit === 'Women' ? 'Women' : 'Men',
+            fit: catOf(i),
             enabled: i.enabled !== false,
             colors: (Array.isArray(i.colors) ? i.colors : []).map(c => str(c, 30)).filter(Boolean).slice(0, 15),
             image: image.startsWith(`https://${BUCKET}.s3.`) ? image : ''
@@ -190,10 +192,11 @@ exports.handler = async (event) => {
             for (const l of body.lines) {
                 const item = byId[str(l.itemId, 60)];
                 if (!item) return reply(400, { error: 'One of the items is no longer available. Please refresh the page.' });
-                const fit = item.fit === 'Women' ? 'Women' : 'Men';
-                const size = item.oneSize ? 'One Size' : str(l.size, 10);
+                const fit = catOf(item);
+                const noSize = item.oneSize || !FIT_SIZES[fit];
+                const size = noSize ? 'One Size' : str(l.size, 10);
                 const color = str(l.color, 30);
-                if (!(item.oneSize || FIT_SIZES[fit].includes(size))) return reply(400, { error: `Please choose a size for ${item.name}.` });
+                if (!(noSize || FIT_SIZES[fit].includes(size))) return reply(400, { error: `Please choose a size for ${item.name}.` });
                 if (!item.colors.includes(color)) return reply(400, { error: `Please choose a color for ${item.name}.` });
                 const qty = Math.max(1, Math.min(10, parseInt(l.qty, 10) || 1));
                 lines.push({ itemId: item.id, item: item.name, gender: fit, size, color, qty });

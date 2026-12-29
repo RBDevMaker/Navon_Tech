@@ -22,8 +22,8 @@ const DEFAULT_CATALOG = {
         { id: 'short-sleeve', name: 'Short Sleeve Shirt', oneSize: false, fit: 'Men', enabled: true, colors: ['Navy', 'Black', 'White', 'Gray', 'Royal Blue'], image: '' },
         { id: 'long-sleeve', name: 'Long Sleeve Shirt', oneSize: false, fit: 'Men', enabled: true, colors: ['Navy', 'Black', 'White', 'Gray', 'Royal Blue'], image: '' },
         { id: 'sweater', name: 'Sweater', oneSize: false, fit: 'Men', enabled: true, colors: ['Navy', 'Black', 'Gray'], image: '' },
-        { id: 'winter-hat', name: 'Winter Hat', oneSize: true, fit: 'Men', enabled: true, colors: ['Black', 'Navy', 'Gray'], image: '' },
-        { id: 'cap', name: 'Cap', oneSize: true, fit: 'Men', enabled: true, colors: ['Black', 'Navy', 'Khaki', 'White'], image: '' }
+        { id: 'winter-hat', name: 'Winter Hat', oneSize: true, fit: 'Hats', enabled: true, colors: ['Black', 'Navy', 'Gray'], image: '' },
+        { id: 'cap', name: 'Cap', oneSize: true, fit: 'Hats', enabled: true, colors: ['Black', 'Navy', 'Khaki', 'White'], image: '' }
     ]
 };
 
@@ -81,6 +81,19 @@ function fileToResizedDataUrl(file, max = 700) {
 }
 
 const sizeRank = (s) => { const i = SIZE_ORDER.indexOf(s); return i === -1 ? 99 : i; };
+// Item categories (stored in item.fit). Unisex is stored as 'Men' so older orders still read correctly.
+export const CATEGORIES = [
+    { key: 'Men', label: 'Unisex', option: 'Unisex (S–3XL)', note: "All unisex items fit men's sizing.", sizes: MEN_SIZES },
+    { key: 'Women', label: "Women's", option: "Women's (XS–2XL)", note: "Women's items fit women's sizing.", sizes: WOMEN_SIZES },
+    { key: 'Hats', label: 'Hats and Caps', option: 'Hats and Caps (one size)', note: 'One size fits all.', sizes: null },
+    { key: 'Office', label: 'Office Supplies', option: 'Office Supplies (no size)', note: '', sizes: null },
+    { key: 'Misc', label: 'Miscellaneous', option: 'Miscellaneous (no size)', note: '', sizes: null }
+];
+const CAT = Object.fromEntries(CATEGORIES.map(c => [c.key, c]));
+const catOf = (item) => CAT[item?.fit] ? item.fit : (item?.oneSize ? 'Hats' : 'Men');
+const noSize = (item) => !!item.oneSize || !CAT[catOf(item)].sizes;
+const catLabel = (key) => CAT[key]?.label || key || '';
+const catRank = (key) => { const i = CATEGORIES.findIndex(c => c.key === key); return i === -1 ? 99 : i; };
 const esc = (v) => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 const gold = '#d4af37';
@@ -118,8 +131,8 @@ export function MerchOrderPage() {
     const [done, setDone] = useState(null);
 
     const items = (catalog?.items || []).filter(i => i.enabled);
-    const sizesFor = (item) => item.fit === 'Women' ? WOMEN_SIZES : MEN_SIZES;
-    const fitLabel = (f) => f === 'Women' ? "Women's" : 'Unisex';
+    const sizesFor = (item) => CAT[catOf(item)].sizes || [];
+    const fitLabel = catLabel;
 
     const setPick = (id, patch) => setPicks(p => ({ ...p, [id]: { on: false, size: '', color: '', qty: 1, ...(p[id] || {}), ...patch } }));
 
@@ -135,7 +148,7 @@ export function MerchOrderPage() {
         for (const item of items) {
             const p = picks[item.id];
             if (!p || !p.on) continue;
-            const size = item.oneSize ? 'One Size' : p.size;
+            const size = noSize(item) ? 'One Size' : p.size;
             if (!size) return setError(`Please choose a size for: ${item.name}.`);
             if (!p.color) return setError(`Please choose a color for: ${item.name}.`);
             lines.push({ itemId: item.id, item: item.name, size, color: p.color, qty: Math.max(1, Math.min(10, Number(p.qty) || 1)) });
@@ -187,14 +200,14 @@ export function MerchOrderPage() {
 
                     {!catalog && !loadError && <p style={{ textAlign: 'center', color: '#64748b' }}>Loading the gear list…</p>}
                     {loadError && <p style={{ textAlign: 'center', color: '#b91c1c', fontWeight: 600 }}>{loadError}</p>}
-                    {['Men', 'Women'].filter(f => items.some(i => (i.fit || 'Men') === f)).map(f => (
+                    {CATEGORIES.map(c => c.key).filter(f => items.some(i => catOf(i) === f)).map(f => (
                     <div key={f} style={{ marginBottom: '2rem' }}>
                     <h3 style={{ color: '#0f172a', fontSize: '1.3rem', margin: '0 0 1rem', borderBottom: `3px solid ${gold}`, paddingBottom: '0.4rem', display: 'flex', alignItems: 'baseline', gap: '0.75rem', flexWrap: 'wrap' }}>
-                        {fitLabel(f)} items
-                        <span style={{ fontSize: '0.9rem', fontWeight: 500, color: '#475569', fontStyle: 'italic' }}>{f === 'Women' ? "Women's items fit women's sizing." : "All unisex items fit men's sizing."}</span>
+                        {fitLabel(f)}
+                        {CAT[f].note && <span style={{ fontSize: '0.9rem', fontWeight: 500, color: '#475569', fontStyle: 'italic' }}>{CAT[f].note}</span>}
                     </h3>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '1.5rem' }}>
-                        {items.filter(i => (i.fit || 'Men') === f).map(item => {
+                        {items.filter(i => catOf(i) === f).map(item => {
                             const p = picks[item.id] || { on: false, size: '', color: '', qty: 1 };
                             return (
                                 <div key={item.id} style={{ background: 'white', border: `2px solid ${p.on ? gold : '#e2e8f0'}`, borderRadius: '12px', overflow: 'hidden', boxShadow: p.on ? '0 4px 15px rgba(212,175,55,0.25)' : 'none', display: 'flex', flexDirection: 'column' }}>
@@ -209,8 +222,8 @@ export function MerchOrderPage() {
                                             {item.name}
                                         </label>
                                         {p.on && (
-                                            <div style={{ display: 'grid', gridTemplateColumns: item.oneSize ? '1fr 80px' : '1fr 1fr 80px', gap: '0.6rem' }}>
-                                                {!item.oneSize && (
+                                            <div style={{ display: 'grid', gridTemplateColumns: noSize(item) ? '1fr 80px' : '1fr 1fr 80px', gap: '0.6rem' }}>
+                                                {!noSize(item) && (
                                                     <div>
                                                         <label style={labelStyle}>Size</label>
                                                         <select style={inputStyle} value={p.size} onChange={e => setPick(item.id, { size: e.target.value })}>
@@ -232,7 +245,7 @@ export function MerchOrderPage() {
                                                 </div>
                                             </div>
                                         )}
-                                        {item.oneSize && <span style={{ color: '#64748b', fontSize: '0.8rem' }}>One size fits all</span>}
+                                        {noSize(item) && (catOf(item) === 'Hats' || item.oneSize) && catOf(item) !== 'Office' && catOf(item) !== 'Misc' && <span style={{ color: '#64748b', fontSize: '0.8rem' }}>One size fits all</span>}
                                     </div>
                                 </div>
                             );
@@ -294,7 +307,7 @@ export function MerchAdminPage({ onBack }) {
             let c = sort.key === 'size' ? sizeRank(a.size) - sizeRank(b.size)
                 : sort.key === 'qty' ? a.qty - b.qty
                 : String(a[sort.key]).localeCompare(String(b[sort.key]));
-            if (c === 0) c = String(a.item).localeCompare(String(b.item)) || String(a.color).localeCompare(String(b.color)) || a.gender.localeCompare(b.gender) || sizeRank(a.size) - sizeRank(b.size) || a.name.localeCompare(b.name);
+            if (c === 0) c = String(a.item).localeCompare(String(b.item)) || String(a.color).localeCompare(String(b.color)) || catRank(a.gender) - catRank(b.gender) || sizeRank(a.size) - sizeRank(b.size) || a.name.localeCompare(b.name);
             return c * dir;
         });
     }, [rows, filters, sort]);
@@ -307,8 +320,8 @@ export function MerchAdminPage({ onBack }) {
             const cur = map.get(k) || { item: r.item, color: r.color, gender: r.gender, size: r.size, qty: 0 };
             cur.qty += r.qty; map.set(k, cur);
         });
-        // Unisex (stored as 'Men') first, then Women's; inside each: item, color, size
-        return [...map.values()].sort((a, b) => a.gender.localeCompare(b.gender) || a.item.localeCompare(b.item) || a.color.localeCompare(b.color) || sizeRank(a.size) - sizeRank(b.size));
+        // Category order (Unisex, Women's, Hats and Caps, Office Supplies, Miscellaneous); inside each: item, color, size
+        return [...map.values()].sort((a, b) => catRank(a.gender) - catRank(b.gender) || a.item.localeCompare(b.item) || a.color.localeCompare(b.color) || sizeRank(a.size) - sizeRank(b.size));
     }, [shown]);
 
     const totalQty = shown.reduce((n, r) => n + r.qty, 0);
@@ -317,13 +330,13 @@ export function MerchAdminPage({ onBack }) {
 
     const exportExcel = () => {
         const wb = XLSX.utils.book_new();
-        const detail = shown.map(r => ({ Name: r.name, Gender: r.gender === 'Women' ? "Women's" : "Unisex", Item: r.item, Size: r.size, Color: r.color, Qty: r.qty, 'Date Submitted': r.date }));
+        const detail = shown.map(r => ({ Name: r.name, Category: catLabel(r.gender), Item: r.item, Size: r.size, Color: r.color, Qty: r.qty, 'Date Submitted': r.date }));
         const ws1 = XLSX.utils.json_to_sheet(detail);
         ws1['!cols'] = [{ wch: 26 }, { wch: 10 }, { wch: 22 }, { wch: 10 }, { wch: 14 }, { wch: 6 }, { wch: 14 }];
         ws1['!autofilter'] = { ref: ws1['!ref'] };
         XLSX.utils.book_append_sheet(wb, ws1, 'Orders');
-        const tot = totals.map(t => ({ Item: t.item, Color: t.color, Gender: t.gender === 'Women' ? "Women's" : "Unisex", Size: t.size, 'Total Qty': t.qty }));
-        tot.push({ Item: 'TOTAL', Color: '', Gender: '', Size: '', 'Total Qty': totalQty });
+        const tot = totals.map(t => ({ Item: t.item, Color: t.color, Category: catLabel(t.gender), Size: t.size, 'Total Qty': t.qty }));
+        tot.push({ Item: 'TOTAL', Color: '', Category: '', Size: '', 'Total Qty': totalQty });
         const ws2 = XLSX.utils.json_to_sheet(tot);
         ws2['!cols'] = [{ wch: 22 }, { wch: 14 }, { wch: 10 }, { wch: 10 }, { wch: 10 }];
         ws2['!autofilter'] = { ref: ws2['!ref'] };
@@ -334,15 +347,15 @@ export function MerchAdminPage({ onBack }) {
     const printPdf = () => {
         const w = window.open('', '_blank');
         if (!w) { setMsg('Your browser blocked the print window. Allow pop-ups for this site and try again.'); return; }
-        const g = (v) => v === 'Women' ? "Women's" : "Unisex";
+        const g = (v) => catLabel(v);
         const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Navon Team Gear Orders</title>
 <style>@page{size:landscape;margin:12mm}body{font-family:Arial,sans-serif;color:#0f172a;font-size:12px}h1{margin:0 0 4px;font-size:20px;color:#1e3a8a}h2{font-size:15px;margin:18px 0 6px;color:#1e3a8a}p{margin:0 0 8px;color:#475569}
 table{border-collapse:collapse;width:100%;margin-bottom:10px}th,td{border:1px solid #cbd5e1;padding:5px 8px;text-align:left}th{background:#e2e8f0}tr:nth-child(even) td{background:#f8fafc}.r{text-align:right}.tot td{font-weight:700;background:#fef3c7}.pb{page-break-before:always}</style></head><body>
 <h1>Navon Technologies — Team Gear Orders</h1><p>Printed ${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })} • ${shown.length} lines • ${totalQty} pieces</p>
-<h2>Totals to order</h2><table><tr><th>Item</th><th>Color</th><th>Gender</th><th>Size</th><th class="r">Qty</th></tr>
+<h2>Totals to order</h2><table><tr><th>Item</th><th>Color</th><th>Category</th><th>Size</th><th class="r">Qty</th></tr>
 ${totals.map(t => `<tr><td>${esc(t.item)}</td><td>${esc(t.color)}</td><td>${g(t.gender)}</td><td>${esc(t.size)}</td><td class="r">${t.qty}</td></tr>`).join('')}
 <tr class="tot"><td colspan="4">TOTAL</td><td class="r">${totalQty}</td></tr></table>
-<h2 class="pb">Who ordered what</h2><table><tr><th>Name</th><th>Gender</th><th>Item</th><th>Size</th><th>Color</th><th class="r">Qty</th><th>Date</th></tr>
+<h2 class="pb">Who ordered what</h2><table><tr><th>Name</th><th>Category</th><th>Item</th><th>Size</th><th>Color</th><th class="r">Qty</th><th>Date</th></tr>
 ${shown.map(r => `<tr><td>${esc(r.name)}</td><td>${g(r.gender)}</td><td>${esc(r.item)}</td><td>${esc(r.size)}</td><td>${esc(r.color)}</td><td class="r">${r.qty}</td><td>${esc(r.date)}</td></tr>`).join('')}</table>
 <script>window.onload=function(){window.print()}</script></body></html>`;
         w.document.open(); w.document.write(html); w.document.close();
@@ -401,7 +414,7 @@ ${shown.map(r => `<tr><td>${esc(r.name)}</td><td>${g(r.gender)}</td><td>${esc(r.
     const filterSelect = (key, label) => (
         <select value={filters[key]} onChange={e => setFilters(f => ({ ...f, [key]: e.target.value }))} style={{ ...inputStyle, width: 'auto', padding: '0.5rem', fontSize: '0.9rem' }}>
             <option value="">{label}: All</option>
-            {options(key).map(o => <option key={o} value={o}>{key === 'gender' ? (o === 'Women' ? "Women's" : "Unisex") : o}</option>)}
+            {options(key).map(o => <option key={o} value={o}>{key === 'gender' ? catLabel(o) : o}</option>)}
         </select>
     );
     const tabBtn = (id, label) => (
@@ -457,7 +470,7 @@ ${shown.map(r => `<tr><td>${esc(r.name)}</td><td>${g(r.gender)}</td><td>${esc(r.
                     {tab === 'responses' && (
                         <div style={{ background: 'white', border: `2px solid ${gold}`, borderRadius: '12px', padding: '1.5rem' }}>
                             <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap', alignItems: 'center', marginBottom: '1rem' }}>
-                                {filterSelect('item', 'Item')}{filterSelect('gender', 'Gender')}{filterSelect('color', 'Color')}{filterSelect('size', 'Size')}
+                                {filterSelect('item', 'Item')}{filterSelect('gender', 'Category')}{filterSelect('color', 'Color')}{filterSelect('size', 'Size')}
                                 {(filters.item || filters.gender || filters.color || filters.size) && <button onClick={() => setFilters({ item: '', gender: '', color: '', size: '' })} style={{ background: 'transparent', border: 'none', color: navy, textDecoration: 'underline', cursor: 'pointer', fontWeight: 600 }}>Clear filters</button>}
                                 <div style={{ marginLeft: 'auto', display: 'flex', gap: '0.6rem' }}>
                                     <button onClick={exportExcel} disabled={!shown.length} style={{ background: '#16a34a', color: 'white', border: 'none', padding: '0.6rem 1.2rem', borderRadius: '8px', fontWeight: 700, cursor: shown.length ? 'pointer' : 'not-allowed', opacity: shown.length ? 1 : 0.5 }}>Export Excel</button>
@@ -471,11 +484,11 @@ ${shown.map(r => `<tr><td>${esc(r.name)}</td><td>${g(r.gender)}</td><td>${esc(r.
                                     <p style={{ color: '#475569', margin: '0 0 0.75rem', fontSize: '0.9rem' }}><strong>{totalQty}</strong> pieces across <strong>{shown.length}</strong> lines. Click a column heading to sort.</p>
                                     <div style={{ overflowX: 'auto' }}>
                                         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-                                            <thead><tr>{th('name', 'Name')}{th('gender', 'Gender')}{th('item', 'Item')}{th('size', 'Size')}{th('color', 'Color')}{th('qty', 'Qty', { right: true })}{th('date', 'Date')}<th style={{ background: '#e2e8f0' }}></th></tr></thead>
+                                            <thead><tr>{th('name', 'Name')}{th('gender', 'Category')}{th('item', 'Item')}{th('size', 'Size')}{th('color', 'Color')}{th('qty', 'Qty', { right: true })}{th('date', 'Date')}<th style={{ background: '#e2e8f0' }}></th></tr></thead>
                                             <tbody>
                                                 {shown.map((r, i) => (
                                                     <tr key={i}>
-                                                        <td style={td}>{r.name}</td><td style={td}>{r.gender === 'Women' ? "Women's" : "Unisex"}</td><td style={td}>{r.item}</td>
+                                                        <td style={td}>{r.name}</td><td style={td}>{catLabel(r.gender)}</td><td style={td}>{r.item}</td>
                                                         <td style={td}>{r.size}</td><td style={td}>{r.color}</td><td style={{ ...td, textAlign: 'right' }}>{r.qty}</td><td style={td}>{r.date}</td>
                                                         <td style={{ ...td, textAlign: 'right' }}><button onClick={() => removeOrder(r.id, r.name)} title="Delete this person's choices" style={{ background: 'transparent', border: 'none', color: '#dc2626', cursor: 'pointer', fontSize: '0.8rem' }}>Delete</button></td>
                                                     </tr>
@@ -486,9 +499,9 @@ ${shown.map(r => `<tr><td>${esc(r.name)}</td><td>${g(r.gender)}</td><td>${esc(r.
                                     <h3 style={{ margin: '2rem 0 0.75rem', color: navy }}>Totals to order</h3>
                                     <div style={{ overflowX: 'auto' }}>
                                         <table style={{ width: '100%', maxWidth: '640px', borderCollapse: 'collapse' }}>
-                                            <thead><tr>{['Item', 'Color', 'Gender', 'Size', 'Qty'].map(h => <th key={h} style={{ textAlign: h === 'Qty' ? 'right' : 'left', padding: '0.6rem 0.9rem', background: '#e2e8f0', fontSize: '0.85rem' }}>{h}</th>)}</tr></thead>
+                                            <thead><tr>{['Category', 'Item', 'Color', 'Size', 'Qty'].map(h => <th key={h} style={{ textAlign: h === 'Qty' ? 'right' : 'left', padding: '0.6rem 0.9rem', background: '#e2e8f0', fontSize: '0.85rem' }}>{h}</th>)}</tr></thead>
                                             <tbody>
-                                                {totals.map((t, i) => <tr key={i}><td style={td}>{t.item}</td><td style={td}>{t.color}</td><td style={td}>{t.gender === 'Women' ? "Women's" : "Unisex"}</td><td style={td}>{t.size}</td><td style={{ ...td, textAlign: 'right', fontWeight: 700 }}>{t.qty}</td></tr>)}
+                                                {totals.map((t, i) => <tr key={i}><td style={td}>{catLabel(t.gender)}</td><td style={td}>{t.item}</td><td style={td}>{t.color}</td><td style={td}>{t.size}</td><td style={{ ...td, textAlign: 'right', fontWeight: 700 }}>{t.qty}</td></tr>)}
                                                 <tr><td colSpan={4} style={{ ...td, fontWeight: 800, background: '#fef3c7' }}>TOTAL</td><td style={{ ...td, textAlign: 'right', fontWeight: 800, background: '#fef3c7' }}>{totalQty}</td></tr>
                                             </tbody>
                                         </table>
@@ -501,8 +514,14 @@ ${shown.map(r => `<tr><td>${esc(r.name)}</td><td>${g(r.gender)}</td><td>${esc(r.
                     {tab === 'items' && (
                         <div>
                             <p style={{ color: '#475569', margin: '0 0 1rem', fontSize: '0.9rem' }}>Changes here save automatically and show on the employee form right away. There is no Save button.</p>
+                            {CATEGORIES.filter(c => catalog.items.some(i => catOf(i) === c.key)).map(c => (
+                            <div key={c.key} style={{ marginBottom: '2rem' }}>
+                            <h3 style={{ color: navy, fontSize: '1.2rem', margin: '0 0 0.75rem', borderBottom: `3px solid ${gold}`, paddingBottom: '0.35rem', display: 'flex', alignItems: 'baseline', gap: '0.75rem', flexWrap: 'wrap' }}>
+                                {c.label}
+                                {c.note && <span style={{ fontSize: '0.85rem', fontWeight: 500, color: '#475569', fontStyle: 'italic' }}>{c.note}</span>}
+                            </h3>
                             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '1.5rem' }}>
-                                {catalog.items.map(item => (
+                                {catalog.items.filter(i => catOf(i) === c.key).map(item => (
                                     <div key={item.id} style={{ background: 'white', border: `2px solid ${item.enabled ? gold : '#cbd5e1'}`, borderRadius: '12px', padding: '1.25rem', opacity: item.enabled ? 1 : 0.65 }}>
                                         <div style={{ height: '170px', background: '#f8fafc', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '0.75rem', overflow: 'hidden' }}>
                                             {item.image ? <img src={item.image} alt={item.name} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} /> : <span style={{ color: '#94a3b8', fontSize: '0.85rem' }}>No picture yet</span>}
@@ -517,15 +536,16 @@ ${shown.map(r => `<tr><td>${esc(r.name)}</td><td>${g(r.gender)}</td><td>${esc(r.
                                         <input style={{ ...inputStyle, marginBottom: '0.6rem' }} defaultValue={item.colors.join(', ')} onBlur={e => updateItem(item.id, { colors: e.target.value.split(',').map(s => s.trim()).filter(Boolean) })} />
                                         <label style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', fontSize: '0.9rem', marginBottom: '0.4rem' }}><input type="checkbox" checked={item.oneSize} onChange={e => updateItem(item.id, { oneSize: e.target.checked })} /> One size (hats, caps)</label>
                                         <label style={labelStyle}>Fit</label>
-                                        <select style={{ ...inputStyle, marginBottom: '0.6rem' }} value={item.fit === 'Women' ? 'Women' : 'Men'} onChange={e => updateItem(item.id, { fit: e.target.value })}>
-                                            <option value="Men">Unisex (S–3XL)</option>
-                                            <option value="Women">Women's (XS–2XL)</option>
+                                        <select style={{ ...inputStyle, marginBottom: '0.6rem' }} value={catOf(item)} onChange={e => updateItem(item.id, { fit: e.target.value })}>
+                                            {CATEGORIES.map(c => <option key={c.key} value={c.key}>{c.option}</option>)}
                                         </select>
                                         <label style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', fontSize: '0.9rem', marginBottom: '0.75rem' }}><input type="checkbox" checked={item.enabled} onChange={e => updateItem(item.id, { enabled: e.target.checked })} /> Show on the order form</label>
                                         <button onClick={() => deleteItem(item.id, item.name)} style={{ background: 'transparent', border: '1px solid #fecaca', color: '#dc2626', padding: '0.4rem 0.8rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.8rem' }}>Remove item</button>
                                     </div>
                                 ))}
                             </div>
+                            </div>
+                            ))}
                             <div style={{ textAlign: 'center', marginTop: '1.5rem' }}>
                                 <button onClick={addItem} style={{ background: gold, color: '#0f172a', border: 'none', padding: '0.8rem 1.8rem', borderRadius: '8px', fontWeight: 700, cursor: 'pointer' }}>+ Add another item</button>
                             </div>
