@@ -96,7 +96,10 @@ const CAT = Object.fromEntries(CATEGORIES.map(c => [c.key, c]));
 // Sections group categories on the form and in Items & Pictures (both jacket fits sit under "Jackets").
 const SECTION_INFO = { Jackets: { label: 'Jackets', note: "Unisex jackets fit men's sizing. Women's jackets fit women's sizing." } };
 const SECTIONS = [...new Set(CATEGORIES.map(c => c.section || c.key))].map(key => ({ key, ...(SECTION_INFO[key] || { label: CAT[key].label, note: CAT[key].note }) }));
-const sectionOf = (item) => CAT[catOf(item)].section || catOf(item);
+// A newly added item has no fit yet (fit === ''): it waits in "New items" at the bottom and stays off the employee form.
+const isNew = (item) => !!item && item.fit === '';
+const NEW_SECTION = { key: 'New', label: 'New items', note: 'Choose a Fit and the item moves to its section.' };
+const sectionOf = (item) => isNew(item) ? 'New' : (CAT[catOf(item)].section || catOf(item));
 const catOf = (item) => CAT[item?.fit] ? item.fit : (item?.oneSize ? 'Hats' : 'Men');
 const noSize = (item) => !!item.oneSize || !CAT[catOf(item)].sizes;
 const catLabel = (key) => CAT[key]?.label || key || '';
@@ -166,7 +169,7 @@ export function MerchOrderPage() {
     const [error, setError] = useState('');
     const [done, setDone] = useState(null);
 
-    const items = (catalog?.items || []).filter(i => i.enabled);
+    const items = (catalog?.items || []).filter(i => i.enabled && !isNew(i));
     const sizesFor = (item) => CAT[catOf(item)].sizes || [];
     const fitLabel = catLabel;
 
@@ -431,7 +434,7 @@ ${shown.map(r => `<tr><td>${esc(r.name)}</td><td>${g(r.gender)}</td><td>${esc(r.
         catch (err) { setCatalog(prev); setMsg(err.message); }
     };
     const updateItem = (id, patch) => saveItems(catalog.items.map(i => i.id === id ? { ...i, ...patch } : i));
-    const addItem = () => saveItems([...catalog.items, { id: `item-${Date.now()}`, name: 'New Item', oneSize: false, fit: 'Men', enabled: true, colors: ['Black', 'Navy'], image: '' }]);
+    const addItem = () => saveItems([...catalog.items, { id: `item-${Date.now()}`, name: 'New Item', oneSize: false, fit: '', enabled: true, colors: ['Black', 'Navy'], image: '' }]);
     const deleteItem = (id, name) => {
         if (!window.confirm(`Remove "${name}" from the order form?`)) return;
         saveItems(catalog.items.filter(i => i.id !== id));
@@ -571,7 +574,7 @@ ${shown.map(r => `<tr><td>${esc(r.name)}</td><td>${g(r.gender)}</td><td>${esc(r.
                     {tab === 'items' && (
                         <div>
                             <p style={{ color: '#475569', margin: '0 0 1rem', fontSize: '0.9rem' }}>Changes here save automatically and show on the employee form right away. There is no Save button.</p>
-                            {SECTIONS.filter(c => catalog.items.some(i => sectionOf(i) === c.key)).map(c => (
+                            {[...SECTIONS, NEW_SECTION].filter(c => catalog.items.some(i => sectionOf(i) === c.key)).map(c => (
                             <div key={c.key} style={{ marginBottom: '2rem' }}>
                             <h3 style={{ color: navy, fontSize: '1.2rem', margin: '0 0 0.75rem', borderBottom: `3px solid ${gold}`, paddingBottom: '0.35rem', display: 'flex', alignItems: 'baseline', gap: '0.75rem', flexWrap: 'wrap' }}>
                                 {c.label}
@@ -593,7 +596,8 @@ ${shown.map(r => `<tr><td>${esc(r.name)}</td><td>${g(r.gender)}</td><td>${esc(r.
                                         <input style={{ ...inputStyle, marginBottom: '0.6rem' }} defaultValue={item.colors.join(', ')} onBlur={e => updateItem(item.id, { colors: e.target.value.split(',').map(s => s.trim()).filter(Boolean) })} />
                                         <label style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', fontSize: '0.9rem', marginBottom: '0.4rem' }}><input type="checkbox" checked={item.oneSize} onChange={e => updateItem(item.id, { oneSize: e.target.checked })} /> One size (hats, caps)</label>
                                         <label style={labelStyle}>Fit</label>
-                                        <select style={{ ...inputStyle, marginBottom: '0.6rem' }} value={catOf(item)} onChange={e => updateItem(item.id, { fit: e.target.value })}>
+                                        <select style={{ ...inputStyle, marginBottom: '0.6rem' }} value={isNew(item) ? '' : catOf(item)} onChange={e => updateItem(item.id, { fit: e.target.value })}>
+                                            {isNew(item) && <option value="">Choose a fit…</option>}
                                             {CATEGORIES.map(c => <option key={c.key} value={c.key}>{c.option}</option>)}
                                         </select>
                                         <label style={labelStyle}>Tier (minimum years employed)</label>
