@@ -13539,8 +13539,8 @@ loadBalancer.distribute(traffic);`}
                                 </button>
                             </div>
 
-                            {/* Shared Resources - HR, Admin, Security, SuperAdmin */}
-                            {(userRole === 'hr' || userRole === 'admin' || userRole === 'security' || userRole === 'superadmin') && (
+                            {/* Shared Resources - HR, Admin, Security, SuperAdmin, and Team Gear Manager (view) */}
+                            {(userRole === 'hr' || userRole === 'admin' || userRole === 'security' || userRole === 'superadmin' || userGroups.includes('merchmanager')) && (
                             <div className="hover-lift animate-scale-in" style={{
                                 background: 'white',
                                 padding: '2rem',
@@ -19925,7 +19925,7 @@ Please review and approve this request.
                                 </tbody>
                             </table>
                             <p style={{ fontSize: '0.8rem', color: '#475569', marginTop: '0.75rem' }}>
-                                <strong>Team Gear Manager</strong> is an add-on to the Employee role. It gives access to the Team Gear orders, catalog and email pages only, with no other Admin permissions.
+                                <strong>Team Gear Manager</strong> is an add-on to the Employee role. It gives access to the Team Gear orders, catalog and email pages, plus viewing Shared Resources, with no other Admin permissions.
                             </p>
                         </div>
                     </div>
