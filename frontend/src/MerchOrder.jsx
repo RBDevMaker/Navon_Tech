@@ -53,7 +53,7 @@ const merchStore = {
     deleteOrder: async (id) => api(`/orders/${encodeURIComponent(id)}`, { method: 'DELETE', auth: true }),
     uploadImage: async (itemId, image) => (await api('/image', { method: 'POST', body: { itemId, image }, auth: true })).url,
     recipients: async () => (await api('/recipients', { auth: true })).recipients || [],
-    send: async (mode, emails) => api('/send', { method: 'POST', body: { mode, emails }, auth: true })
+    send: async (mode, emails) => api('/send', { method: 'POST', body: { mode, emails, site: window.location.origin }, auth: true })
 };
 
 // Shrink an uploaded picture so it is light enough to store and show quickly.
