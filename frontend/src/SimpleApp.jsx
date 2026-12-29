@@ -6300,7 +6300,7 @@ loadBalancer.distribute(traffic);`}
             {currentPage === 'merch' && <MerchOrderPage />}
 
             {/* TEAM GEAR ADMIN - staff only */}
-            {currentPage === 'merchadmin' && loginEmail && isAdminView && (userRole === 'hr' || userRole === 'admin' || userRole === 'security' || userRole === 'superadmin') && (
+            {currentPage === 'merchadmin' && loginEmail && isAdminView && (userRole === 'hr' || userRole === 'admin' || userRole === 'security' || userRole === 'superadmin' || userGroups.includes('merchmanager')) && (
                 <MerchAdminPage onBack={() => { setCurrentPage('secureportal'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} />
             )}
 
@@ -7258,7 +7258,7 @@ loadBalancer.distribute(traffic);`}
                                         style={{ background: 'transparent', color: '#d4af37', border: '1px solid rgba(212,175,55,0.6)', padding: '0.4rem 0.9rem', borderRadius: '6px', cursor: 'pointer', fontWeight: '600', fontSize: '0.85rem' }}>
                                         🔐 How Your Account Is Protected
                                     </button>
-                                    {isAdminView && (userRole === 'hr' || userRole === 'admin' || userRole === 'security' || userRole === 'superadmin') && (
+                                    {isAdminView && (userRole === 'hr' || userRole === 'admin' || userRole === 'security' || userRole === 'superadmin' || userGroups.includes('merchmanager')) && (
                                         <button
                                             onClick={() => { setCurrentPage('merchadmin'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
                                             style={{ background: 'transparent', color: '#d4af37', border: '1px solid rgba(212,175,55,0.6)', padding: '0.4rem 0.9rem', borderRadius: '6px', cursor: 'pointer', fontWeight: '600', fontSize: '0.85rem', marginLeft: '0.6rem' }}>
@@ -19848,18 +19848,19 @@ Please review and approve this request.
                                     { role: 'SuperAdmin', color: '#92400e', bg: '#fef3c7', border: '#fbbf24' },
                                     { role: 'Security', color: '#5b21b6', bg: '#ede9fe', border: '#8b5cf6' },
                                     { role: 'HR', color: '#1e40af', bg: '#dbeafe', border: '#3b82f6' },
-                                    { role: 'Admin', color: '#4338ca', bg: '#e0e7ff', border: '#6366f1' }
-                                ].map(({ role, color, bg, border }) => (
+                                    { role: 'Admin', color: '#4338ca', bg: '#e0e7ff', border: '#6366f1' },
+                                    { role: 'Team Gear Manager', group: 'merchmanager', color: '#047857', bg: '#d1fae5', border: '#10b981' }
+                                ].map(({ role, group, color, bg, border }) => (
                                     <div key={role} style={{ background: bg, padding: '1rem', borderRadius: '8px', border: `2px solid ${border}` }}>
                                         <div style={{ fontWeight: '700', color, marginBottom: '0.5rem', fontSize: '0.9rem' }}>{role}</div>
                                         {users.filter(u => {
                                             const groups = (u.groups || []).map(g => g.toLowerCase());
-                                            return groups.includes(role.toLowerCase());
+                                            return groups.includes(group || role.toLowerCase());
                                         }).map((u, i) => {
                                             const name = u.attributes?.name || u.email?.split('@')[0].split('.').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
                                             return <div key={i} style={{ fontSize: '0.8rem', color: '#334155', marginBottom: '0.2rem' }}>{name}</div>;
                                         })}
-                                        {users.filter(u => (u.groups || []).map(g => g.toLowerCase()).includes(role.toLowerCase())).length === 0 && (
+                                        {users.filter(u => (u.groups || []).map(g => g.toLowerCase()).includes(group || role.toLowerCase())).length === 0 && (
                                             <div style={{ fontSize: '0.75rem', color: '#94a3b8', fontStyle: 'italic' }}>None assigned</div>
                                         )}
                                     </div>
@@ -19907,6 +19908,7 @@ Please review and approve this request.
                                         ['Security Assessment', false, true, true, true, true],
                                         ['View Audit Logs', false, false, false, false, true],
                                         ['CSV Employee Import', false, false, true, true, true],
+                                        ['Manage Team Gear (orders, catalog, emails)', false, true, true, true, true],
                                     ].map(([perm, ...checks], i) => (
                                         <tr key={i} style={{ background: i % 2 === 0 ? '#f8fafc' : 'white' }}>
                                             <td style={{ padding: '0.5rem 0.6rem', borderBottom: '1px solid #e2e8f0', fontWeight: '500' }}>{perm}</td>
@@ -19917,6 +19919,9 @@ Please review and approve this request.
                                     ))}
                                 </tbody>
                             </table>
+                            <p style={{ fontSize: '0.8rem', color: '#475569', marginTop: '0.75rem' }}>
+                                <strong>Team Gear Manager</strong> is an add-on to the Employee role. It gives access to the Team Gear orders, catalog and email pages only, with no other Admin permissions.
+                            </p>
                         </div>
                     </div>
                 </div>

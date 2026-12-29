@@ -29,7 +29,7 @@ const BUCKET = process.env.S3_BUCKET || 'navon-tech-images';
 const IMAGE_PREFIX = 'public/images/team-gear/';
 const FORM_URL = process.env.FORM_URL || 'https://navontech.com/#merch';
 const SENDER = 'noreply@navontech.com';
-const STAFF_GROUPS = ['hr', 'admin', 'security', 'superadmin'];
+const STAFF_GROUPS = ['hr', 'admin', 'security', 'superadmin', 'merchmanager']; // merchmanager = Team Gear Manager add-on group
 
 const SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', 'One Size'];
 const DEFAULT_ITEMS = [
