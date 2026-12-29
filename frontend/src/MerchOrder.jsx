@@ -86,6 +86,7 @@ const sizeRank = (s) => { const i = SIZE_ORDER.indexOf(s); return i === -1 ? 99 
 export const CATEGORIES = [
     { key: 'Men', label: 'Unisex', option: 'Unisex (S–3XL)', note: "All unisex items fit men's sizing.", sizes: MEN_SIZES },
     { key: 'Women', label: "Women's", option: "Women's (XS–2XL)", note: "Women's items fit women's sizing.", sizes: WOMEN_SIZES },
+    { key: 'Jackets', label: 'Jackets', option: 'Jackets (S–3XL)', note: "All jackets fit men's sizing.", sizes: MEN_SIZES },
     { key: 'Hats', label: 'Hats and Caps', option: 'Hats and Caps (one size)', note: 'One size fits all.', sizes: null },
     { key: 'Office', label: 'Office Supplies', option: 'Office Supplies (no size)', note: '', sizes: null },
     { key: 'Misc', label: 'Miscellaneous', option: 'Miscellaneous (no size)', note: '', sizes: null }
@@ -102,7 +103,7 @@ export const TIERS = [
     { tier: 4, label: 'Tier 4', range: '5–9 years' },
     { tier: 5, label: 'Tier 5', range: '10+ years' }
 ];
-const DEFAULT_TIER = { Men: 1, Women: 1, Hats: 2, Office: 3, Misc: 3 };
+const DEFAULT_TIER = { Men: 1, Women: 1, Jackets: 1, Hats: 2, Office: 3, Misc: 3 };
 // Hats and Caps are always Tier 2; Office Supplies and Miscellaneous are always Tier 3. Unisex and Women's items use the tier set on the item (default Tier 1).
 const FIXED_TIER = { Hats: 2, Office: 3, Misc: 3 };
 const tierOfItem = (item) => { const fixed = FIXED_TIER[catOf(item)]; if (fixed) return fixed; const t = parseInt(item?.tier, 10); return t >= 1 && t <= 5 ? t : 1; };
