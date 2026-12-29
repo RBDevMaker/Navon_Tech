@@ -86,12 +86,17 @@ const sizeRank = (s) => { const i = SIZE_ORDER.indexOf(s); return i === -1 ? 99 
 export const CATEGORIES = [
     { key: 'Men', label: 'Unisex', option: 'Unisex (S–3XL)', note: "All unisex items fit men's sizing.", sizes: MEN_SIZES },
     { key: 'Women', label: "Women's", option: "Women's (XS–2XL)", note: "Women's items fit women's sizing.", sizes: WOMEN_SIZES },
-    { key: 'Jackets', label: 'Jackets', option: 'Jackets (S–3XL)', note: "All jackets fit men's sizing.", sizes: MEN_SIZES },
+    { key: 'Jackets', label: 'Jackets (Unisex)', section: 'Jackets', option: 'Jackets – Unisex (S–3XL)', sizes: MEN_SIZES },
+    { key: 'JacketsW', label: "Jackets (Women's)", section: 'Jackets', option: "Jackets – Women's (XS–2XL)", sizes: WOMEN_SIZES },
     { key: 'Hats', label: 'Hats and Caps', option: 'Hats and Caps (one size)', note: 'One size fits all.', sizes: null },
     { key: 'Office', label: 'Office Supplies', option: 'Office Supplies (no size)', note: '', sizes: null },
     { key: 'Misc', label: 'Miscellaneous', option: 'Miscellaneous (no size)', note: '', sizes: null }
 ];
 const CAT = Object.fromEntries(CATEGORIES.map(c => [c.key, c]));
+// Sections group categories on the form and in Items & Pictures (both jacket fits sit under "Jackets").
+const SECTION_INFO = { Jackets: { label: 'Jackets', note: "Unisex jackets fit men's sizing. Women's jackets fit women's sizing." } };
+const SECTIONS = [...new Set(CATEGORIES.map(c => c.section || c.key))].map(key => ({ key, ...(SECTION_INFO[key] || { label: CAT[key].label, note: CAT[key].note }) }));
+const sectionOf = (item) => CAT[catOf(item)].section || catOf(item);
 const catOf = (item) => CAT[item?.fit] ? item.fit : (item?.oneSize ? 'Hats' : 'Men');
 const noSize = (item) => !!item.oneSize || !CAT[catOf(item)].sizes;
 const catLabel = (key) => CAT[key]?.label || key || '';
@@ -103,7 +108,7 @@ export const TIERS = [
     { tier: 4, label: 'Tier 4', range: '5–9 years' },
     { tier: 5, label: 'Tier 5', range: '10+ years' }
 ];
-const DEFAULT_TIER = { Men: 1, Women: 1, Jackets: 1, Hats: 2, Office: 3, Misc: 3 };
+const DEFAULT_TIER = { Men: 1, Women: 1, Jackets: 1, JacketsW: 1, Hats: 2, Office: 3, Misc: 3 };
 const TIER_COLORS = ['#0ea5e9', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6']; // same colors as the email
 // Hats and Caps are always Tier 2; Office Supplies and Miscellaneous are always Tier 3. Unisex and Women's items use the tier set on the item (default Tier 1).
 const FIXED_TIER = { Hats: 2, Office: 3, Misc: 3 };
@@ -249,14 +254,14 @@ export function MerchOrderPage() {
 
                     {!catalog && !loadError && <p style={{ textAlign: 'center', color: '#64748b' }}>Loading the gear list…</p>}
                     {loadError && <p style={{ textAlign: 'center', color: '#b91c1c', fontWeight: 600 }}>{loadError}</p>}
-                    {CATEGORIES.map(c => c.key).filter(f => items.some(i => catOf(i) === f)).map(f => (
+                    {SECTIONS.filter(sec => items.some(i => sectionOf(i) === sec.key)).map(sec => { const f = sec.key; return (
                     <div key={f} style={{ marginBottom: '2rem' }}>
                     <h3 style={{ color: '#0f172a', fontSize: '1.3rem', margin: '0 0 1rem', borderBottom: `3px solid ${gold}`, paddingBottom: '0.4rem', display: 'flex', alignItems: 'baseline', gap: '0.75rem', flexWrap: 'wrap' }}>
-                        {fitLabel(f)}
-                        {CAT[f].note && <span style={{ fontSize: '0.9rem', fontWeight: 500, color: '#475569', fontStyle: 'italic' }}>{CAT[f].note}</span>}
+                        {sec.label}
+                        {sec.note && <span style={{ fontSize: '0.9rem', fontWeight: 500, color: '#475569', fontStyle: 'italic' }}>{sec.note}</span>}
                     </h3>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '1.5rem' }}>
-                        {items.filter(i => catOf(i) === f).map(item => {
+                        {items.filter(i => sectionOf(i) === f).map(item => {
                             const locked = tierOfItem(item) > myTier;
                             const p = locked ? { on: false, size: '', color: '', qty: 1 } : (picks[item.id] || { on: false, size: '', color: '', qty: 1 });
                             return (
@@ -271,6 +276,7 @@ export function MerchOrderPage() {
                                             <input type="checkbox" checked={p.on} disabled={locked} onChange={e => setPick(item.id, { on: e.target.checked })} style={{ width: '20px', height: '20px', accentColor: navy }} />
                                             {item.name}
                                         </label>
+                                        {CAT[catOf(item)].section && <span style={{ fontSize: '0.8rem', color: '#475569' }}>{catOf(item) === 'JacketsW' ? "Women's sizing (XS–2XL)" : 'Unisex sizing (S–3XL)'}</span>}
                                         <span style={{ fontSize: '0.78rem', fontWeight: 700, color: locked ? '#64748b' : '#047857' }}>{locked ? `🔒 ${TIERS[tierOfItem(item) - 1].label} and up` : `✓ ${TIERS[tierOfItem(item) - 1].label}${tierOfItem(item) < 5 ? ' and up' : ''}`}</span>
                                         {p.on && (
                                             <div style={{ display: 'grid', gridTemplateColumns: noSize(item) ? '1fr 80px' : '1fr 1fr 80px', gap: '0.6rem' }}>
@@ -303,7 +309,7 @@ export function MerchOrderPage() {
                         })}
                     </div>
                     </div>
-                    ))}
+                    ); })}
 
                     {error && <div style={{ background: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', padding: '0.8rem 1rem', borderRadius: '8px', marginTop: '1.5rem', fontWeight: 600 }}>{error}</div>}
                     <div style={{ textAlign: 'center', marginTop: '2rem' }}>
@@ -565,14 +571,14 @@ ${shown.map(r => `<tr><td>${esc(r.name)}</td><td>${g(r.gender)}</td><td>${esc(r.
                     {tab === 'items' && (
                         <div>
                             <p style={{ color: '#475569', margin: '0 0 1rem', fontSize: '0.9rem' }}>Changes here save automatically and show on the employee form right away. There is no Save button.</p>
-                            {CATEGORIES.filter(c => catalog.items.some(i => catOf(i) === c.key)).map(c => (
+                            {SECTIONS.filter(c => catalog.items.some(i => sectionOf(i) === c.key)).map(c => (
                             <div key={c.key} style={{ marginBottom: '2rem' }}>
                             <h3 style={{ color: navy, fontSize: '1.2rem', margin: '0 0 0.75rem', borderBottom: `3px solid ${gold}`, paddingBottom: '0.35rem', display: 'flex', alignItems: 'baseline', gap: '0.75rem', flexWrap: 'wrap' }}>
                                 {c.label}
                                 {c.note && <span style={{ fontSize: '0.85rem', fontWeight: 500, color: '#475569', fontStyle: 'italic' }}>{c.note}</span>}
                             </h3>
                             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '1.5rem' }}>
-                                {catalog.items.filter(i => catOf(i) === c.key).map(item => (
+                                {catalog.items.filter(i => sectionOf(i) === c.key).map(item => (
                                     <div key={item.id} style={{ background: 'white', border: `2px solid ${item.enabled ? gold : '#cbd5e1'}`, borderRadius: '12px', padding: '1.25rem', opacity: item.enabled ? 1 : 0.65 }}>
                                         <div style={{ height: '170px', background: '#f8fafc', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '0.75rem', overflow: 'hidden' }}>
                                             {item.image ? <img src={item.image} alt={item.name} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} /> : <span style={{ color: '#94a3b8', fontSize: '0.85rem' }}>No picture yet</span>}
