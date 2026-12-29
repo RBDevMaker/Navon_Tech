@@ -3,7 +3,12 @@
  *
  * Public (no sign-in):
  *   GET  /api/team-gear/catalog   -> items, colors, picture URLs
+ *   GET  /api/team-gear/me?t=...  -> who a personal email link belongs to, and their tier
  *   POST /api/team-gear/order     -> save one person's choices (same name replaces earlier choices)
+ *
+ * Tiers come from years employed (directory start date): Tier 1 under 1 year, Tier 2 1 year, Tier 3 2-4 years,
+ * Tier 4 5-9 years, Tier 5 10+ years. No start date = Tier 1. Each item has a minimum tier; higher tiers get
+ * everything the lower tiers get. Orders without a personal link are treated as Tier 1.
  *
  * Staff only (Cognito authorizer + HR/Admin/security/SuperAdmin group):
  *   GET  /api/team-gear/orders    -> all orders
@@ -17,6 +22,7 @@ const { DynamoDBClient } = require('@aws-sdk/client-dynamodb');
 const { DynamoDBDocumentClient, GetCommand, PutCommand, ScanCommand, DeleteCommand, QueryCommand } = require('@aws-sdk/lib-dynamodb');
 const { S3Client, PutObjectCommand } = require('@aws-sdk/client-s3');
 const { SESClient, SendEmailCommand } = require('@aws-sdk/client-ses');
+const crypto = require('crypto');
 
 const region = process.env.AWS_REGION || 'us-east-1';
 const doc = DynamoDBDocumentClient.from(new DynamoDBClient({ region }));
@@ -35,6 +41,40 @@ const SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', 'One Size'];
 // Each item has a category in "fit": 'Men' (shown as Unisex), 'Women', 'Hats', 'Office' or 'Misc'.
 // Unisex and Women's use their own size lists; the others have no size ("One Size").
 const FIT_SIZES = { Men: ['S', 'M', 'L', 'XL', '2XL', '3XL'], Women: ['XS', 'S', 'M', 'L', 'XL', '2XL'], Hats: null, Office: null, Misc: null };
+// Default minimum tier per category when an item has no tier set.
+const DEFAULT_TIER = { Men: 1, Women: 1, Hats: 2, Office: 3, Misc: 3 };
+const tierOfItem = (i) => { const t = parseInt(i && i.tier, 10); return t >= 1 && t <= 5 ? t : DEFAULT_TIER[catOf(i)] || 1; };
+function tierFromStart(startDate) {
+    const s = String(startDate || '').trim();
+    let d = null;
+    let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if (m) d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+    else if ((m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/))) d = new Date(Date.UTC(+m[3], +m[1] - 1, +m[2]));
+    if (!d || isNaN(d)) return { tier: 1, years: null };
+    const now = new Date();
+    let years = now.getUTCFullYear() - d.getUTCFullYear();
+    if (now.getUTCMonth() < d.getUTCMonth() || (now.getUTCMonth() === d.getUTCMonth() && now.getUTCDate() < d.getUTCDate())) years--;
+    if (years < 0) years = 0;
+    const tier = years >= 10 ? 5 : years >= 5 ? 4 : years >= 2 ? 3 : years >= 1 ? 2 : 1;
+    return { tier, years };
+}
+// Personal email links: a random token that maps to one employee's work email.
+async function personFromToken(token) {
+    const t = String(token || '').trim();
+    if (!/^[a-f0-9]{48}$/.test(t)) return null;
+    const link = (await doc.send(new GetCommand({ TableName: TABLE, Key: { PK: 'LINK', SK: t } }))).Item;
+    if (!link) return null;
+    const prof = (await doc.send(new GetCommand({ TableName: DIRECTORY_TABLE, Key: { PK: `EMPLOYEE#${link.email}`, SK: 'PROFILE' } }))).Item;
+    if (!prof || prof.active === false || prof.employmentType === 'Archived') return null;
+    const name = String(prof.name || link.name || '').trim();
+    const parts = name.split(/\s+/);
+    return { email: link.email, name, firstName: parts[0] || '', lastName: parts.slice(1).join(' '), ...tierFromStart(prof.startDate) };
+}
+async function newLink(email, name) {
+    const token = crypto.randomBytes(24).toString('hex');
+    await doc.send(new PutCommand({ TableName: TABLE, Item: { PK: 'LINK', SK: token, email, name, createdAt: new Date().toISOString() } }));
+    return `https://navontech.com/?gear=${token}#merch`;
+}
 const catOf = (i) => (i && i.fit in FIT_SIZES) ? i.fit : (i && i.oneSize ? 'Hats' : 'Men');
 const DEFAULT_ITEMS = [
     { id: 'short-sleeve', name: 'Short Sleeve Shirt', oneSize: false, enabled: true, colors: ['Navy', 'Black', 'White', 'Gray', 'Royal Blue'], image: '' },
@@ -83,6 +123,7 @@ function cleanItems(items) {
             name: str(i.name, 60) || 'Item',
             oneSize: !!i.oneSize,
             fit: catOf(i),
+            tier: tierOfItem(i),
             enabled: i.enabled !== false,
             colors: (Array.isArray(i.colors) ? i.colors : []).map(c => str(c, 30)).filter(Boolean).slice(0, 15),
             image: image.startsWith(`https://${BUCKET}.s3.`) ? image : ''
@@ -112,7 +153,7 @@ async function recipients() {
     return [...out.entries()].map(([email, name]) => ({ email, name })).sort((a, b) => a.name.localeCompare(b.name));
 }
 
-function emailHtml(firstName) {
+function emailHtml(firstName, url = FORM_URL) {
     return `<!DOCTYPE html><html><head><meta charset="utf-8"></head>
 <body style="margin:0;padding:0;background-color:#f1f5f9;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
 <table width="100%" cellpadding="0" cellspacing="0" style="background-color:#f1f5f9;padding:40px 20px;"><tr><td align="center">
@@ -123,31 +164,31 @@ function emailHtml(firstName) {
 <tr><td style="background:#d4af37;height:4px;"></td></tr>
 <tr><td style="padding:36px 40px;">
 <h2 style="color:#1e3a8a;font-size:22px;margin:0 0 18px;">Hi ${esc(firstName) || 'there'},</h2>
-<p style="color:#334155;font-size:16px;line-height:1.6;margin:0 0 18px;">We're ordering Navon team gear and want you to pick what you'd like. You can choose from <strong>short sleeve shirts, long sleeve shirts, sweaters, winter hats and caps</strong>, in the colors and sizes that work for you.</p>
+<p style="color:#334155;font-size:16px;line-height:1.6;margin:0 0 18px;">We're ordering Navon team gear and want you to pick what you'd like. The items you can choose depend on your <strong>tier</strong>, which is based on how long you've been with Navon. The longer you've been here, the more you can pick from.</p>
 <table width="100%" cellpadding="0" cellspacing="0" style="background:#f8fafc;border:2px solid #e2e8f0;border-radius:12px;margin:0 0 24px;"><tr><td style="padding:20px 24px;">
 <h3 style="color:#1e3a8a;font-size:16px;margin:0 0 12px;border-bottom:2px solid #d4af37;padding-bottom:8px;">How it works</h3>
 <ol style="color:#334155;font-size:15px;line-height:1.8;margin:0;padding-left:20px;">
-<li>Click the button below. <strong>No sign-in needed.</strong></li>
-<li>Enter your first name and full last name.</li>
+<li>Click the button below. <strong>No sign-in needed.</strong> This link is just for you, so please don't forward it.</li>
+<li>Your name and tier are filled in for you. Your tier is based on how long you've been with Navon.</li>
 <li>Tick the items you want, then pick a size, color and quantity for each.</li>
 <li>Submit. Need to change something? Use the same link and name again and your new choices replace the old ones.</li>
 </ol></td></tr></table>
 <table width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;"><tr><td align="center">
-<a href="${FORM_URL}" style="display:inline-block;background:#d4af37;color:#0f172a;text-decoration:none;padding:14px 36px;border-radius:8px;font-size:16px;font-weight:700;">Choose My Gear &rarr;</a>
+<a href="${esc(url)}" style="display:inline-block;background:#d4af37;color:#0f172a;text-decoration:none;padding:14px 36px;border-radius:8px;font-size:16px;font-weight:700;">Choose My Gear &rarr;</a>
 </td></tr></table>
-<p style="color:#64748b;font-size:14px;line-height:1.6;margin:0;">Questions? Contact <a href="mailto:rachelle.briscoe@navontech.com" style="color:#1e3a8a;">rachelle.briscoe@navontech.com</a>.</p>
+<p style="color:#64748b;font-size:14px;line-height:1.6;margin:0;">Questions? Contact <a href="mailto:merch@navontech.com" style="color:#1e3a8a;">merch@navontech.com</a>.</p>
 </td></tr>
 <tr><td style="background:#f8fafc;padding:18px 40px;text-align:center;border-top:1px solid #e2e8f0;">
 <p style="color:#94a3b8;font-size:12px;margin:0;">Navon Technologies &bull; Where Smart Meets Solutions</p></td></tr>
 </table></td></tr></table></body></html>`;
 }
 
-function emailText(firstName) {
+function emailText(firstName, url = FORM_URL) {
     return `Hi ${firstName || 'there'},
 
-We're ordering Navon team gear and want you to pick what you'd like: short sleeve shirts, long sleeve shirts, sweaters, winter hats and caps.
+We're ordering Navon team gear and want you to pick what you'd like. The items you can choose depend on your tier, which is based on how long you've been with Navon.
 
-Choose your gear here (no sign-in needed): ${FORM_URL}
+Choose your gear here (no sign-in needed, this link is just for you): ${url}
 
 Enter your first name and full last name, then pick a size, color and quantity for each item you want. Need to change something? Use the same link and name again and your new choices replace the old ones.
 
@@ -158,12 +199,13 @@ Navon Technologies`;
 
 async function sendOne(to, name) {
     const first = String(name || '').split(' ')[0];
+    const url = await newLink(to, name);
     await ses.send(new SendEmailCommand({
         Source: SENDER,
         Destination: { ToAddresses: [to] },
         Message: {
             Subject: { Data: 'Pick your Navon team gear' },
-            Body: { Html: { Data: emailHtml(first) }, Text: { Data: emailText(first) } }
+            Body: { Html: { Data: emailHtml(first, url) }, Text: { Data: emailText(first, url) } }
         }
     }));
 }
@@ -179,10 +221,18 @@ exports.handler = async (event) => {
             return reply(200, { items: await loadCatalog() });
         }
 
+        if (method === 'GET' && path.endsWith('/team-gear/me')) {
+            const p = await personFromToken(event.queryStringParameters?.t);
+            if (!p) return reply(404, { error: 'This link is not valid. Please use the link from your most recent Team Gear email.' });
+            return reply(200, { name: p.name, firstName: p.firstName, lastName: p.lastName, tier: p.tier, years: p.years });
+        }
         if (method === 'POST' && path.endsWith('/team-gear/order')) {
             const body = JSON.parse(event.body || '{}');
-            const first = str(body.firstName, 40);
-            const last = str(body.lastName, 60);
+            const person = body.token ? await personFromToken(body.token) : null;
+            if (body.token && !person) return reply(400, { error: 'This link is not valid. Please use the link from your most recent Team Gear email.' });
+            const myTier = person ? person.tier : 1;
+            const first = person ? str(person.firstName, 40) : str(body.firstName, 40);
+            const last = person ? str(person.lastName, 60) : str(body.lastName, 60);
             if (!first || !last) return reply(400, { error: 'Please enter your first and last name.' });
 
             const items = await loadCatalog();
@@ -192,6 +242,7 @@ exports.handler = async (event) => {
             for (const l of body.lines) {
                 const item = byId[str(l.itemId, 60)];
                 if (!item) return reply(400, { error: 'One of the items is no longer available. Please refresh the page.' });
+                if (tierOfItem(item) > myTier) return reply(400, { error: `${item.name} is for Tier ${tierOfItem(item)} and up.` });
                 const fit = catOf(item);
                 const noSize = item.oneSize || !FIT_SIZES[fit];
                 const size = noSize ? 'One Size' : str(l.size, 10);
@@ -205,9 +256,9 @@ exports.handler = async (event) => {
             const id = name.toLowerCase();
             const fits = [...new Set(lines.map(l => l.gender))];
             const gender = fits.length === 1 ? fits[0] : 'Mixed';
-            const order = { PK: 'ORDER', SK: id, id, name, gender, lines, createdAt: new Date().toISOString() };
+            const order = { PK: 'ORDER', SK: id, id, name, gender, tier: myTier, ...(person ? { email: person.email } : {}), lines, createdAt: new Date().toISOString() };
             await doc.send(new PutCommand({ TableName: TABLE, Item: order }));
-            return reply(200, { ok: true, order: { id, name, gender, lines, createdAt: order.createdAt } });
+            return reply(200, { ok: true, order: { id, name, gender, tier: myTier, lines, createdAt: order.createdAt } });
         }
 
         // ---------- staff only ----------
