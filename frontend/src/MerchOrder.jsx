@@ -103,8 +103,9 @@ export const TIERS = [
     { tier: 5, label: 'Tier 5', range: '10+ years' }
 ];
 const DEFAULT_TIER = { Men: 1, Women: 1, Hats: 2, Office: 3, Misc: 3 };
-// Category sets the lowest tier (Hats and Caps: 2, Office Supplies and Miscellaneous: 3); an item can be set higher, never lower.
-const tierOfItem = (item) => { const min = DEFAULT_TIER[catOf(item)] || 1; const t = parseInt(item?.tier, 10); return t >= 1 && t <= 5 ? Math.max(t, min) : min; };
+// Hats and Caps are always Tier 2; Office Supplies and Miscellaneous are always Tier 3. Unisex and Women's items use the tier set on the item (default Tier 1).
+const FIXED_TIER = { Hats: 2, Office: 3, Misc: 3 };
+const tierOfItem = (item) => { const fixed = FIXED_TIER[catOf(item)]; if (fixed) return fixed; const t = parseInt(item?.tier, 10); return t >= 1 && t <= 5 ? t : 1; };
 const gearToken = () => {
     try {
         const q = new URLSearchParams(window.location.search).get('gear');
@@ -576,9 +577,11 @@ ${shown.map(r => `<tr><td>${esc(r.name)}</td><td>${g(r.gender)}</td><td>${esc(r.
                                             {CATEGORIES.map(c => <option key={c.key} value={c.key}>{c.option}</option>)}
                                         </select>
                                         <label style={labelStyle}>Tier (minimum years employed)</label>
-                                        <select style={{ ...inputStyle, marginBottom: '0.6rem' }} value={tierOfItem(item)} onChange={e => updateItem(item.id, { tier: Number(e.target.value) })}>
-                                            {TIERS.filter(t => t.tier >= (DEFAULT_TIER[catOf(item)] || 1)).map(t => <option key={t.tier} value={t.tier}>{t.label} ({t.range}) and up</option>)}
-                                        </select>
+                                        {FIXED_TIER[catOf(item)]
+                                            ? <div style={{ ...inputStyle, marginBottom: '0.6rem', background: '#f1f5f9', color: '#334155' }}>{TIERS[tierOfItem(item) - 1].label} ({TIERS[tierOfItem(item) - 1].range}) and up <span style={{ color: '#64748b', fontSize: '0.8rem' }}>(set by {catLabel(catOf(item))})</span></div>
+                                            : <select style={{ ...inputStyle, marginBottom: '0.6rem' }} value={tierOfItem(item)} onChange={e => updateItem(item.id, { tier: Number(e.target.value) })}>
+                                                {TIERS.map(t => <option key={t.tier} value={t.tier}>{t.label} ({t.range}) and up</option>)}
+                                            </select>}
                                         <label style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', fontSize: '0.9rem', marginBottom: '0.75rem' }}><input type="checkbox" checked={item.enabled} onChange={e => updateItem(item.id, { enabled: e.target.checked })} /> Show on the order form</label>
                                         <button onClick={() => deleteItem(item.id, item.name)} style={{ background: 'transparent', border: '1px solid #fecaca', color: '#dc2626', padding: '0.4rem 0.8rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.8rem' }}>Remove item</button>
                                     </div>
