@@ -52,7 +52,7 @@ const merchStore = {
     deleteOrder: async (id) => api(`/orders/${encodeURIComponent(id)}`, { method: 'DELETE', auth: true }),
     uploadImage: async (itemId, image) => (await api('/image', { method: 'POST', body: { itemId, image }, auth: true })).url,
     recipients: async () => (await api('/recipients', { auth: true })).recipients || [],
-    send: async (mode) => api('/send', { method: 'POST', body: { mode }, auth: true })
+    send: async (mode, emails) => api('/send', { method: 'POST', body: { mode, emails }, auth: true })
 };
 
 // Shrink an uploaded picture so it is light enough to store and show quickly.
@@ -261,6 +261,7 @@ export function MerchAdminPage({ onBack }) {
     const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(true);
     const [recips, setRecips] = useState(null);
+    const [picked, setPicked] = useState(null); // Set of emails chosen for the send (null = everyone, until the list loads)
     const [testSent, setTestSent] = useState(false);
     const [sending, setSending] = useState(false);
     const [sendResult, setSendResult] = useState(null);
@@ -273,7 +274,7 @@ export function MerchAdminPage({ onBack }) {
         finally { setLoading(false); }
     };
     useEffect(() => { reload(); }, []);
-    useEffect(() => { if (tab === 'send' && !recips) merchStore.recipients().then(setRecips).catch(err => setMsg(err.message)); }, [tab]);
+    useEffect(() => { if (tab === 'send' && !recips) merchStore.recipients().then(list => { setRecips(list); setPicked(new Set(list.map(r => r.email))); }).catch(err => setMsg(err.message)); }, [tab]);
     const [sort, setSort] = useState({ key: 'item', dir: 'asc' });
     const [filters, setFilters] = useState({ item: '', gender: '', color: '', size: '' });
     const [msg, setMsg] = useState('');
@@ -382,15 +383,17 @@ ${shown.map(r => `<tr><td>${esc(r.name)}</td><td>${g(r.gender)}</td><td>${esc(r.
         catch (err) { setMsg(err.message); }
         finally { setSending(false); }
     };
-    const sendAll = async () => {
-        if (!recips?.length) return;
-        if (!window.confirm(`Send the Team Gear email to all ${recips.length} employees now? This cannot be undone.`)) return;
+    const sendSelected = async () => {
+        const emails = [...(picked || [])];
+        if (!emails.length) return;
+        const all = emails.length === recips?.length;
+        if (!window.confirm(`Send the Team Gear email to ${all ? 'all ' : ''}${emails.length} employee${emails.length === 1 ? '' : 's'} now? This cannot be undone.`)) return;
         setSending(true); setSendResult(null);
-        try { const r = await merchStore.send('all'); setSendResult({ kind: 'all', ...r }); }
+        try { const r = await merchStore.send(all ? 'all' : 'selected', all ? undefined : emails); setSendResult({ kind: 'all', ...r }); }
         catch (err) { setMsg(err.message); }
         finally { setSending(false); }
     };
-
+    const togglePick = (email) => setPicked(prev => { const n = new Set(prev); if (n.has(email)) n.delete(email); else n.add(email); return n; });
     const th = (key, label, extra = {}) => (
         <th onClick={() => toggleSort(key)} style={{ textAlign: extra.right ? 'right' : 'left', padding: '0.7rem 0.9rem', background: '#e2e8f0', color: '#0f172a', cursor: 'pointer', userSelect: 'none', whiteSpace: 'nowrap', fontSize: '0.85rem' }}>{label}{arrow(key)}</th>
     );
@@ -426,20 +429,26 @@ ${shown.map(r => `<tr><td>${esc(r.name)}</td><td>${g(r.gender)}</td><td>${esc(r.
                             <h3 style={{ margin: '0 0 0.5rem', color: navy }}>Email the order form to employees</h3>
                             <p style={{ margin: '0 0 1rem', color: '#475569' }}>Sends "Pick your Navon team gear" with a button to the order form. It goes to every active employee whose work email ends in navontech.com.</p>
                             <ol style={{ margin: '0 0 1.25rem', paddingLeft: '1.25rem' }}>
-                                <li><strong>Send a test to yourself</strong> and check how it looks in your inbox.</li>
-                                <li>Then <strong>send to everyone</strong>.</li>
+                                <li>Optional: <strong>send a test to yourself</strong> to see how it looks.</li>
+                                <li>Tick the employees below (or <strong>Select all</strong>), then <strong>send</strong>.</li>
                             </ol>
                             <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', marginBottom: '1.25rem' }}>
-                                <button onClick={sendTest} disabled={sending} style={{ background: 'white', color: navy, border: `2px solid ${navy}`, padding: '0.7rem 1.4rem', borderRadius: '8px', fontWeight: 700, cursor: sending ? 'wait' : 'pointer' }}>1. Send test to me</button>
-                                <button onClick={sendAll} disabled={sending || !testSent || !recips?.length} title={!testSent ? 'Send yourself a test first' : ''} style={{ background: testSent ? gold : '#e2e8f0', color: '#0f172a', border: 'none', padding: '0.7rem 1.4rem', borderRadius: '8px', fontWeight: 700, cursor: (sending || !testSent) ? 'not-allowed' : 'pointer' }}>2. Send to all {recips ? recips.length : ''} employees</button>
+                                <button onClick={sendTest} disabled={sending} style={{ background: 'white', color: navy, border: `2px solid ${navy}`, padding: '0.7rem 1.4rem', borderRadius: '8px', fontWeight: 700, cursor: sending ? 'wait' : 'pointer' }}>Send test to me</button>
+                                <button onClick={sendSelected} disabled={sending || !picked?.size} style={{ background: picked?.size ? gold : '#e2e8f0', color: '#0f172a', border: 'none', padding: '0.7rem 1.4rem', borderRadius: '8px', fontWeight: 700, cursor: (sending || !picked?.size) ? 'not-allowed' : 'pointer' }}>Send to {picked?.size || 0} selected</button>
                             </div>
                             {sending && <p style={{ color: '#64748b' }}>Sending… please keep this page open.</p>}
                             {sendResult?.kind === 'test' && <p style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', color: '#166534', padding: '0.7rem 1rem', borderRadius: '8px' }}>Test sent to {sendResult.to?.join(', ')}. Check your inbox (and spam folder), then send to everyone.</p>}
                             {sendResult?.kind === 'all' && <p style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', color: '#166534', padding: '0.7rem 1rem', borderRadius: '8px' }}>Sent to {sendResult.sent} employee{sendResult.sent === 1 ? '' : 's'}.{sendResult.failed?.length ? ` Could not send to: ${sendResult.failed.join(', ')}.` : ''}</p>}
-                            <h4 style={{ margin: '1.25rem 0 0.5rem', color: navy }}>Who will get it {recips ? `(${recips.length})` : ''}</h4>
+                            <h4 style={{ margin: '1.25rem 0 0.5rem', color: navy }}>Who will get it {recips ? `(${picked?.size || 0} of ${recips.length} selected)` : ''}</h4>
+                            {recips && (
+                                <div style={{ display: 'flex', gap: '0.75rem', marginBottom: '0.6rem' }}>
+                                    <button onClick={() => setPicked(new Set(recips.map(r => r.email)))} style={{ background: 'white', color: navy, border: `1px solid ${navy}`, borderRadius: '6px', padding: '0.3rem 0.8rem', fontWeight: 600, cursor: 'pointer' }}>Select all</button>
+                                    <button onClick={() => setPicked(new Set())} style={{ background: 'white', color: navy, border: `1px solid ${navy}`, borderRadius: '6px', padding: '0.3rem 0.8rem', fontWeight: 600, cursor: 'pointer' }}>Select none</button>
+                                </div>
+                            )}
                             {!recips ? <p style={{ color: '#64748b' }}>Loading list…</p> : (
                                 <div style={{ columns: '2 240px', fontSize: '0.9rem', color: '#334155' }}>
-                                    {recips.map(r => <div key={r.email} style={{ breakInside: 'avoid', padding: '0.15rem 0' }}>{r.name || '(no name)'} <span style={{ color: '#94a3b8' }}>&lt;{r.email}&gt;</span></div>)}
+                                    {recips.map(r => <label key={r.email} style={{ display: 'block', breakInside: 'avoid', padding: '0.15rem 0', cursor: 'pointer' }}><input type="checkbox" checked={!!picked?.has(r.email)} onChange={() => togglePick(r.email)} style={{ marginRight: '0.5rem' }} />{r.name || '(no name)'} <span style={{ color: '#94a3b8' }}>&lt;{r.email}&gt;</span></label>)}
                                 </div>
                             )}
                         </div>
