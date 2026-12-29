@@ -48,6 +48,7 @@ const merchStore = {
     loadCatalog: async () => (await api('/catalog')).items || DEFAULT_CATALOG.items,
     saveCatalog: async (items) => (await api('/catalog', { method: 'PUT', body: { items }, auth: true })).items,
     submitOrder: async (order) => (await api('/order', { method: 'POST', body: order })).order,
+    me: async (t) => api(`/me?t=${encodeURIComponent(t)}`),
     loadOrders: async () => (await api('/orders', { auth: true })).orders || [],
     deleteOrder: async (id) => api(`/orders/${encodeURIComponent(id)}`, { method: 'DELETE', auth: true }),
     uploadImage: async (itemId, image) => (await api('/image', { method: 'POST', body: { itemId, image }, auth: true })).url,
@@ -93,6 +94,24 @@ const CAT = Object.fromEntries(CATEGORIES.map(c => [c.key, c]));
 const catOf = (item) => CAT[item?.fit] ? item.fit : (item?.oneSize ? 'Hats' : 'Men');
 const noSize = (item) => !!item.oneSize || !CAT[catOf(item)].sizes;
 const catLabel = (key) => CAT[key]?.label || key || '';
+// Tiers: years employed. Each item has a minimum tier; higher tiers include everything below.
+export const TIERS = [
+    { tier: 1, label: 'Tier 1', range: 'under 1 year' },
+    { tier: 2, label: 'Tier 2', range: '1 year' },
+    { tier: 3, label: 'Tier 3', range: '2–4 years' },
+    { tier: 4, label: 'Tier 4', range: '5–9 years' },
+    { tier: 5, label: 'Tier 5', range: '10+ years' }
+];
+const DEFAULT_TIER = { Men: 1, Women: 1, Hats: 2, Office: 3, Misc: 3 };
+const tierOfItem = (item) => { const t = parseInt(item?.tier, 10); return t >= 1 && t <= 5 ? t : DEFAULT_TIER[catOf(item)] || 1; };
+const gearToken = () => {
+    try {
+        const q = new URLSearchParams(window.location.search).get('gear');
+        if (q) return q;
+        const h = window.location.hash.split('?')[1];
+        return h ? new URLSearchParams(h).get('gear') : null;
+    } catch (e) { return null; }
+};
 const catRank = (key) => { const i = CATEGORIES.findIndex(c => c.key === key); return i === -1 ? 99 : i; };
 const esc = (v) => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -124,6 +143,14 @@ export function MerchOrderPage() {
     const [loadError, setLoadError] = useState('');
     const [busy, setBusy] = useState(false);
     useEffect(() => { merchStore.loadCatalog().then(items => setCatalog({ items })).catch(() => setLoadError('The gear list could not be loaded. Please refresh the page.')); }, []);
+    const [token] = useState(gearToken);
+    const [me, setMe] = useState(null); // { name, firstName, lastName, tier, years } from the personal link
+    const [meError, setMeError] = useState('');
+    useEffect(() => {
+        if (!token) return;
+        merchStore.me(token).then(m => { setMe(m); setFirstName(m.firstName || ''); setLastName(m.lastName || ''); }).catch(err => setMeError(err.message));
+    }, [token]);
+    const myTier = me ? me.tier : 1;
     const [firstName, setFirstName] = useState('');
     const [lastName, setLastName] = useState('');
     const [picks, setPicks] = useState({}); // itemId -> { on, size, color, qty }
@@ -141,13 +168,13 @@ export function MerchOrderPage() {
         setError('');
         const first = firstName.trim().replace(/\s+/g, ' ');
         const last = lastName.trim().replace(/\s+/g, ' ');
-        if (!first) return setError('Please enter your first name.');
-        if (!last) return setError('Please enter your full last name.');
+        if (!me && !first) return setError('Please enter your first name.');
+        if (!me && !last) return setError('Please enter your full last name.');
         const cleanName = `${first} ${last}`;
         const lines = [];
         for (const item of items) {
             const p = picks[item.id];
-            if (!p || !p.on) continue;
+            if (!p || !p.on || tierOfItem(item) > myTier) continue;
             const size = noSize(item) ? 'One Size' : p.size;
             if (!size) return setError(`Please choose a size for: ${item.name}.`);
             if (!p.color) return setError(`Please choose a color for: ${item.name}.`);
@@ -156,7 +183,7 @@ export function MerchOrderPage() {
         if (lines.length === 0) return setError('Please select at least one item.');
         setBusy(true);
         try {
-            const saved = await merchStore.submitOrder({ firstName: first, lastName: last, lines });
+            const saved = await merchStore.submitOrder({ firstName: first, lastName: last, lines, ...(me ? { token } : {}) });
             setDone(saved);
             window.scrollTo({ top: 0, behavior: 'smooth' });
         } catch (err) {
@@ -192,9 +219,15 @@ export function MerchOrderPage() {
                 <form onSubmit={submit} style={{ maxWidth: '1100px', margin: '0 auto' }}>
                     <div style={{ background: 'white', border: `2px solid ${gold}`, borderRadius: '12px', padding: '1.75rem', marginBottom: '2rem' }}>
                         <h3 style={{ margin: '0 0 1rem', color: '#0f172a', fontSize: '1.3rem' }}>About you</h3>
+                        <div style={{ background: '#fef9e7', border: `1px solid ${gold}`, borderRadius: '8px', padding: '0.8rem 1rem', marginBottom: '1rem', color: '#1e293b', fontSize: '0.95rem', lineHeight: 1.6 }}>
+                            {me
+                                ? <><strong>You're {TIERS[myTier - 1].label}</strong> ({TIERS[myTier - 1].range} with Navon). Items above your tier are grayed out.</>
+                                : <><strong>Tier 1 items are shown.</strong> {meError ? meError : 'Open the personal link from your Team Gear email to see the items for your tier.'}</>}
+                            <div style={{ fontSize: '0.8rem', color: '#64748b', marginTop: '0.35rem' }}>{TIERS.map(t => `${t.label}: ${t.range}`).join(' • ')}. Each tier also gets everything in the tiers below it.</div>
+                        </div>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem' }}>
-                            <div><label style={labelStyle}>First name *</label><input style={inputStyle} value={firstName} onChange={e => setFirstName(e.target.value)} autoComplete="given-name" /></div>
-                            <div><label style={labelStyle}>Last name *</label><input style={inputStyle} value={lastName} onChange={e => setLastName(e.target.value)} autoComplete="family-name" /></div>
+                            <div><label style={labelStyle}>First name *</label><input style={{ ...inputStyle, ...(me ? { background: '#f1f5f9' } : {}) }} value={firstName} readOnly={!!me} onChange={e => setFirstName(e.target.value)} autoComplete="given-name" /></div>
+                            <div><label style={labelStyle}>Last name *</label><input style={{ ...inputStyle, ...(me ? { background: '#f1f5f9' } : {}) }} value={lastName} readOnly={!!me} onChange={e => setLastName(e.target.value)} autoComplete="family-name" /></div>
                         </div>
                     </div>
 
@@ -208,9 +241,10 @@ export function MerchOrderPage() {
                     </h3>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '1.5rem' }}>
                         {items.filter(i => catOf(i) === f).map(item => {
-                            const p = picks[item.id] || { on: false, size: '', color: '', qty: 1 };
+                            const locked = tierOfItem(item) > myTier;
+                            const p = locked ? { on: false, size: '', color: '', qty: 1 } : (picks[item.id] || { on: false, size: '', color: '', qty: 1 });
                             return (
-                                <div key={item.id} style={{ background: 'white', border: `2px solid ${p.on ? gold : '#e2e8f0'}`, borderRadius: '12px', overflow: 'hidden', boxShadow: p.on ? '0 4px 15px rgba(212,175,55,0.25)' : 'none', display: 'flex', flexDirection: 'column' }}>
+                                <div key={item.id} title={locked ? `For ${TIERS[tierOfItem(item) - 1].label} and up` : ''} style={{ background: locked ? '#f1f5f9' : 'white', border: `2px solid ${p.on ? gold : '#e2e8f0'}`, borderRadius: '12px', overflow: 'hidden', boxShadow: p.on ? '0 4px 15px rgba(212,175,55,0.25)' : 'none', display: 'flex', flexDirection: 'column', opacity: locked ? 0.45 : 1, filter: locked ? 'grayscale(1)' : 'none' }}>
                                     <div style={{ height: '220px', background: '#f8fafc', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                                         {item.image
                                             ? <img src={item.image} alt={item.name} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
@@ -218,9 +252,10 @@ export function MerchOrderPage() {
                                     </div>
                                     <div style={{ padding: '1.25rem', display: 'flex', flexDirection: 'column', gap: '0.75rem', flex: 1 }}>
                                         <label style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', fontWeight: 700, fontSize: '1.1rem', color: '#0f172a', cursor: 'pointer' }}>
-                                            <input type="checkbox" checked={p.on} onChange={e => setPick(item.id, { on: e.target.checked })} style={{ width: '20px', height: '20px', accentColor: navy }} />
+                                            <input type="checkbox" checked={p.on} disabled={locked} onChange={e => setPick(item.id, { on: e.target.checked })} style={{ width: '20px', height: '20px', accentColor: navy }} />
                                             {item.name}
                                         </label>
+                                        <span style={{ fontSize: '0.78rem', fontWeight: 700, color: locked ? '#64748b' : '#047857' }}>{locked ? `🔒 ${TIERS[tierOfItem(item) - 1].label} and up` : `✓ ${TIERS[tierOfItem(item) - 1].label}${tierOfItem(item) < 5 ? ' and up' : ''}`}</span>
                                         {p.on && (
                                             <div style={{ display: 'grid', gridTemplateColumns: noSize(item) ? '1fr 80px' : '1fr 1fr 80px', gap: '0.6rem' }}>
                                                 {!noSize(item) && (
@@ -295,7 +330,7 @@ export function MerchAdminPage({ onBack }) {
 
     // one row per item line
     const rows = useMemo(() => orders.flatMap(o => o.lines.map(l => ({
-        id: o.id, name: o.name, gender: l.gender || o.gender, item: l.item, size: l.size, color: l.color, qty: l.qty, date: o.createdAt.slice(0, 10)
+        id: o.id, name: o.name, tier: o.tier || 1, gender: l.gender || o.gender, item: l.item, size: l.size, color: l.color, qty: l.qty, date: o.createdAt.slice(0, 10)
     }))), [orders]);
 
     const options = (key) => [...new Set(rows.map(r => r[key]))].sort((a, b) => key === 'size' ? sizeRank(a) - sizeRank(b) : String(a).localeCompare(String(b)));
@@ -330,7 +365,7 @@ export function MerchAdminPage({ onBack }) {
 
     const exportExcel = () => {
         const wb = XLSX.utils.book_new();
-        const detail = shown.map(r => ({ Name: r.name, Category: catLabel(r.gender), Item: r.item, Size: r.size, Color: r.color, Qty: r.qty, 'Date Submitted': r.date }));
+        const detail = shown.map(r => ({ Name: r.name, Tier: r.tier, Category: catLabel(r.gender), Item: r.item, Size: r.size, Color: r.color, Qty: r.qty, 'Date Submitted': r.date }));
         const ws1 = XLSX.utils.json_to_sheet(detail);
         ws1['!cols'] = [{ wch: 26 }, { wch: 10 }, { wch: 22 }, { wch: 10 }, { wch: 14 }, { wch: 6 }, { wch: 14 }];
         ws1['!autofilter'] = { ref: ws1['!ref'] };
@@ -484,11 +519,11 @@ ${shown.map(r => `<tr><td>${esc(r.name)}</td><td>${g(r.gender)}</td><td>${esc(r.
                                     <p style={{ color: '#475569', margin: '0 0 0.75rem', fontSize: '0.9rem' }}><strong>{totalQty}</strong> pieces across <strong>{shown.length}</strong> lines. Click a column heading to sort.</p>
                                     <div style={{ overflowX: 'auto' }}>
                                         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-                                            <thead><tr>{th('name', 'Name')}{th('gender', 'Category')}{th('item', 'Item')}{th('size', 'Size')}{th('color', 'Color')}{th('qty', 'Qty', { right: true })}{th('date', 'Date')}<th style={{ background: '#e2e8f0' }}></th></tr></thead>
+                                            <thead><tr>{th('name', 'Name')}{th('tier', 'Tier')}{th('gender', 'Category')}{th('item', 'Item')}{th('size', 'Size')}{th('color', 'Color')}{th('qty', 'Qty', { right: true })}{th('date', 'Date')}<th style={{ background: '#e2e8f0' }}></th></tr></thead>
                                             <tbody>
                                                 {shown.map((r, i) => (
                                                     <tr key={i}>
-                                                        <td style={td}>{r.name}</td><td style={td}>{catLabel(r.gender)}</td><td style={td}>{r.item}</td>
+                                                        <td style={td}>{r.name}</td><td style={td}>{r.tier}</td><td style={td}>{catLabel(r.gender)}</td><td style={td}>{r.item}</td>
                                                         <td style={td}>{r.size}</td><td style={td}>{r.color}</td><td style={{ ...td, textAlign: 'right' }}>{r.qty}</td><td style={td}>{r.date}</td>
                                                         <td style={{ ...td, textAlign: 'right' }}><button onClick={() => removeOrder(r.id, r.name)} title="Delete this person's choices" style={{ background: 'transparent', border: 'none', color: '#dc2626', cursor: 'pointer', fontSize: '0.8rem' }}>Delete</button></td>
                                                     </tr>
@@ -538,6 +573,10 @@ ${shown.map(r => `<tr><td>${esc(r.name)}</td><td>${g(r.gender)}</td><td>${esc(r.
                                         <label style={labelStyle}>Fit</label>
                                         <select style={{ ...inputStyle, marginBottom: '0.6rem' }} value={catOf(item)} onChange={e => updateItem(item.id, { fit: e.target.value })}>
                                             {CATEGORIES.map(c => <option key={c.key} value={c.key}>{c.option}</option>)}
+                                        </select>
+                                        <label style={labelStyle}>Tier (minimum years employed)</label>
+                                        <select style={{ ...inputStyle, marginBottom: '0.6rem' }} value={tierOfItem(item)} onChange={e => updateItem(item.id, { tier: Number(e.target.value) })}>
+                                            {TIERS.map(t => <option key={t.tier} value={t.tier}>{t.label} ({t.range}) and up</option>)}
                                         </select>
                                         <label style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', fontSize: '0.9rem', marginBottom: '0.75rem' }}><input type="checkbox" checked={item.enabled} onChange={e => updateItem(item.id, { enabled: e.target.checked })} /> Show on the order form</label>
                                         <button onClick={() => deleteItem(item.id, item.name)} style={{ background: 'transparent', border: '1px solid #fecaca', color: '#dc2626', padding: '0.4rem 0.8rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.8rem' }}>Remove item</button>
