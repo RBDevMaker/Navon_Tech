@@ -189,7 +189,10 @@ export function MerchOrderPage() {
                     {loadError && <p style={{ textAlign: 'center', color: '#b91c1c', fontWeight: 600 }}>{loadError}</p>}
                     {['Men', 'Women'].filter(f => items.some(i => (i.fit || 'Men') === f)).map(f => (
                     <div key={f} style={{ marginBottom: '2rem' }}>
-                    <h3 style={{ color: '#0f172a', fontSize: '1.3rem', margin: '0 0 1rem', borderBottom: `3px solid ${gold}`, paddingBottom: '0.4rem' }}>{fitLabel(f)} items</h3>
+                    <h3 style={{ color: '#0f172a', fontSize: '1.3rem', margin: '0 0 1rem', borderBottom: `3px solid ${gold}`, paddingBottom: '0.4rem', display: 'flex', alignItems: 'baseline', gap: '0.75rem', flexWrap: 'wrap' }}>
+                        {fitLabel(f)} items
+                        <span style={{ fontSize: '0.9rem', fontWeight: 500, color: '#475569', fontStyle: 'italic' }}>{f === 'Women' ? "Women's items fit women's sizing." : "All unisex items fit men's sizing."}</span>
+                    </h3>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '1.5rem' }}>
                         {items.filter(i => (i.fit || 'Men') === f).map(item => {
                             const p = picks[item.id] || { on: false, size: '', color: '', qty: 1 };
