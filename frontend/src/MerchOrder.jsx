@@ -19,11 +19,11 @@ const SIZE_ORDER = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', 'One Size'];
 
 const DEFAULT_CATALOG = {
     items: [
-        { id: 'short-sleeve', name: 'Short Sleeve Shirt', oneSize: false, enabled: true, colors: ['Navy', 'Black', 'White', 'Gray', 'Royal Blue'], image: '' },
-        { id: 'long-sleeve', name: 'Long Sleeve Shirt', oneSize: false, enabled: true, colors: ['Navy', 'Black', 'White', 'Gray', 'Royal Blue'], image: '' },
-        { id: 'sweater', name: 'Sweater', oneSize: false, enabled: true, colors: ['Navy', 'Black', 'Gray'], image: '' },
-        { id: 'winter-hat', name: 'Winter Hat', oneSize: true, enabled: true, colors: ['Black', 'Navy', 'Gray'], image: '' },
-        { id: 'cap', name: 'Cap', oneSize: true, enabled: true, colors: ['Black', 'Navy', 'Khaki', 'White'], image: '' }
+        { id: 'short-sleeve', name: 'Short Sleeve Shirt', oneSize: false, fit: 'Men', enabled: true, colors: ['Navy', 'Black', 'White', 'Gray', 'Royal Blue'], image: '' },
+        { id: 'long-sleeve', name: 'Long Sleeve Shirt', oneSize: false, fit: 'Men', enabled: true, colors: ['Navy', 'Black', 'White', 'Gray', 'Royal Blue'], image: '' },
+        { id: 'sweater', name: 'Sweater', oneSize: false, fit: 'Men', enabled: true, colors: ['Navy', 'Black', 'Gray'], image: '' },
+        { id: 'winter-hat', name: 'Winter Hat', oneSize: true, fit: 'Men', enabled: true, colors: ['Black', 'Navy', 'Gray'], image: '' },
+        { id: 'cap', name: 'Cap', oneSize: true, fit: 'Men', enabled: true, colors: ['Black', 'Navy', 'Khaki', 'White'], image: '' }
     ]
 };
 
@@ -113,13 +113,13 @@ export function MerchOrderPage() {
     useEffect(() => { merchStore.loadCatalog().then(items => setCatalog({ items })).catch(() => setLoadError('The gear list could not be loaded. Please refresh the page.')); }, []);
     const [firstName, setFirstName] = useState('');
     const [lastName, setLastName] = useState('');
-    const [gender, setGender] = useState('');
     const [picks, setPicks] = useState({}); // itemId -> { on, size, color, qty }
     const [error, setError] = useState('');
     const [done, setDone] = useState(null);
 
     const items = (catalog?.items || []).filter(i => i.enabled);
-    const sizes = gender === 'Women' ? WOMEN_SIZES : MEN_SIZES;
+    const sizesFor = (item) => item.fit === 'Women' ? WOMEN_SIZES : MEN_SIZES;
+    const fitLabel = (f) => f === 'Women' ? "Women's" : 'Unisex';
 
     const setPick = (id, patch) => setPicks(p => ({ ...p, [id]: { on: false, size: '', color: '', qty: 1, ...(p[id] || {}), ...patch } }));
 
@@ -131,7 +131,6 @@ export function MerchOrderPage() {
         if (!first) return setError('Please enter your first name.');
         if (!last) return setError('Please enter your full last name.');
         const cleanName = `${first} ${last}`;
-        if (!gender) return setError("Please choose Unisex or Women's sizing.");
         const lines = [];
         for (const item of items) {
             const p = picks[item.id];
@@ -144,7 +143,7 @@ export function MerchOrderPage() {
         if (lines.length === 0) return setError('Please select at least one item.');
         setBusy(true);
         try {
-            const saved = await merchStore.submitOrder({ firstName: first, lastName: last, gender, lines });
+            const saved = await merchStore.submitOrder({ firstName: first, lastName: last, lines });
             setDone(saved);
             window.scrollTo({ top: 0, behavior: 'smooth' });
         } catch (err) {
@@ -161,9 +160,9 @@ export function MerchOrderPage() {
                 <section style={{ padding: '3rem 2rem', background: '#f1f5f9' }}>
                     <div style={{ maxWidth: '700px', margin: '0 auto', background: 'white', border: `2px solid ${gold}`, borderRadius: '12px', padding: '2rem', lineHeight: 1.7, color: '#1e293b' }}>
                         <p style={{ fontSize: '1.2rem', fontWeight: 700, margin: '0 0 0.75rem' }}>Thanks, {done.name.split(' ')[0]}!</p>
-                        <p style={{ margin: '0 0 1rem' }}>Here is what you chose ({done.gender === 'Women' ? "Women's" : "Unisex"} sizing):</p>
+                        <p style={{ margin: '0 0 1rem' }}>Here is what you chose:</p>
                         <ul style={{ margin: '0 0 1.25rem', paddingLeft: '1.25rem' }}>
-                            {done.lines.map((l, i) => <li key={i}>{l.qty} × {l.item} — {l.color}, {l.size}</li>)}
+                            {done.lines.map((l, i) => <li key={i}>{l.qty} × {l.item} ({fitLabel(l.gender)}) — {l.color}, {l.size}</li>)}
                         </ul>
                         <p style={{ margin: '0 0 1.25rem', color: '#475569' }}>Need to change something? Open this page again and submit with the same first and last name. Your new choices will replace these.</p>
                         <button onClick={() => { setDone(null); }} style={{ background: gold, color: '#0f172a', border: 'none', padding: '0.7rem 1.5rem', borderRadius: '8px', fontWeight: 700, cursor: 'pointer' }}>Make changes</button>
@@ -175,7 +174,7 @@ export function MerchOrderPage() {
 
     return (
         <div>
-            <Hero title="Team" accent="Gear" subtitle="Choose the Navon apparel you'd like. Pick your sizing, then select the items, sizes and colors you want." />
+            <Hero title="Team" accent="Gear" subtitle="Choose the Navon apparel you'd like. Select the items, sizes and colors you want. Unisex and Women's items each use their own sizes." />
             <section style={{ padding: '3rem 2rem', background: '#f1f5f9' }}>
                 <form onSubmit={submit} style={{ maxWidth: '1100px', margin: '0 auto' }}>
                     <div style={{ background: 'white', border: `2px solid ${gold}`, borderRadius: '12px', padding: '1.75rem', marginBottom: '2rem' }}>
@@ -183,21 +182,16 @@ export function MerchOrderPage() {
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem' }}>
                             <div><label style={labelStyle}>First name *</label><input style={inputStyle} value={firstName} onChange={e => setFirstName(e.target.value)} autoComplete="given-name" /></div>
                             <div><label style={labelStyle}>Last name *</label><input style={inputStyle} value={lastName} onChange={e => setLastName(e.target.value)} autoComplete="family-name" /></div>
-                            <div>
-                                <label style={labelStyle}>Sizing *</label>
-                                <select style={inputStyle} value={gender} onChange={e => { setGender(e.target.value); setPicks(p => Object.fromEntries(Object.entries(p).map(([k, v]) => [k, { ...v, size: '' }]))); }}>
-                                    <option value="">Select…</option>
-                                    <option value="Men">Unisex sizes</option>
-                                    <option value="Women">Women's sizes</option>
-                                </select>
-                            </div>
                         </div>
                     </div>
 
                     {!catalog && !loadError && <p style={{ textAlign: 'center', color: '#64748b' }}>Loading the gear list…</p>}
                     {loadError && <p style={{ textAlign: 'center', color: '#b91c1c', fontWeight: 600 }}>{loadError}</p>}
+                    {['Men', 'Women'].filter(f => items.some(i => (i.fit || 'Men') === f)).map(f => (
+                    <div key={f} style={{ marginBottom: '2rem' }}>
+                    <h3 style={{ color: '#0f172a', fontSize: '1.3rem', margin: '0 0 1rem', borderBottom: `3px solid ${gold}`, paddingBottom: '0.4rem' }}>{fitLabel(f)} items</h3>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '1.5rem' }}>
-                        {items.map(item => {
+                        {items.filter(i => (i.fit || 'Men') === f).map(item => {
                             const p = picks[item.id] || { on: false, size: '', color: '', qty: 1 };
                             return (
                                 <div key={item.id} style={{ background: 'white', border: `2px solid ${p.on ? gold : '#e2e8f0'}`, borderRadius: '12px', overflow: 'hidden', boxShadow: p.on ? '0 4px 15px rgba(212,175,55,0.25)' : 'none', display: 'flex', flexDirection: 'column' }}>
@@ -217,8 +211,8 @@ export function MerchOrderPage() {
                                                     <div>
                                                         <label style={labelStyle}>Size</label>
                                                         <select style={inputStyle} value={p.size} onChange={e => setPick(item.id, { size: e.target.value })}>
-                                                            <option value="">{gender ? 'Select' : 'Pick sizing first'}</option>
-                                                            {gender && sizes.map(s => <option key={s} value={s}>{s}</option>)}
+                                                            <option value="">Select</option>
+                                                            {sizesFor(item).map(s => <option key={s} value={s}>{s}</option>)}
                                                         </select>
                                                     </div>
                                                 )}
@@ -241,6 +235,8 @@ export function MerchOrderPage() {
                             );
                         })}
                     </div>
+                    </div>
+                    ))}
 
                     {error && <div style={{ background: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', padding: '0.8rem 1rem', borderRadius: '8px', marginTop: '1.5rem', fontWeight: 600 }}>{error}</div>}
                     <div style={{ textAlign: 'center', marginTop: '2rem' }}>
@@ -283,7 +279,7 @@ export function MerchAdminPage({ onBack }) {
 
     // one row per item line
     const rows = useMemo(() => orders.flatMap(o => o.lines.map(l => ({
-        id: o.id, name: o.name, gender: o.gender, item: l.item, size: l.size, color: l.color, qty: l.qty, date: o.createdAt.slice(0, 10)
+        id: o.id, name: o.name, gender: l.gender || o.gender, item: l.item, size: l.size, color: l.color, qty: l.qty, date: o.createdAt.slice(0, 10)
     }))), [orders]);
 
     const options = (key) => [...new Set(rows.map(r => r[key]))].sort((a, b) => key === 'size' ? sizeRank(a) - sizeRank(b) : String(a).localeCompare(String(b)));
@@ -362,7 +358,7 @@ ${shown.map(r => `<tr><td>${esc(r.name)}</td><td>${g(r.gender)}</td><td>${esc(r.
         catch (err) { setCatalog(prev); setMsg(err.message); }
     };
     const updateItem = (id, patch) => saveItems(catalog.items.map(i => i.id === id ? { ...i, ...patch } : i));
-    const addItem = () => saveItems([...catalog.items, { id: `item-${Date.now()}`, name: 'New Item', oneSize: false, enabled: true, colors: ['Black', 'Navy'], image: '' }]);
+    const addItem = () => saveItems([...catalog.items, { id: `item-${Date.now()}`, name: 'New Item', oneSize: false, fit: 'Men', enabled: true, colors: ['Black', 'Navy'], image: '' }]);
     const deleteItem = (id, name) => {
         if (!window.confirm(`Remove "${name}" from the order form?`)) return;
         saveItems(catalog.items.filter(i => i.id !== id));
@@ -517,6 +513,11 @@ ${shown.map(r => `<tr><td>${esc(r.name)}</td><td>${g(r.gender)}</td><td>${esc(r.
                                         <label style={labelStyle}>Colors (separate with commas)</label>
                                         <input style={{ ...inputStyle, marginBottom: '0.6rem' }} defaultValue={item.colors.join(', ')} onBlur={e => updateItem(item.id, { colors: e.target.value.split(',').map(s => s.trim()).filter(Boolean) })} />
                                         <label style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', fontSize: '0.9rem', marginBottom: '0.4rem' }}><input type="checkbox" checked={item.oneSize} onChange={e => updateItem(item.id, { oneSize: e.target.checked })} /> One size (hats, caps)</label>
+                                        <label style={labelStyle}>Fit</label>
+                                        <select style={{ ...inputStyle, marginBottom: '0.6rem' }} value={item.fit === 'Women' ? 'Women' : 'Men'} onChange={e => updateItem(item.id, { fit: e.target.value })}>
+                                            <option value="Men">Unisex (S–3XL)</option>
+                                            <option value="Women">Women's (XS–2XL)</option>
+                                        </select>
                                         <label style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', fontSize: '0.9rem', marginBottom: '0.75rem' }}><input type="checkbox" checked={item.enabled} onChange={e => updateItem(item.id, { enabled: e.target.checked })} /> Show on the order form</label>
                                         <button onClick={() => deleteItem(item.id, item.name)} style={{ background: 'transparent', border: '1px solid #fecaca', color: '#dc2626', padding: '0.4rem 0.8rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.8rem' }}>Remove item</button>
                                     </div>

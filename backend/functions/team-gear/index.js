@@ -32,6 +32,8 @@ const SENDER = 'Navon Technologies Merch <merch@navontech.com>'; // From address
 const STAFF_GROUPS = ['hr', 'admin', 'security', 'superadmin', 'merchmanager']; // merchmanager = Team Gear Manager add-on group
 
 const SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', 'One Size'];
+// Each item has a fit: 'Men' (shown as Unisex) or 'Women'. The fit decides which size list the item uses.
+const FIT_SIZES = { Men: ['S', 'M', 'L', 'XL', '2XL', '3XL'], Women: ['XS', 'S', 'M', 'L', 'XL', '2XL'] };
 const DEFAULT_ITEMS = [
     { id: 'short-sleeve', name: 'Short Sleeve Shirt', oneSize: false, enabled: true, colors: ['Navy', 'Black', 'White', 'Gray', 'Royal Blue'], image: '' },
     { id: 'long-sleeve', name: 'Long Sleeve Shirt', oneSize: false, enabled: true, colors: ['Navy', 'Black', 'White', 'Gray', 'Royal Blue'], image: '' },
@@ -78,6 +80,7 @@ function cleanItems(items) {
             id,
             name: str(i.name, 60) || 'Item',
             oneSize: !!i.oneSize,
+            fit: i.fit === 'Women' ? 'Women' : 'Men',
             enabled: i.enabled !== false,
             colors: (Array.isArray(i.colors) ? i.colors : []).map(c => str(c, 30)).filter(Boolean).slice(0, 15),
             image: image.startsWith(`https://${BUCKET}.s3.`) ? image : ''
@@ -123,7 +126,7 @@ function emailHtml(firstName) {
 <h3 style="color:#1e3a8a;font-size:16px;margin:0 0 12px;border-bottom:2px solid #d4af37;padding-bottom:8px;">How it works</h3>
 <ol style="color:#334155;font-size:15px;line-height:1.8;margin:0;padding-left:20px;">
 <li>Click the button below. <strong>No sign-in needed.</strong></li>
-<li>Enter your first name and full last name, and choose Unisex or Women's sizing.</li>
+<li>Enter your first name and full last name.</li>
 <li>Tick the items you want, then pick a size, color and quantity for each.</li>
 <li>Submit. Need to change something? Use the same link and name again and your new choices replace the old ones.</li>
 </ol></td></tr></table>
@@ -144,7 +147,7 @@ We're ordering Navon team gear and want you to pick what you'd like: short sleev
 
 Choose your gear here (no sign-in needed): ${FORM_URL}
 
-Enter your first name and full last name, choose Unisex or Women's sizing, then pick a size, color and quantity for each item you want. Need to change something? Use the same link and name again and your new choices replace the old ones.
+Enter your first name and full last name, then pick a size, color and quantity for each item you want. Need to change something? Use the same link and name again and your new choices replace the old ones.
 
 Questions? Contact merch@navontech.com.
 
@@ -178,9 +181,7 @@ exports.handler = async (event) => {
             const body = JSON.parse(event.body || '{}');
             const first = str(body.firstName, 40);
             const last = str(body.lastName, 60);
-            const gender = body.gender === 'Women' ? 'Women' : body.gender === 'Men' ? 'Men' : '';
             if (!first || !last) return reply(400, { error: 'Please enter your first and last name.' });
-            if (!gender) return reply(400, { error: "Please choose Unisex or Women's sizing." });
 
             const items = await loadCatalog();
             const byId = Object.fromEntries(items.filter(i => i.enabled).map(i => [i.id, i]));
@@ -189,15 +190,18 @@ exports.handler = async (event) => {
             for (const l of body.lines) {
                 const item = byId[str(l.itemId, 60)];
                 if (!item) return reply(400, { error: 'One of the items is no longer available. Please refresh the page.' });
+                const fit = item.fit === 'Women' ? 'Women' : 'Men';
                 const size = item.oneSize ? 'One Size' : str(l.size, 10);
                 const color = str(l.color, 30);
-                if (!SIZES.includes(size)) return reply(400, { error: `Please choose a size for ${item.name}.` });
+                if (!(item.oneSize || FIT_SIZES[fit].includes(size))) return reply(400, { error: `Please choose a size for ${item.name}.` });
                 if (!item.colors.includes(color)) return reply(400, { error: `Please choose a color for ${item.name}.` });
                 const qty = Math.max(1, Math.min(10, parseInt(l.qty, 10) || 1));
-                lines.push({ itemId: item.id, item: item.name, size, color, qty });
+                lines.push({ itemId: item.id, item: item.name, gender: fit, size, color, qty });
             }
             const name = `${first} ${last}`;
             const id = name.toLowerCase();
+            const fits = [...new Set(lines.map(l => l.gender))];
+            const gender = fits.length === 1 ? fits[0] : 'Mixed';
             const order = { PK: 'ORDER', SK: id, id, name, gender, lines, createdAt: new Date().toISOString() };
             await doc.send(new PutCommand({ TableName: TABLE, Item: order }));
             return reply(200, { ok: true, order: { id, name, gender, lines, createdAt: order.createdAt } });
