@@ -38,7 +38,7 @@ function callerFrom(event) {
     let groups = claims['cognito:groups'] || [];
     if (typeof groups === 'string') groups = groups.replace(/[[\]]/g, '').split(/[,\s]+/);
     groups = groups.map(g => String(g).trim().toLowerCase()).filter(Boolean);
-    return { email: String(claims.email || '').trim().toLowerCase(), staff: groups.some(g => STAFF_GROUPS.includes(g)) };
+    return { email: String(claims.email || '').trim().toLowerCase(), staff: groups.some(g => STAFF_GROUPS.includes(g)), merch: groups.includes('merchmanager') };
 }
 
 const cleanKey = (k) => String(k || '').replace(/^\/+/, '');
@@ -94,7 +94,9 @@ exports.handler = async (event) => {
                 } else {
                     const key = cleanKey(`${folder}/${fileName}`);
                     const okResume = /^Resumes\/[^/]+$/.test(key) && RESUME_TYPES.includes(contentType);
-                    if (!okResume || key.includes('..')) return forbidden;
+                    // Team Gear Managers may add files to Shared Resources (and nowhere else in Documents/).
+                    const okShared = caller.merch && /^Documents\/Shared-Resources\/[^/]+$/.test(key);
+                    if ((!okResume && !okShared) || key.includes('..')) return forbidden;
                 }
             } else if (action === 'delete') {
                 let key = String(fileUrl || '');
