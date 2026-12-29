@@ -13694,7 +13694,9 @@ loadBalancer.distribute(traffic);`}
 
                         {/* Upload Section */}
                         {(() => {
-                            const canUploadDoc = canUpload(userRole, 'document') && isAdminView;
+                            const sharedOnly = userGroups.includes('merchmanager') && userRole === 'employee'; // Team Gear Manager: may upload to Shared Resources only
+                            const canUploadDoc = (canUpload(userRole, 'document') && isAdminView) || sharedOnly;
+                            const effectiveUploadCategory = sharedOnly ? 'Shared-Resources' : uploadCategory;
                             const displayRole = !isAdminView ? 'EMPLOYEE (View)' : userRole.toUpperCase();
                             return (
                         <div style={{
@@ -13748,7 +13750,7 @@ loadBalancer.distribute(traffic);`}
                                     Upload To:
                                 </label>
                                 <select
-                                    value={uploadCategory}
+                                    value={effectiveUploadCategory}
                                     onChange={(e) => setUploadCategory(e.target.value)}
                                     disabled={!canUploadDoc}
                                     style={{
@@ -13764,7 +13766,7 @@ loadBalancer.distribute(traffic);`}
                                         maxWidth: '100%',
                                         opacity: canUploadDoc ? 1 : 0.6
                                     }}>
-                                    <option value="HR-Documents">📁 HR Documents</option>
+                                    {!sharedOnly && <option value="HR-Documents">📁 HR Documents</option>}
                                     {(userRole === 'hr' || userRole === 'superadmin') && (
                                         <option value="HR-Confidential">🔐 HR Confidential</option>
                                     )}
@@ -13849,10 +13851,10 @@ loadBalancer.distribute(traffic);`}
                                             button.style.pointerEvents = 'none';
                                             
                                             for (const file of files) {
-                                                await uploadDocument(file, uploadCategory);
+                                                await uploadDocument(file, effectiveUploadCategory);
                                                 
                                                 // If uploading to Resumes, also create ATS entry
-                                                if (uploadCategory === 'Resumes') {
+                                                if (effectiveUploadCategory === 'Resumes') {
                                                     try {
                                                         const candidateName = uploadDocTitle.trim() || file.name.replace(/\.[^/.]+$/, '').replace(/[-_]/g, ' ');
                                                         const atsApiUrl = import.meta.env.VITE_API_BASE_URL || 'https://js6xgi3x7e.execute-api.us-east-1.amazonaws.com/dev/api';
@@ -13877,7 +13879,7 @@ loadBalancer.distribute(traffic);`}
                                                 }
                                             }
                                             
-                                            alert(`✅ Successfully uploaded ${files.length} file(s) to ${categoryLabels[uploadCategory] || uploadCategory}!`);
+                                            alert(`✅ Successfully uploaded ${files.length} file(s) to ${categoryLabels[effectiveUploadCategory] || uploadCategory}!`);
                                             
                                             setUploadDocTitle('');
                                             setUploadDocDescription('');
@@ -20015,7 +20017,7 @@ Please review and approve this request.
                                 </tbody>
                             </table>
                             <p style={{ fontSize: '0.8rem', color: '#475569', marginTop: '0.75rem' }}>
-                                <strong>Team Gear Manager</strong> is an add-on to the Employee role. It gives access to the Team Gear orders, catalog and email pages, plus viewing Shared Resources, with no other Admin permissions.
+                                <strong>Team Gear Manager</strong> is an add-on to the Employee role. It gives access to the Team Gear orders, catalog and email pages, plus viewing and uploading Shared Resources, with no other Admin permissions.
                             </p>
                         </div>
                     </div>
