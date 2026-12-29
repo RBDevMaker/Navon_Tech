@@ -123,7 +123,7 @@ function emailHtml(firstName) {
 <h3 style="color:#1e3a8a;font-size:16px;margin:0 0 12px;border-bottom:2px solid #d4af37;padding-bottom:8px;">How it works</h3>
 <ol style="color:#334155;font-size:15px;line-height:1.8;margin:0;padding-left:20px;">
 <li>Click the button below. <strong>No sign-in needed.</strong></li>
-<li>Enter your first name and full last name, and choose Men's or Women's sizing.</li>
+<li>Enter your first name and full last name, and choose Unisex or Women's sizing.</li>
 <li>Tick the items you want, then pick a size, color and quantity for each.</li>
 <li>Submit. Need to change something? Use the same link and name again and your new choices replace the old ones.</li>
 </ol></td></tr></table>
@@ -144,7 +144,7 @@ We're ordering Navon team gear and want you to pick what you'd like: short sleev
 
 Choose your gear here (no sign-in needed): ${FORM_URL}
 
-Enter your first name and full last name, choose Men's or Women's sizing, then pick a size, color and quantity for each item you want. Need to change something? Use the same link and name again and your new choices replace the old ones.
+Enter your first name and full last name, choose Unisex or Women's sizing, then pick a size, color and quantity for each item you want. Need to change something? Use the same link and name again and your new choices replace the old ones.
 
 Questions? Contact merch@navontech.com.
 
@@ -180,7 +180,7 @@ exports.handler = async (event) => {
             const last = str(body.lastName, 60);
             const gender = body.gender === 'Women' ? 'Women' : body.gender === 'Men' ? 'Men' : '';
             if (!first || !last) return reply(400, { error: 'Please enter your first and last name.' });
-            if (!gender) return reply(400, { error: "Please choose Men's or Women's sizing." });
+            if (!gender) return reply(400, { error: "Please choose Unisex or Women's sizing." });
 
             const items = await loadCatalog();
             const byId = Object.fromEntries(items.filter(i => i.enabled).map(i => [i.id, i]));
