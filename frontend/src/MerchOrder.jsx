@@ -103,7 +103,8 @@ export const TIERS = [
     { tier: 5, label: 'Tier 5', range: '10+ years' }
 ];
 const DEFAULT_TIER = { Men: 1, Women: 1, Hats: 2, Office: 3, Misc: 3 };
-const tierOfItem = (item) => { const t = parseInt(item?.tier, 10); return t >= 1 && t <= 5 ? t : DEFAULT_TIER[catOf(item)] || 1; };
+// Category sets the lowest tier (Hats and Caps: 2, Office Supplies and Miscellaneous: 3); an item can be set higher, never lower.
+const tierOfItem = (item) => { const min = DEFAULT_TIER[catOf(item)] || 1; const t = parseInt(item?.tier, 10); return t >= 1 && t <= 5 ? Math.max(t, min) : min; };
 const gearToken = () => {
     try {
         const q = new URLSearchParams(window.location.search).get('gear');
@@ -576,7 +577,7 @@ ${shown.map(r => `<tr><td>${esc(r.name)}</td><td>${g(r.gender)}</td><td>${esc(r.
                                         </select>
                                         <label style={labelStyle}>Tier (minimum years employed)</label>
                                         <select style={{ ...inputStyle, marginBottom: '0.6rem' }} value={tierOfItem(item)} onChange={e => updateItem(item.id, { tier: Number(e.target.value) })}>
-                                            {TIERS.map(t => <option key={t.tier} value={t.tier}>{t.label} ({t.range}) and up</option>)}
+                                            {TIERS.filter(t => t.tier >= (DEFAULT_TIER[catOf(item)] || 1)).map(t => <option key={t.tier} value={t.tier}>{t.label} ({t.range}) and up</option>)}
                                         </select>
                                         <label style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', fontSize: '0.9rem', marginBottom: '0.75rem' }}><input type="checkbox" checked={item.enabled} onChange={e => updateItem(item.id, { enabled: e.target.checked })} /> Show on the order form</label>
                                         <button onClick={() => deleteItem(item.id, item.name)} style={{ background: 'transparent', border: '1px solid #fecaca', color: '#dc2626', padding: '0.4rem 0.8rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.8rem' }}>Remove item</button>
