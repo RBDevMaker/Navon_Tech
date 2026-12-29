@@ -28,7 +28,7 @@ const DIRECTORY_TABLE = process.env.DIRECTORY_TABLE;  // employee profiles
 const BUCKET = process.env.S3_BUCKET || 'navon-tech-images';
 const IMAGE_PREFIX = 'public/images/team-gear/';
 const FORM_URL = process.env.FORM_URL || 'https://navontech.com/#merch';
-const SENDER = 'noreply@navontech.com';
+const SENDER = 'Navon Technologies Merch <merch@navontech.com>'; // From address for Team Gear emails (staff addresses are never shown)
 const STAFF_GROUPS = ['hr', 'admin', 'security', 'superadmin', 'merchmanager']; // merchmanager = Team Gear Manager add-on group
 
 const SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', 'One Size'];
