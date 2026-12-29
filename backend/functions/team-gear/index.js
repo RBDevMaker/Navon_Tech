@@ -127,7 +127,7 @@ function cleanItems(items) {
             id,
             name: str(i.name, 60) || 'Item',
             oneSize: !!i.oneSize,
-            fit: catOf(i),
+            fit: i.fit === '' ? '' : catOf(i), // '' = newly added, no fit chosen yet (not on the order form)
             tier: tierOfItem(i),
             enabled: i.enabled !== false,
             colors: (Array.isArray(i.colors) ? i.colors : []).map(c => str(c, 30)).filter(Boolean).slice(0, 15),
@@ -257,7 +257,7 @@ exports.handler = async (event) => {
             const lines = [];
             for (const l of body.lines) {
                 const item = byId[str(l.itemId, 60)];
-                if (!item) return reply(400, { error: 'One of the items is no longer available. Please refresh the page.' });
+                if (!item || item.fit === '') return reply(400, { error: 'One of the items is no longer available. Please refresh the page.' });
                 if (tierOfItem(item) > myTier) return reply(400, { error: `${item.name} is for Tier ${tierOfItem(item)} and up.` });
                 const fit = catOf(item);
                 const noSize = item.oneSize || !FIT_SIZES[fit];
