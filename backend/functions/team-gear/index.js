@@ -11,7 +11,7 @@
  *   PUT  /api/team-gear/catalog   -> save items (name, colors, one-size, shown)
  *   POST /api/team-gear/image     -> upload a picture for an item
  *   GET  /api/team-gear/recipients -> who the email would go to
- *   POST /api/team-gear/send      -> email the form link (mode: "test" = only the sender, "all" = everyone)
+ *   POST /api/team-gear/send      -> email the form link (mode: "test" = only the sender, "all" = everyone, "selected" = the emails listed)
  */
 const { DynamoDBClient } = require('@aws-sdk/client-dynamodb');
 const { DynamoDBDocumentClient, GetCommand, PutCommand, ScanCommand, DeleteCommand, QueryCommand } = require('@aws-sdk/lib-dynamodb');
@@ -146,7 +146,7 @@ Choose your gear here (no sign-in needed): ${FORM_URL}
 
 Enter your first name and full last name, choose Men's or Women's sizing, then pick a size, color and quantity for each item you want. Need to change something? Use the same link and name again and your new choices replace the old ones.
 
-Questions? Contact rachelle.briscoe@navontech.com.
+Questions? Contact merch@navontech.com.
 
 Navon Technologies`;
 }
@@ -257,8 +257,14 @@ exports.handler = async (event) => {
                 await sendOne(staff.email, 'there');
                 return reply(200, { sent: 1, failed: [], to: [staff.email] });
             }
-            if (body.mode !== 'all') return reply(400, { error: 'Unknown send mode.' });
-            const list = await recipients();
+            if (body.mode !== 'all' && body.mode !== 'selected') return reply(400, { error: 'Unknown send mode.' });
+            let list = await recipients();
+            if (body.mode === 'selected') {
+                // Only people who are on the active-employee list can be picked, so nobody outside can be added.
+                const pick = new Set((Array.isArray(body.emails) ? body.emails : []).map(e => String(e).trim().toLowerCase()));
+                list = list.filter(r => pick.has(r.email));
+                if (!list.length) return reply(400, { error: 'Choose at least one employee.' });
+            }
             const failed = [];
             let sent = 0;
             for (const r of list) {
