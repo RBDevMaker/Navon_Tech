@@ -251,6 +251,14 @@ exports.handler = async (event) => {
                 return { statusCode: 400, headers, body: JSON.stringify({ error: 'key is required' }) };
             }
             const getResponse = await s3Client.send(new GetObjectCommand({ Bucket: BUCKET_NAME, Key: s3Key }));
+            if (body.encoding === 'base64') {
+                // Binary files (e.g. Word resumes) for in-portal preview; keep under the Lambda response limit.
+                if ((getResponse.ContentLength || 0) > 4.5 * 1024 * 1024) {
+                    return { statusCode: 413, headers, body: JSON.stringify({ error: 'File is too large to preview. Please download it instead.' }) };
+                }
+                const bytes = await getResponse.Body.transformToByteArray();
+                return { statusCode: 200, headers, body: JSON.stringify({ content: Buffer.from(bytes).toString('base64'), encoding: 'base64', key: s3Key }) };
+            }
             const content = await getResponse.Body.transformToString();
             return {
                 statusCode: 200,

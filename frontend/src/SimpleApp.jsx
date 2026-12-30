@@ -191,6 +191,8 @@ function SimpleApp({ authenticatedUser, authenticatedUserRole, onSignOut }) {
     // User management states
     const [showManageUsersModal, setShowManageUsersModal] = useState(false);
     const [showArchiveModal, setShowArchiveModal] = useState(false);
+    // ATS resume preview window: { name, kind: 'pdf'|'html'|'text'|'other', url, html, text, loading, error }
+    const [resumePreview, setResumePreview] = useState(null);
     const [users, setUsers] = useState([]);
     const [selectedUser, setSelectedUser] = useState(null);
     const [isLoadingUsers, setIsLoadingUsers] = useState(false);
@@ -2559,6 +2561,47 @@ function SimpleApp({ authenticatedUser, authenticatedUserRole, onSignOut }) {
         }
     };
 
+    // Open a resume preview inside the portal (PDF, Word .docx, or text). Word files are converted in the browser.
+    const previewResume = async (s3Key, candidateName) => {
+        if (!s3Key && !candidateName) { alert('Resume file not available'); return; }
+        setResumePreview({ name: candidateName || 'Resume', loading: true });
+        try {
+            const apiUrl = import.meta.env.VITE_API_BASE_URL || 'https://js6xgi3x7e.execute-api.us-east-1.amazonaws.com/dev/api';
+            const post = (body) => fetch(`${apiUrl}/upload-to-s3`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(async r => { const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || 'Request failed'); return d; });
+            const [docsResult, atsResult] = await Promise.all([
+                post({ action: 'list', prefix: 'Documents/Resumes/' }).catch(() => ({})),
+                post({ action: 'list', prefix: 'Resumes/' }).catch(() => ({}))
+            ]);
+            const allFiles = [...(docsResult.files || []), ...(atsResult.files || [])];
+            let file = s3Key ? allFiles.find(f => f.key === s3Key) : null;
+            if (!file && candidateName) {
+                const searchName = candidateName.toLowerCase().replace(/\s+/g, '');
+                file = allFiles.find(f => {
+                    const fName = (f.name || '').toLowerCase().replace(/[\s_-]/g, '').replace(/^\d+-/, '');
+                    return fName.includes(searchName) || searchName.includes(fName.replace(/\.[^.]+$/, ''));
+                });
+            }
+            if (!file) { setResumePreview({ name: candidateName || 'Resume', error: `No resume file found for ${candidateName || 'this candidate'}.` }); return; }
+            const ext = (file.name || '').split('.').pop().toLowerCase();
+            const base = { name: candidateName || file.name, fileName: file.name, url: file.url };
+            if (ext === 'pdf') { setResumePreview({ ...base, kind: 'pdf' }); return; }
+            if (ext === 'docx' || ext === 'txt') {
+                const d = await post({ action: 'getFile', key: file.key, encoding: 'base64' });
+                const bin = atob(d.content);
+                const bytes = new Uint8Array(bin.length);
+                for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+                if (ext === 'txt') { setResumePreview({ ...base, kind: 'text', text: new TextDecoder().decode(bytes) }); return; }
+                const mammoth = (await import('mammoth/mammoth.browser')).default;
+                const out = await mammoth.convertToHtml({ arrayBuffer: bytes.buffer });
+                setResumePreview({ ...base, kind: 'html', html: out.value });
+                return;
+            }
+            setResumePreview({ ...base, kind: 'other' });
+        } catch (err) {
+            console.error('Error previewing resume:', err);
+            setResumePreview({ name: candidateName || 'Resume', error: err.message || 'Could not load the resume. Please try again.' });
+        }
+    };
     const downloadResume = async (s3Key, candidateName) => {
         if (!s3Key) { alert('Resume file not available'); return; }
         let s3Url;
@@ -15418,7 +15461,7 @@ loadBalancer.distribute(traffic);`}
                                                                 </div>
                                                                 <div style={{ display: 'flex', gap: '0.25rem', flexWrap: 'wrap' }}>
                                                                     <button onClick={(e) => { e.stopPropagation(); setEditingResume({...resume}); }} style={{ background: '#f59e0b', color: '#0f172a', border: 'none', padding: '0.25rem 0.5rem', borderRadius: '4px', cursor: 'pointer', fontSize: '0.7rem', fontWeight: '600' }}>Edit</button>
-                                                                    {(userGroups.includes('security') || userRole === 'superadmin' || loginEmail?.toLowerCase().includes('root')) && <button onClick={() => resume.resumeId === 'sample' ? alert('This is a demo resume card showing how real resumes will appear.') : viewResume(resume.s3Key, resume.candidateName)} style={{ background: '#1e3a8a', color: 'white', border: 'none', padding: '0.25rem 0.5rem', borderRadius: '4px', cursor: 'pointer', fontSize: '0.7rem', fontWeight: '600' }}>View</button>}
+                                                                    {(userGroups.includes('security') || userRole === 'superadmin' || loginEmail?.toLowerCase().includes('root')) && <button onClick={() => resume.resumeId === 'sample' ? alert('This is a demo resume card showing how real resumes will appear.') : previewResume(resume.s3Key, resume.candidateName)} style={{ background: '#1e3a8a', color: 'white', border: 'none', padding: '0.25rem 0.5rem', borderRadius: '4px', cursor: 'pointer', fontSize: '0.7rem', fontWeight: '600' }}>📄 Resume</button>}
                                                                     {(userGroups.includes('security') || userRole === 'superadmin' || loginEmail?.toLowerCase().includes('root')) && resume.resumeId !== 'sample' && <button onClick={() => downloadResume(resume.s3Key, resume.candidateName)} style={{ background: '#059669', color: 'white', border: 'none', padding: '0.25rem 0.5rem', borderRadius: '4px', cursor: 'pointer', fontSize: '0.7rem', fontWeight: '600' }}>Download</button>}
                                                                     <button onClick={() => {
                                                                         const r = resume;
@@ -20469,6 +20512,29 @@ Please review and approve this request.
                 </div>
             )}
             
+            {/* ATS Resume Preview */}
+            {resumePreview && (
+                <div onClick={() => setResumePreview(null)} style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.7)', zIndex: 10002, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1.5rem' }}>
+                    <div onClick={(e) => e.stopPropagation()} style={{ background: 'white', borderRadius: '12px', width: 'min(1000px, 100%)', height: 'min(90vh, 1100px)', display: 'flex', flexDirection: 'column', overflow: 'hidden', border: '3px solid #d4af37' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '0.85rem 1.25rem', background: '#1e3a8a', color: 'white' }}>
+                            <strong style={{ flex: 1, fontSize: '1.1rem' }}>📄 {resumePreview.name}{resumePreview.fileName ? <span style={{ fontWeight: 400, fontSize: '0.85rem', color: '#cbd5e1' }}> — {resumePreview.fileName}</span> : null}</strong>
+                            {resumePreview.url && <a href={resumePreview.url} target="_blank" rel="noopener noreferrer" style={{ background: '#d4af37', color: '#0f172a', padding: '0.4rem 0.9rem', borderRadius: '6px', fontWeight: 700, textDecoration: 'none', fontSize: '0.85rem' }}>📥 Download</a>}
+                            <button onClick={() => setResumePreview(null)} aria-label="Close" style={{ background: 'transparent', border: 'none', color: 'white', fontSize: '1.6rem', cursor: 'pointer', lineHeight: 1 }}>✕</button>
+                        </div>
+                        <div style={{ flex: 1, background: '#f1f5f9', overflow: 'auto' }}>
+                            {resumePreview.loading && <p style={{ textAlign: 'center', color: '#64748b', padding: '3rem' }}>Loading resume…</p>}
+                            {resumePreview.error && <p style={{ textAlign: 'center', color: '#b91c1c', padding: '3rem', fontWeight: 600 }}>{resumePreview.error}</p>}
+                            {resumePreview.kind === 'pdf' && <iframe title="Resume preview" src={resumePreview.url} style={{ width: '100%', height: '100%', border: 'none' }} />}
+                            {resumePreview.kind === 'html' && (
+                                /* Converted Word document shown in a locked-down frame (no scripts) */
+                                <iframe title="Resume preview" sandbox="" srcDoc={`<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font-family:Calibri,Arial,sans-serif;max-width:800px;margin:24px auto;padding:32px;background:#fff;color:#1e293b;line-height:1.5;box-shadow:0 2px 10px rgba(0,0,0,.1)}img{max-width:100%}table{border-collapse:collapse}td,th{border:1px solid #e2e8f0;padding:4px 8px}</style></head><body>${resumePreview.html}</body></html>`} style={{ width: '100%', height: '100%', border: 'none' }} />
+                            )}
+                            {resumePreview.kind === 'text' && <pre style={{ whiteSpace: 'pre-wrap', background: 'white', margin: '1.5rem auto', maxWidth: '800px', padding: '2rem', fontFamily: 'inherit' }}>{resumePreview.text}</pre>}
+                            {resumePreview.kind === 'other' && <p style={{ textAlign: 'center', color: '#475569', padding: '3rem' }}>This file type can't be previewed here. Use <strong>Download</strong> to open it.</p>}
+                        </div>
+                    </div>
+                </div>
+            )}
             {/* Archive Users Modal */}
             {showArchiveModal && (
                 <div style={{
