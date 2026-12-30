@@ -86,7 +86,7 @@ const sizeRank = (s) => { const i = SIZE_ORDER.indexOf(s); return i === -1 ? 99 
 export const CATEGORIES = [
     { key: 'Men', label: 'Unisex', option: 'Unisex (S–3XL)', note: "All unisex items fit men's sizing.", sizes: MEN_SIZES },
     { key: 'Women', label: "Women's", option: "Women's (XS–2XL)", note: "Women's items fit women's sizing.", sizes: WOMEN_SIZES },
-    { key: 'Jackets', label: 'Jackets (Unisex)', section: 'Jackets', option: 'Jackets – Unisex (S–3XL)', sizes: MEN_SIZES },
+    { key: 'Jackets', label: "Jackets (Men's)", section: 'Jackets', option: "Jackets – Men's (S–3XL)", sizes: MEN_SIZES },
     { key: 'JacketsW', label: "Jackets (Women's)", section: 'Jackets', option: "Jackets – Women's (XS–2XL)", sizes: WOMEN_SIZES },
     { key: 'Hats', label: 'Hats and Caps', option: 'Hats and Caps (one size)', note: 'One size fits all.', sizes: null },
     { key: 'Office', label: 'Office Supplies', option: 'Office Supplies (no size)', note: '', sizes: null },
@@ -94,7 +94,7 @@ export const CATEGORIES = [
 ];
 const CAT = Object.fromEntries(CATEGORIES.map(c => [c.key, c]));
 // Sections group categories on the form and in Items & Pictures (both jacket fits sit under "Jackets").
-const SECTION_INFO = { Jackets: { label: 'Jackets', note: "Unisex jackets fit men's sizing. Women's jackets fit women's sizing." } };
+const SECTION_INFO = { Jackets: { label: 'Jackets', note: "Men's jackets fit men's sizing. Women's jackets fit women's sizing." } };
 const SECTIONS = [...new Set(CATEGORIES.map(c => c.section || c.key))].map(key => ({ key, ...(SECTION_INFO[key] || { label: CAT[key].label, note: CAT[key].note }) }));
 // A newly added item has no fit yet (fit === ''): it waits in "New items" at the bottom and stays off the employee form.
 const isNew = (item) => !!item && item.fit === '';
@@ -279,7 +279,7 @@ export function MerchOrderPage() {
                                             <input type="checkbox" checked={p.on} disabled={locked} onChange={e => setPick(item.id, { on: e.target.checked })} style={{ width: '20px', height: '20px', accentColor: navy }} />
                                             {item.name}
                                         </label>
-                                        {CAT[catOf(item)].section && <span style={{ fontSize: '0.8rem', color: '#475569' }}>{catOf(item) === 'JacketsW' ? "Women's sizing (XS–2XL)" : 'Unisex sizing (S–3XL)'}</span>}
+                                        {CAT[catOf(item)].section && <span style={{ fontSize: '0.8rem', color: '#475569' }}>{catOf(item) === 'JacketsW' ? "Women's sizing (XS–2XL)" : "Men's sizing (S–3XL)"}</span>}
                                         <span style={{ fontSize: '0.78rem', fontWeight: 700, color: locked ? '#64748b' : '#047857' }}>{locked ? `🔒 ${TIERS[tierOfItem(item) - 1].label} and up` : `✓ ${TIERS[tierOfItem(item) - 1].label}${tierOfItem(item) < 5 ? ' and up' : ''}`}</span>
                                         {p.on && (
                                             <div style={{ display: 'grid', gridTemplateColumns: noSize(item) ? '1fr 80px' : '1fr 1fr 80px', gap: '0.6rem' }}>
