@@ -15463,7 +15463,8 @@ loadBalancer.distribute(traffic);`}
                                 { icon: '📧', name: 'Microsoft 365 Email', desc: 'Corporate email access', status: 'Active', link: 'https://outlook.office.com' },
                                 { icon: '👥', name: 'Rippling', desc: 'HR, payroll, and benefits management', status: 'Active', link: 'https://app.rippling.com' },
                                 { icon: '💰', name: 'Voya (Employees)', desc: '401(k) retirement plan management', status: 'Active', link: 'https://www.voya.com/accounts' },
-                                ...(loginEmail?.toLowerCase() === 'rachelle.briscoe@navontech.com' || loginEmail?.toLowerCase() === 'brian.briscoe@navontech.com' || loginEmail?.toLowerCase().includes('root') ? [{ icon: '🏦', name: 'Voya (Sponsors)', desc: 'Plan sponsor administration portal', status: 'Active', link: 'https://portal.voya.com/authportalui/#/#sponsor' }] : []),
+                                // Voya (Sponsors): HR and SuperAdmin only, in Administration View
+                                ...(isAdminView && (userRole === 'hr' || userGroups.includes('hr') || userRole === 'superadmin') ? [{ icon: '🏦', name: 'Voya (Sponsors)', desc: 'Plan sponsor administration portal', status: 'Active', link: 'https://portal.voya.com/authportalui/#/#sponsor' }] : []),
                                 { icon: '☁️', name: 'AWS Console Access', desc: 'Manage cloud infrastructure', status: 'Active', link: 'https://console.aws.amazon.com' },
                                 { icon: '💻', name: 'GitHub', desc: 'Secure Code Repository - Git version control', status: 'Active', link: 'https://github.com' },
                                 { icon: '🎨', name: 'Canva', desc: 'Design platform for presentations, graphics, and marketing materials', status: 'Active', link: 'https://www.canva.com' },
