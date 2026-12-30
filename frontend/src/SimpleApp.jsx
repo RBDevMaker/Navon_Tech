@@ -9718,7 +9718,6 @@ loadBalancer.distribute(traffic);`}
                                             <option value="">Select</option>
                                             <option value="Female">Female</option>
                                             <option value="Male">Male</option>
-                                            <option value="Non-binary">Non-binary</option>
                                             <option value="Prefer not to say">Prefer not to say</option>
                                         </select>
                                     </div>
