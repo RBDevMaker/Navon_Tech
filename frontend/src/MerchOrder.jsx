@@ -111,10 +111,10 @@ export const TIERS = [
     { tier: 4, label: 'Tier 4', range: '5–9 years' },
     { tier: 5, label: 'Tier 5', range: '10+ years' }
 ];
-const DEFAULT_TIER = { Men: 1, Women: 1, Jackets: 1, JacketsW: 1, Hats: 2, Office: 3, Misc: 3 };
+const DEFAULT_TIER = { Men: 1, Women: 1, Office: 1, Jackets: 2, JacketsW: 2, Hats: 2, Misc: 3 };
 const TIER_COLORS = ['#0ea5e9', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6']; // same colors as the email
-// Hats and Caps are always Tier 2; Office Supplies and Miscellaneous are always Tier 3. Unisex and Women's items use the tier set on the item (default Tier 1).
-const FIXED_TIER = { Hats: 2, Office: 3, Misc: 3 };
+// Tier rules: Tier 1 = shirts and Office Supplies (e.g. business cards); Tier 2 = Jackets and Hats and Caps; Tier 3 = Miscellaneous. Shirts/sweaters (Unisex, Women's) use the tier set on the item (default Tier 1).
+const FIXED_TIER = { Office: 1, Jackets: 2, JacketsW: 2, Hats: 2, Misc: 3 };
 const tierOfItem = (item) => { const fixed = FIXED_TIER[catOf(item)]; if (fixed) return fixed; const t = parseInt(item?.tier, 10); return t >= 1 && t <= 5 ? t : 1; };
 const gearToken = () => {
     try {
