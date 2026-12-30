@@ -13526,8 +13526,8 @@ loadBalancer.distribute(traffic);`}
                             </div>
                             )}
 
-                            {/* 2. Resumes - Brian and Veronica only */}
-                            {(loginEmail?.toLowerCase() === 'veronica.hill@navontech.com' || loginEmail?.toLowerCase() === 'brian.briscoe@navontech.com' || loginEmail?.toLowerCase().includes('root') || userRole === 'superadmin') && (
+                            {/* 2. Resumes - Brian, Veronica, HR, SuperAdmin */}
+                            {(loginEmail?.toLowerCase() === 'veronica.hill@navontech.com' || loginEmail?.toLowerCase() === 'brian.briscoe@navontech.com' || loginEmail?.toLowerCase().includes('root') || userRole === 'superadmin' || userRole === 'hr' || userGroups.includes('hr')) && (
                             <div className="hover-lift animate-scale-in" style={{
                                 background: 'white',
                                 padding: '2rem',
@@ -15080,7 +15080,7 @@ loadBalancer.distribute(traffic);`}
             )}
 
             {/* RESUME DOCUMENTS PAGE */}
-            {currentPage === 'resumedocs' && (userGroups.includes('security') || userRole === 'security' || userRole === 'superadmin' || loginEmail?.toLowerCase().includes('root')) && (
+            {currentPage === 'resumedocs' && (userGroups.includes('security') || userRole === 'security' || userRole === 'hr' || userGroups.includes('hr') || userRole === 'superadmin' || loginEmail?.toLowerCase().includes('root')) && (
                 <section style={{ padding: '4rem 2rem', background: '#f1f5f9', minHeight: '100vh' }}>
                     <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
                         <div style={{
@@ -15461,8 +15461,8 @@ loadBalancer.distribute(traffic);`}
                                                                 </div>
                                                                 <div style={{ display: 'flex', gap: '0.25rem', flexWrap: 'wrap' }}>
                                                                     <button onClick={(e) => { e.stopPropagation(); setEditingResume({...resume}); }} style={{ background: '#f59e0b', color: '#0f172a', border: 'none', padding: '0.25rem 0.5rem', borderRadius: '4px', cursor: 'pointer', fontSize: '0.7rem', fontWeight: '600' }}>Edit</button>
-                                                                    {(userGroups.includes('security') || userRole === 'superadmin' || loginEmail?.toLowerCase().includes('root')) && <button onClick={() => resume.resumeId === 'sample' ? alert('This is a demo resume card showing how real resumes will appear.') : previewResume(resume.s3Key, resume.candidateName)} style={{ background: '#1e3a8a', color: 'white', border: 'none', padding: '0.25rem 0.5rem', borderRadius: '4px', cursor: 'pointer', fontSize: '0.7rem', fontWeight: '600' }}>📄 Resume</button>}
-                                                                    {(userGroups.includes('security') || userRole === 'superadmin' || loginEmail?.toLowerCase().includes('root')) && resume.resumeId !== 'sample' && <button onClick={() => downloadResume(resume.s3Key, resume.candidateName)} style={{ background: '#059669', color: 'white', border: 'none', padding: '0.25rem 0.5rem', borderRadius: '4px', cursor: 'pointer', fontSize: '0.7rem', fontWeight: '600' }}>Download</button>}
+                                                                    {(userGroups.includes('security') || userRole === 'superadmin' || userRole === 'hr' || userGroups.includes('hr') || loginEmail?.toLowerCase().includes('root')) && <button onClick={() => resume.resumeId === 'sample' ? alert('This is a demo resume card showing how real resumes will appear.') : previewResume(resume.s3Key, resume.candidateName)} style={{ background: '#1e3a8a', color: 'white', border: 'none', padding: '0.25rem 0.5rem', borderRadius: '4px', cursor: 'pointer', fontSize: '0.7rem', fontWeight: '600' }}>📄 Resume</button>}
+                                                                    {(userGroups.includes('security') || userRole === 'superadmin' || userRole === 'hr' || userGroups.includes('hr') || loginEmail?.toLowerCase().includes('root')) && resume.resumeId !== 'sample' && <button onClick={() => downloadResume(resume.s3Key, resume.candidateName)} style={{ background: '#059669', color: 'white', border: 'none', padding: '0.25rem 0.5rem', borderRadius: '4px', cursor: 'pointer', fontSize: '0.7rem', fontWeight: '600' }}>Download</button>}
                                                                     <button onClick={() => {
                                                                         const r = resume;
                                                                         const html = `<html><head><title>${r.candidateName || 'Resume'}</title></head><body style="font-family:Arial,sans-serif;max-width:700px;margin:0 auto;padding:40px">
@@ -20037,7 +20037,7 @@ Please review and approve this request.
                                         ['Upload Documents', false, true, true, true, true],
                                         ['View ATS Kanban', false, false, true, true, true],
                                         ['Upload Resumes to ATS', false, false, false, true, false],
-                                        ['View/Download Resumes', false, false, false, true, false],
+                                        ['View/Download Resumes', false, false, true, true, true],
                                         ['Delete Resume Files (S3)', false, false, false, true, false],
                                         ['Interviewer Notes', false, false, false, true, false],
                                         ['Delete ATS Cards', false, false, true, true, true],

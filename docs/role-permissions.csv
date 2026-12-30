@@ -14,7 +14,7 @@ View Document Management,✓,✓,✓,✓,✓
 Upload Documents,,✓,✓,✓,✓
 View ATS (Kanban Board),,,✓,✓,✓
 Upload Resumes to ATS,,,,✓,
-View/Download Resume Files,,,,✓,
+View/Download Resume Files,,,✓,✓,✓
 Delete Resume Files from S3,,,,✓,
 Interviewer Notes (View/Edit),,,,✓,
 Delete ATS Cards,,,✓,✓,✓
