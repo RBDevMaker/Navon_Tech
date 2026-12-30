@@ -38,12 +38,12 @@ const SENDER = 'Navon Technologies Merch <merch@navontech.com>'; // From address
 const STAFF_GROUPS = ['hr', 'admin', 'security', 'superadmin', 'merchmanager']; // merchmanager = Team Gear Manager add-on group
 
 const SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', 'One Size'];
-// Each item has a category in "fit": 'Men' (shown as Unisex), 'Women', 'Jackets' (unisex), 'JacketsW' (women's jackets), 'Hats', 'Office' or 'Misc'.
+// Each item has a category in "fit": 'Men' (shown as Unisex), 'Women', 'Jackets' (Outerwear, men's sizes), 'JacketsW' (Outerwear, women's sizes), 'Hats', 'Office' or 'Misc'.
 // Unisex and Women's use their own size lists; the others have no size ("One Size").
 const FIT_SIZES = { Men: ['S', 'M', 'L', 'XL', '2XL', '3XL'], Women: ['XS', 'S', 'M', 'L', 'XL', '2XL'], Jackets: ['S', 'M', 'L', 'XL', '2XL', '3XL'], JacketsW: ['XS', 'S', 'M', 'L', 'XL', '2XL'], Hats: null, Office: null, Misc: null };
 // Default minimum tier per category when an item has no tier set.
 const DEFAULT_TIER = { Men: 1, Women: 1, Office: 1, Jackets: 2, JacketsW: 2, Hats: 2, Misc: 3 };
-// Tier rules: Tier 1 = shirts and Office Supplies (e.g. business cards); Tier 2 = Jackets and Hats and Caps; Tier 3 = Miscellaneous. Shirts/sweaters (Unisex, Women's) use the tier set on the item (default Tier 1).
+// Tier rules: Tier 1 = shirts and Office Supplies (e.g. business cards); Tier 2 = Outerwear (jackets, sweaters, vests) and Hats and Caps; Tier 3 = Miscellaneous. Shirts/sweaters (Unisex, Women's) use the tier set on the item (default Tier 1).
 const FIXED_TIER = { Office: 1, Jackets: 2, JacketsW: 2, Hats: 2, Misc: 3 };
 const tierOfItem = (i) => { const fixed = FIXED_TIER[catOf(i)]; if (fixed) return fixed; const t = parseInt(i && i.tier, 10); return t >= 1 && t <= 5 ? t : 1; };
 function tierFromStart(startDate) {

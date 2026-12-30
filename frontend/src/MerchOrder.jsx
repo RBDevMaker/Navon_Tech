@@ -86,15 +86,15 @@ const sizeRank = (s) => { const i = SIZE_ORDER.indexOf(s); return i === -1 ? 99 
 export const CATEGORIES = [
     { key: 'Men', label: 'Unisex', option: 'Unisex (S–3XL)', note: "All unisex items fit men's sizing.", sizes: MEN_SIZES },
     { key: 'Women', label: "Women's", option: "Women's (XS–2XL)", note: "Women's items fit women's sizing.", sizes: WOMEN_SIZES },
-    { key: 'Jackets', label: "Jackets (Men's)", section: 'Jackets', option: "Jackets – Men's (S–3XL)", sizes: MEN_SIZES },
-    { key: 'JacketsW', label: "Jackets (Women's)", section: 'Jackets', option: "Jackets – Women's (XS–2XL)", sizes: WOMEN_SIZES },
+    { key: 'Jackets', label: "Outerwear (Men's)", section: 'Jackets', option: "Outerwear – Men's (S–3XL): jackets, sweaters, vests", sizes: MEN_SIZES },
+    { key: 'JacketsW', label: "Outerwear (Women's)", section: 'Jackets', option: "Outerwear – Women's (XS–2XL): jackets, sweaters, vests", sizes: WOMEN_SIZES },
     { key: 'Hats', label: 'Hats and Caps', option: 'Hats and Caps (one size)', note: 'One size fits all.', sizes: null },
     { key: 'Office', label: 'Office Supplies', option: 'Office Supplies (no size)', note: '', sizes: null },
     { key: 'Misc', label: 'Miscellaneous', option: 'Miscellaneous (no size)', note: '', sizes: null }
 ];
 const CAT = Object.fromEntries(CATEGORIES.map(c => [c.key, c]));
-// Sections group categories on the form and in Items & Pictures (both jacket fits sit under "Jackets").
-const SECTION_INFO = { Jackets: { label: 'Jackets', note: "Men's jackets fit men's sizing. Women's jackets fit women's sizing." } };
+// Sections group categories on the form and in Items & Pictures (both outerwear fits sit under "Outerwear"; internal keys stay Jackets/JacketsW).
+const SECTION_INFO = { Jackets: { label: 'Outerwear', note: "Jackets, sweaters and vests. Men's outerwear fits men's sizing. Women's outerwear fits women's sizing." } };
 const SECTIONS = [...new Set(CATEGORIES.map(c => c.section || c.key))].map(key => ({ key, ...(SECTION_INFO[key] || { label: CAT[key].label, note: CAT[key].note }) }));
 // A newly added item has no fit yet (fit === ''): it waits in "New items" at the bottom and stays off the employee form.
 const isNew = (item) => !!item && item.fit === '';
@@ -113,7 +113,7 @@ export const TIERS = [
 ];
 const DEFAULT_TIER = { Men: 1, Women: 1, Office: 1, Jackets: 2, JacketsW: 2, Hats: 2, Misc: 3 };
 const TIER_COLORS = ['#0ea5e9', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6']; // same colors as the email
-// Tier rules: Tier 1 = shirts and Office Supplies (e.g. business cards); Tier 2 = Jackets and Hats and Caps; Tier 3 = Miscellaneous. Shirts/sweaters (Unisex, Women's) use the tier set on the item (default Tier 1).
+// Tier rules: Tier 1 = shirts and Office Supplies (e.g. business cards); Tier 2 = Outerwear (jackets, sweaters, vests) and Hats and Caps; Tier 3 = Miscellaneous. Shirts/sweaters (Unisex, Women's) use the tier set on the item (default Tier 1).
 const FIXED_TIER = { Office: 1, Jackets: 2, JacketsW: 2, Hats: 2, Misc: 3 };
 const tierOfItem = (item) => { const fixed = FIXED_TIER[catOf(item)]; if (fixed) return fixed; const t = parseInt(item?.tier, 10); return t >= 1 && t <= 5 ? t : 1; };
 const gearToken = () => {
