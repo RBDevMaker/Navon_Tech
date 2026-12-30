@@ -374,7 +374,7 @@ exports.handler = async (event) => {
             };
         }
 
-        // Handle new hire onboarding: parse offer letter, build summary, email Rachelle & Yahvinah
+        // Handle new hire onboarding: parse offer letter, build summary, email the HR Team (hr@navontech.com)
         if (body.type === 'new-hire-onboarding-form') {
             const { candidateName, personalEmailOverride, offerLetterContent, offerLetterFileName, offerLetterUrl, resumeUrl, testEmail } = body;
 
@@ -455,7 +455,7 @@ exports.handler = async (event) => {
             </div>`;
 
             // If testEmail provided, send only to that address (for testing); otherwise send to both HR recipients
-            const recipients = testEmail ? [testEmail] : ['yahvinah.bryant@navontech.com', 'rachelle.briscoe@navontech.com'];
+            const recipients = testEmail ? [testEmail] : ['hr@navontech.com'];
             for (const hrEmail of recipients) {
                 await sesClient.send(new SendEmailCommand({
                     Source: 'hr@navontech.com',
@@ -470,7 +470,7 @@ exports.handler = async (event) => {
             return {
                 statusCode: 200,
                 headers: CORS_HEADERS,
-                body: JSON.stringify({ message: testEmail ? `Test onboarding summary sent to ${testEmail}` : 'Onboarding summary sent to Rachelle and Yahvinah', extracted: parsed })
+                body: JSON.stringify({ message: testEmail ? `Test onboarding summary sent to ${testEmail}` : 'Onboarding summary sent to the HR Team (hr@navontech.com)', extracted: parsed })
             };
         }
 

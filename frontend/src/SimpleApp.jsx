@@ -13597,7 +13597,7 @@ loadBalancer.distribute(traffic);`}
                                 </div>
                                 <div style={{ marginBottom: '1rem', flex: 1 }}>
                                     <p style={{ color: '#64748b', marginBottom: '0.5rem' }}>• Upload offer letter, auto-extract details</p>
-                                    <p style={{ color: '#64748b', marginBottom: '0.5rem' }}>• Emails summary to Rachelle &amp; Yahvinah</p>
+                                    <p style={{ color: '#64748b', marginBottom: '0.5rem' }}>• Emails summary to the HR Team</p>
                                     <p style={{ color: '#64748b', marginBottom: '0.5rem' }}>• Includes offer letter &amp; resume links</p>
                                 </div>
                                 <button 
@@ -20121,7 +20121,7 @@ Please review and approve this request.
                         <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
                             <div style={{ fontSize: '3rem', marginBottom: '0.5rem' }}>🎉</div>
                             <h2 style={{ color: '#1e3a8a', margin: '0 0 0.5rem 0', fontSize: '1.8rem', fontWeight: '800' }}>New Hire Onboarding</h2>
-                            <p style={{ color: '#64748b', margin: 0, fontSize: '1rem' }}>Upload the offer letter (name optional — pulled from the letter). A summary will be emailed to Rachelle &amp; Yahvinah.</p>
+                            <p style={{ color: '#64748b', margin: 0, fontSize: '1rem' }}>Upload the offer letter (name optional — pulled from the letter). A summary will be emailed to the HR Team (hr@navontech.com).</p>
                         </div>
                         <label style={{ display: 'block', fontWeight: '600', color: '#334155', marginBottom: '0.4rem', fontSize: '0.9rem' }}>Full Name (optional)</label>
                         <input
@@ -20232,7 +20232,7 @@ Please review and approve this request.
                                         setOnboardingPersonalEmail('');
                                         alert(onboardingTestMode
                                             ? `✅ TEST: Onboarding summary sent only to ${loginEmail}`
-                                            : `✅ Onboarding summary sent to Rachelle & Yahvinah`);
+                                            : `✅ Onboarding summary sent to the HR Team (hr@navontech.com)`);
                                         setOnboardingTestMode(false);
                                     } catch (err) {
                                         alert(`❌ Failed to send: ${err.message}`);
