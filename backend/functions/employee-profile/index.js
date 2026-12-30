@@ -35,6 +35,9 @@ function callerFrom(event) {
     return { email, groups, readAll: has(READ_ALL_GROUPS), editOthers: has(EDIT_OTHERS_GROUPS), seeSalary: has(SALARY_GROUPS) };
 }
 
+// Only work-email profiles count. A personal email is stored on the work profile (personalEmail), never as its own profile.
+const isWorkId = (id) => /^[^\s@]+@navontech\.com$/i.test(String(id || '').trim());
+const workPkOnly = (item) => isWorkId(String(item.PK || '').replace(/^EMPLOYEE#/, ''));
 const isSelf = (caller, employeeId, item) => {
     const id = String(employeeId || '').toLowerCase();
     return !!caller.email && (id === caller.email || String(item?.employeeId || '').toLowerCase() === caller.email);
@@ -97,7 +100,10 @@ exports.handler = async (event) => {
                     return await getAllProfiles(caller);
                 }
             
-            case 'POST':
+            case 'POST': {
+                const newId = (() => { try { const b = JSON.parse(event.body || '{}'); return b.employeeId || b.email; } catch (e) { return ''; } })();
+                if (!isWorkId(newId)) return { statusCode: 400, headers: CORS_HEADERS, body: JSON.stringify({ error: 'Profiles must use the @navontech.com work email. Add a personal email in the Personal email field instead.' }) };
+            }
                 // Create new profile (HR / Security / SuperAdmin)
                 if (!caller.editOthers) {
                     // Admin may add brand-new employees (not overwrite existing ones, no salary).
@@ -110,6 +116,7 @@ exports.handler = async (event) => {
                 return await createProfile(JSON.parse(event.body));
             
             case 'PUT': {
+                if (!isWorkId(employeeId)) return { statusCode: 400, headers: CORS_HEADERS, body: JSON.stringify({ error: 'Profiles must use the @navontech.com work email. Add a personal email in the Personal email field instead.' }) };
                 // Update existing profile: yourself, or anyone if HR / Security / SuperAdmin
                 const data = JSON.parse(event.body || '{}');
                 if (!caller.editOthers) {
@@ -220,7 +227,7 @@ async function getAllProfiles(caller) {
 
         // Now return only active, non-encoded profiles
         const activeProfiles = allItems
-            .filter(item => item.active === true && !(item.PK || '').includes('%'))
+            .filter(item => item.active === true && !(item.PK || '').includes('%') && workPkOnly(item))
             .filter(item => caller.readAll || item.showInDirectory || isSelf(caller, item.employeeId, item))
             .map(item => forCaller(caller, item, isSelf(caller, item.employeeId, item)));
 
