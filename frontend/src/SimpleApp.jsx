@@ -9794,8 +9794,24 @@ loadBalancer.distribute(traffic);`}
                                         />
                                     </div>
 
-                                    {/* Gender - Hidden from UI but kept for sorting */}
-                                    <input type="hidden" name="gender" value={profileData.gender || ''} />
+                                    {/* Gender - editable by the employee */}
+                                    <div>
+                                        <label style={{ display: 'block', marginBottom: '0.5rem', color: '#334155', fontWeight: '600', fontSize: '0.9rem' }}>Gender</label>
+                                        <select
+                                            name="gender"
+                                            value={profileData.gender || ''}
+                                            onChange={(e) => setProfileData(prev => ({ ...prev, gender: e.target.value }))}
+                                            style={{ width: '100%', padding: '0.75rem', border: '2px solid #e2e8f0', borderRadius: '8px', fontSize: '1rem', outline: 'none', background: 'white' }}
+                                            onFocus={(e) => e.target.style.borderColor = '#1e3a8a'}
+                                            onBlur={(e) => e.target.style.borderColor = '#e2e8f0'}
+                                        >
+                                            <option value="">Select</option>
+                                            <option value="Female">Female</option>
+                                            <option value="Male">Male</option>
+                                            <option value="Non-binary">Non-binary</option>
+                                            <option value="Prefer not to say">Prefer not to say</option>
+                                        </select>
+                                    </div>
 
                                     {/* Dietary/Allergy */}
                                     <div>
