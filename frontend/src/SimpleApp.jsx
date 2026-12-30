@@ -13307,6 +13307,7 @@ loadBalancer.distribute(traffic);`}
                             {(() => {
                                 const isVeronica = loginEmail?.toLowerCase() === 'veronica.hill@navontech.com';
                                 const isBrian = loginEmail?.toLowerCase() === 'brian.briscoe@navontech.com';
+                                const isGregory = loginEmail?.toLowerCase() === 'gregory.bryant@navontech.com';
                                 const isRoot = loginEmail?.toLowerCase().includes('root');
                                 const prime = profileData.contractAssignment || '';
                                 const timecards = [
@@ -13315,8 +13316,8 @@ loadBalancer.distribute(traffic);`}
                                     { name: 'GDIT', url: 'https://setris-ne.gdit.com/setris/login.aspx', logo: 'gdit.jpeg', color: '#4338ca', scale: 1 },
                                     { name: 'Arcfield', url: 'https://myapplications.azure.us/', logo: 'archfield.jpeg', color: '#7c3aed', scale: 1.5 }
                                 ];
-                                // All Prime timecards: Veronica, Brian, root accounts and Security. HR and everyone else see only their own Prime (plus Rippling).
-                                const visible = (isVeronica || isBrian || isRoot || userRole === 'security') ? timecards : timecards.filter(t => t.name === prime);
+                                // All Prime timecards: Veronica, Brian, Gregory, root accounts and Security. HR and everyone else see only their own Prime (plus Rippling).
+                                const visible = (isVeronica || isBrian || isGregory || isRoot || userRole === 'security') ? timecards : timecards.filter(t => t.name === prime);
                                 // Always add Rippling for all users
                                 visible.push({ name: 'Rippling', url: 'https://app.rippling.com/time-products/dashboard/my-time/timecards', logo: 'rippling_logo.jpeg', logoPath: 'images/partners', icon: '👥', color: '#10b981' });
                                 if (visible.length === 0) return <p style={{ color: '#64748b', textAlign: 'center', gridColumn: '1 / -1' }}>No timecard assigned. Contact HR if you believe this is an error.</p>;
