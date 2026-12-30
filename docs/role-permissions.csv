@@ -1,42 +1,45 @@
 ROLE PERMISSIONS MATRIX
-,Employee,Admin,HR,Security,SuperAdmin
-View Public Site,✓,✓,✓,✓,✓
-Access Portal,✓,✓,✓,✓,✓
-View Own Profile,✓,✓,✓,✓,✓
-Edit Own Profile,✓,✓,✓,✓,✓
-View Team Directory (opted-in only),✓,✓,✓,✓,✓
-View Team Directory (all employees),,✓,✓,✓,✓
-View Employee Details,,✓,✓,✓,✓
-View Salary,,,✓,✓,✓
-Edit Other Profiles,,,✓,✓,✓
-View HR-Only Section,,✓,✓,✓,✓
-View Document Management,✓,✓,✓,✓,✓
-Upload Documents,,✓,✓,✓,✓
-View ATS (Kanban Board),,,✓,✓,✓
-Upload Resumes to ATS,,,✓,✓,✓
-View/Download Resume Files,,,✓,✓,✓
-Delete Resume Files from S3,,,,✓,
-Interviewer Notes (View/Edit),,,,✓,
-Delete ATS Cards,,,✓,✓,✓
-Export ATS (Excel/PDF/Word),,,✓,✓,✓
-View User Management,,✓,✓,✓,✓
-List/View Users,,✓,✓,✓,✓
-Create/Invite Users (Admin: employee role only),,✓,✓,✓,✓
-Send Invitations (Admin: employee role only),,✓,✓,✓,✓
-Reset Passwords,,,✓,✓,✓
-Delete Users,,,✓,✓,✓
-Assign Employee Role,,,✓,✓,✓
-Assign Admin/HR/Security Roles,,,,✓,✓
-Assign SuperAdmin Role,,,,,✓
-Modify SuperAdmin Accounts,,,,,✓
-Delete SuperAdmin Accounts,,,,,✓
-View Security Settings,,✓,✓,✓,✓
-View Login History,,✓,✓,✓,✓
-Run Security Assessment,,✓,✓,✓,✓
-View Audit Logs,,,,,✓
-CSV Employee Import,,,✓,✓,✓
-Admin/Employee View Toggle,,✓,✓,✓,✓
-Manage Team Gear (orders/catalog/emails),,✓,✓,✓,✓
+,Employee,Team Gear Manager,Admin,HR,Security,SuperAdmin
+View Public Site,✓,✓,✓,✓,✓,✓
+Access Portal,✓,✓,✓,✓,✓,✓
+View Own Profile,✓,✓,✓,✓,✓,✓
+Edit Own Profile,✓,✓,✓,✓,✓,✓
+View Team Directory (opted-in only),✓,✓,✓,✓,✓,✓
+View Team Directory (all employees),,,✓,✓,✓,✓
+View Employee Details,,,✓,✓,✓,✓
+View Salary,,,,✓,✓,✓
+Edit Other Profiles,,,,✓,✓,✓
+View HR-Only Section,,,✓,✓,✓,✓
+View Document Management,✓,✓,✓,✓,✓,✓
+Upload Documents,,,✓,✓,✓,✓
+View ATS (Kanban Board),,,,✓,✓,✓
+Upload Resumes to ATS,,,,✓,✓,✓
+View/Download Resume Files,,,,✓,✓,✓
+Delete Resume Files from S3,,,,,✓,
+Interviewer Notes (View/Edit),,,,,✓,
+Delete ATS Cards,,,,✓,✓,✓
+Export ATS (Excel/PDF/Word),,,,✓,✓,✓
+View User Management,,,✓,✓,✓,✓
+List/View Users,,,✓,✓,✓,✓
+Create/Invite Users (Admin: employee role only),,,✓,✓,✓,✓
+Send Invitations (Admin: employee role only),,,✓,✓,✓,✓
+Reset Passwords,,,,✓,✓,✓
+Delete Users,,,,✓,✓,✓
+Assign Employee Role,,,,✓,✓,✓
+Assign Admin/HR/Security Roles,,,,,✓,✓
+Assign SuperAdmin Role,,,,,,✓
+Modify SuperAdmin Accounts,,,,,,✓
+Delete SuperAdmin Accounts,,,,,,✓
+View Security Settings,,,✓,✓,✓,✓
+View Login History,,,✓,✓,✓,✓
+Run Security Assessment,,,✓,✓,✓,✓
+View Audit Logs,,,,,,✓
+CSV Employee Import,,,,✓,✓,✓
+Admin/Employee View Toggle,,,✓,✓,✓,✓
+Manage Team Gear (orders/catalog/emails),,✓,✓,✓,✓,✓
+View Shared Resources,,✓,✓,✓,✓,✓
+Upload to Shared Resources,,✓,✓,✓,✓,✓
+Voya (Sponsors) Tool,,,,✓,,✓
 
 ROLE ASSIGNMENTS
 Name,Email,Role(s)

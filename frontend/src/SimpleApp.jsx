@@ -19935,7 +19935,7 @@ Please review and approve this request.
                                 <thead>
                                     <tr style={{ background: '#1e3a8a', color: 'white' }}>
                                         <th style={{ padding: '0.6rem', textAlign: 'left', borderBottom: '2px solid #d4af37' }}>Permission</th>
-                                        {['Employee', 'Admin', 'HR', 'Security', 'SuperAdmin'].map(r => (
+                                        {['Employee', 'Team Gear Manager', 'Admin', 'HR', 'Security', 'SuperAdmin'].map(r => (
                                             <th key={r} style={{ padding: '0.6rem', textAlign: 'center', borderBottom: '2px solid #d4af37', minWidth: '70px' }}>{r}</th>
                                         ))}
                                     </tr>
@@ -19973,7 +19973,11 @@ Please review and approve this request.
                                         ['View Audit Logs', false, false, false, false, true],
                                         ['CSV Employee Import', false, false, true, true, true],
                                         ['Manage Team Gear (orders, catalog, emails)', false, true, true, true, true],
-                                    ].map(([perm, ...checks], i) => (
+                                        ['View Shared Resources', false, true, true, true, true],
+                                        ['Upload to Shared Resources', false, true, true, true, true],
+                                        ['Voya (Sponsors) Tool', false, false, true, false, true],
+                                    // Team Gear Manager column = Employee permissions plus the Team Gear and Shared Resources rows
+                                    ].map(([perm, emp, ...rest]) => [perm, emp, emp || ['Manage Team Gear (orders, catalog, emails)', 'View Shared Resources', 'Upload to Shared Resources'].includes(perm), ...rest]).map(([perm, ...checks], i) => (
                                         <tr key={i} style={{ background: i % 2 === 0 ? '#f8fafc' : 'white' }}>
                                             <td style={{ padding: '0.5rem 0.6rem', borderBottom: '1px solid #e2e8f0', fontWeight: '500' }}>{perm}</td>
                                             {checks.map((c, j) => (
