@@ -13740,7 +13740,7 @@ loadBalancer.distribute(traffic);`}
                                         <option value="Compliance-Security">🔒 Compliance & Security</option>
                                     )}
                                     <option value="Shared-Resources">📂 Shared Resources</option>
-                                    {(userGroups.includes('security') || userRole === 'security' || userRole === 'superadmin' || loginEmail?.toLowerCase() === 'veronica.hill@navontech.com') && (
+                                    {(userGroups.includes('security') || userRole === 'security' || userRole === 'hr' || userGroups.includes('hr') || userRole === 'superadmin' || loginEmail?.toLowerCase() === 'veronica.hill@navontech.com') && (
                                         <option value="Resumes">📄 Resumes</option>
                                     )}
                                 </select>
@@ -15284,7 +15284,7 @@ loadBalancer.distribute(traffic);`}
                                             onBlur={(e) => { e.target.style.borderColor = '#d4af37'; }}
                                         />
                                         <button onClick={() => setShowArchivedResumes(!showArchivedResumes)} style={{ background: showArchivedResumes ? '#475569' : '#94a3b8', color: 'white', border: 'none', padding: '0.5rem 1rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.85rem', fontWeight: '600' }}>{showArchivedResumes ? '📦 Hide Archived' : '📦 Show Archived'}</button>
-                                        {userGroups.includes('security') && <button onClick={() => setShowUploadModal(true)} style={{ background: '#10b981', color: 'white', border: 'none', padding: '0.5rem 1rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.85rem', fontWeight: '600' }}>Upload Resume</button>}
+                                        {(userGroups.includes('security') || userGroups.includes('hr') || userRole === 'hr' || userRole === 'superadmin') && <button onClick={() => setShowUploadModal(true)} style={{ background: '#10b981', color: 'white', border: 'none', padding: '0.5rem 1rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.85rem', fontWeight: '600' }}>Upload Resume</button>}
                                         <button onClick={exportToExcel} style={{ background: '#059669', color: 'white', border: 'none', padding: '0.5rem 1rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.85rem', fontWeight: '600' }}>Export Excel</button>
                                         <button onClick={exportToPDF} style={{ background: '#dc2626', color: 'white', border: 'none', padding: '0.5rem 1rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.85rem', fontWeight: '600' }}>Export PDF</button>
                                         <button onClick={exportToWord} style={{ background: '#2563eb', color: 'white', border: 'none', padding: '0.5rem 1rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.85rem', fontWeight: '600' }}>Export Word</button>
@@ -19953,7 +19953,7 @@ Please review and approve this request.
                                         ['View HR-Only Section', false, true, true, true, true],
                                         ['Upload Documents', false, true, true, true, true],
                                         ['View ATS Kanban', false, false, true, true, true],
-                                        ['Upload Resumes to ATS', false, false, false, true, false],
+                                        ['Upload Resumes to ATS', false, false, true, true, true],
                                         ['View/Download Resumes', false, false, true, true, true],
                                         ['Delete Resume Files (S3)', false, false, false, true, false],
                                         ['Interviewer Notes', false, false, false, true, false],
