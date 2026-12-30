@@ -207,7 +207,7 @@ function SimpleApp({ authenticatedUser, authenticatedUserRole, onSignOut }) {
             const additionalNotes = r.notes.replace(/Employee Referral from [^.]+\.?\s*/, '').replace(/\([^)]*\)\.?\s*/, '').replace(/Relationship:\s*[^.]+\.?\s*/, '').trim();
             // Map ATS stage to referral stage
             const atsToReferralStage = { 'New': 'Submitted', 'Screening': 'Under Review', 'Interview': 'Interview Scheduled', 'Offer': 'Offer Extended', 'Pending': 'Offer Extended', 'Hired': 'Hired', 'Archived': 'Hired', 'Rejected': 'Not Selected' };
-            let stage = atsToReferralStage[r.stage] || r.stage;
+            let stage = r.archiveReason === 'Declined Offer' ? 'Not Hired' : (atsToReferralStage[r.stage] || r.stage);
             let daysSinceHired = null;
             // Check day milestones
             if (stage === 'Hired' && r.hiredDate) {
@@ -2221,7 +2221,14 @@ function SimpleApp({ authenticatedUser, authenticatedUserRole, onSignOut }) {
         try {
             const apiUrl = import.meta.env.VITE_API_BASE_URL || 'https://js6xgi3x7e.execute-api.us-east-1.amazonaws.com/dev/api';
             
-            const updateBody = { stage: newStage };
+            // "Declined Offer" archives the candidate and records why.
+            const declined = newStage === 'DeclinedOffer';
+            if (declined) {
+                const who = (filteredResumes.find(r => r.resumeId === resumeId) || resumes.find(r => r.resumeId === resumeId))?.candidateName || 'this candidate';
+                if (!window.confirm(`❌ Mark ${who} as Declined Offer?\n\nThey will be moved to Archive. Their resume is kept.`)) return;
+                newStage = 'Archived';
+            }
+            const updateBody = { stage: newStage, archiveReason: declined ? 'Declined Offer' : '' };
             
             // Prompt for screened date when moving to Screening
             if (newStage === 'Screening') {
@@ -2272,7 +2279,7 @@ function SimpleApp({ authenticatedUser, authenticatedUserRole, onSignOut }) {
                                 candidateName: resume.candidateName,
                                 position: resume.position || 'Not specified',
                                 oldStage: resume.stage,
-                                newStage: newStage,
+                                newStage: declined ? 'Declined Offer (Archived)' : newStage,
                                 hiredDate: updateBody.hiredDate || resume.hiredDate || '',
                                 notifyEmail
                             })
@@ -15346,8 +15353,8 @@ loadBalancer.distribute(traffic);`}
                                                                 <div onClick={() => setEditingResume({...resume})} style={{ cursor: 'pointer' }}>
                                                                 {resume.stage === 'Archived' && (
                                                                     <div style={{ marginBottom: '0.25rem' }}>
-                                                                        <span style={{ background: resume.hiredDate ? '#059669' : '#ef4444', color: 'white', padding: '0.15rem 0.4rem', borderRadius: '4px', fontSize: '0.65rem', fontWeight: '700' }}>
-                                                                            {resume.hiredDate ? '✓ HIRED' : '✗ NOT HIRED'}
+                                                                        <span style={{ background: resume.archiveReason === 'Declined Offer' ? '#dc2626' : resume.hiredDate ? '#059669' : '#ef4444', color: 'white', padding: '0.15rem 0.4rem', borderRadius: '4px', fontSize: '0.65rem', fontWeight: '700' }}>
+                                                                            {resume.archiveReason === 'Declined Offer' ? '✗ DECLINED OFFER' : resume.hiredDate ? '✓ HIRED' : '✗ NOT HIRED'}
                                                                         </span>
                                                                     </div>
                                                                 )}
@@ -15400,7 +15407,7 @@ loadBalancer.distribute(traffic);`}
                                                                 </div>
                                                                 <div style={{ display: 'flex', gap: '0.25rem', flexWrap: 'wrap', marginTop: '0.25rem' }}>
                                                                     <select value={resume.stage || 'New'} onChange={(e) => { if (resume.resumeId === 'sample') { alert('Demo resume — use a real resume to change stages.'); return; } updateResumeStage(resume.resumeId, e.target.value); }} style={{ padding: '0.25rem', borderRadius: '4px', border: '1px solid #d4af37', fontSize: '0.7rem', cursor: 'pointer', flex: 1, minWidth: 0 }}>
-                                                                        <option value="New">→ New</option><option value="Screening">→ Screening</option><option value="Interview">→ Interview</option><option value="Offer">→ Offer</option><option value="Pending">→ Pending</option><option value="Hired">→ Hired</option><option value="Archived">→ Archive</option>
+                                                                        <option value="New">→ New</option><option value="Screening">→ Screening</option><option value="Interview">→ Interview</option><option value="Offer">→ Offer</option><option value="Pending">→ Pending</option><option value="Hired">→ Hired</option><option value="DeclinedOffer">✗ Declined Offer</option><option value="Archived">→ Archive</option>
                                                                     </select>
                                                                     <button onClick={() => resume.resumeId === 'sample' ? alert('Demo resume cannot be deleted.') : deleteResume(resume.resumeId, resume.candidateName)} style={{ background: '#ef4444', color: 'white', border: 'none', padding: '0.25rem 0.5rem', borderRadius: '4px', cursor: 'pointer', fontSize: '0.7rem', display: (loginEmail?.toLowerCase() === 'brian.briscoe@navontech.com' || loginEmail?.toLowerCase().includes('root')) ? 'inline-block' : 'none' }}>Delete</button>
                                                                     {resume.stage === 'Hired' && resume.resumeId !== 'sample' && (
