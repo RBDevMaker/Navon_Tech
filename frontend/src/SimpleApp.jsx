@@ -10127,7 +10127,7 @@ loadBalancer.distribute(traffic);`}
                                                 </label>
                                                 <select
                                                     name="employmentType"
-                                                    value={profileData.employmentType || ''}
+                                                    value={['Full-Time', 'Active'].includes(profileData.employmentType) ? 'Employee' : (profileData.employmentType || '')}
                                                     onChange={(e) => setProfileData(prev => ({ ...prev, employmentType: e.target.value }))}
                                                     style={{
                                                         width: '100%',
@@ -10141,6 +10141,7 @@ loadBalancer.distribute(traffic);`}
                                                 >
                                                     <option value="">Select type</option>
                                                     <option value="Employee">Full Time</option>
+                                                    <option value="Part-Time">Part Time</option>
                                                     <option value="Contract">Contract</option>
                                                 </select>
                                             </div>
